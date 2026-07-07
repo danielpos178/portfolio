@@ -1,5 +1,5 @@
 use web_sys::CanvasRenderingContext2d;
-use crate::renderer::palette::{COLOR_BORDER, RGB_PRIMARY};
+use crate::renderer::palette::COLOR_BORDER;
 use crate::engine::state::AppState;
 
 pub fn draw_grid(ctx: &CanvasRenderingContext2d, state: &AppState) {
@@ -29,6 +29,30 @@ pub fn draw_grid(ctx: &CanvasRenderingContext2d, state: &AppState) {
     }
 
     ctx.stroke();
+
+    // Mouse pointer radial glow effect on background grid
+    let glow_radius = 180.0;
+    if let Ok(radial_grad) = ctx.create_radial_gradient(
+        state.mouse_x,
+        state.mouse_y,
+        0.0,
+        state.mouse_x,
+        state.mouse_y,
+        glow_radius,
+    ) {
+        let _ = radial_grad.add_color_stop(0.0, "rgba(0, 243, 255, 0.08)");
+        let _ = radial_grad.add_color_stop(0.5, "rgba(0, 243, 255, 0.03)");
+        let _ = radial_grad.add_color_stop(1.0, "rgba(0, 243, 255, 0.0)");
+
+        ctx.set_fill_style_canvas_gradient(&radial_grad);
+        ctx.fill_rect(
+            state.mouse_x - glow_radius,
+            state.mouse_y - glow_radius,
+            glow_radius * 2.0,
+            glow_radius * 2.0,
+        );
+    }
+
     ctx.restore();
 }
 
@@ -48,8 +72,7 @@ pub fn draw_scanlines(ctx: &CanvasRenderingContext2d, state: &AppState) {
     let speed = 2.0;
     let beam_y = (state.frame_count as f64 * speed) % (state.viewport_height + 100.0) - 50.0;
 
-    let gradient = ctx
-        .create_linear_gradient(0.0, beam_y - 20.0, 0.0, beam_y + 20.0);
+    let gradient = ctx.create_linear_gradient(0.0, beam_y - 20.0, 0.0, beam_y + 20.0);
 
     if let Ok(grad) = gradient {
         let _ = grad.add_color_stop(0.0, "rgba(0, 243, 255, 0.0)");

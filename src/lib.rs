@@ -3,9 +3,12 @@ use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 
 pub mod engine;
+pub mod renderer;
 
 use engine::canvas::CanvasContext;
+use engine::input::setup_input_listeners;
 use engine::state::AppState;
+use renderer::background::{draw_grid, draw_scanlines};
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
     web_sys::window()
@@ -26,6 +29,9 @@ pub fn main() -> Result<(), JsValue> {
         canvas_ctx.borrow().width,
         canvas_ctx.borrow().height,
     )));
+
+    // Connect input listeners (mousemove)
+    setup_input_listeners(state.clone())?;
 
     // Handle window resize events
     {
@@ -65,6 +71,10 @@ pub fn main() -> Result<(), JsValue> {
         ctx_ref.ctx.set_fill_style_str("#0A0E17");
         ctx_ref.ctx.fill_rect(0.0, 0.0, ctx_ref.width, ctx_ref.height);
 
+        // Render background grid & scanlines
+        draw_grid(&ctx_ref.ctx, &st);
+        draw_scanlines(&ctx_ref.ctx, &st);
+
         // Schedule next frame
         if let Some(ref callback) = *f.borrow() {
             request_animation_frame(callback);
@@ -75,6 +85,6 @@ pub fn main() -> Result<(), JsValue> {
         request_animation_frame(callback);
     }
 
-    web_sys::console::log_1(&"Engine loop started at 60 FPS.".into());
+    web_sys::console::log_1(&"Synthwave Canvas Engine running with CRT scanlines & mouse grid effect.".into());
     Ok(())
 }
