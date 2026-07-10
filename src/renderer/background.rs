@@ -72,16 +72,13 @@ pub fn draw_scanlines(ctx: &CanvasRenderingContext2d, state: &AppState) {
     let speed = 2.0;
     let beam_y = (state.frame_count as f64 * speed) % (state.viewport_height + 100.0) - 50.0;
 
-    let gradient = ctx.create_linear_gradient(0.0, beam_y - 20.0, 0.0, beam_y + 20.0);
+    let grad = ctx.create_linear_gradient(0.0, beam_y - 20.0, 0.0, beam_y + 20.0);
+    let _ = grad.add_color_stop(0.0, "rgba(0, 243, 255, 0.0)");
+    let _ = grad.add_color_stop(0.5, "rgba(0, 243, 255, 0.04)");
+    let _ = grad.add_color_stop(1.0, "rgba(0, 243, 255, 0.0)");
 
-    if let Ok(grad) = gradient {
-        let _ = grad.add_color_stop(0.0, "rgba(0, 243, 255, 0.0)");
-        let _ = grad.add_color_stop(0.5, "rgba(0, 243, 255, 0.04)");
-        let _ = grad.add_color_stop(1.0, "rgba(0, 243, 255, 0.0)");
-
-        ctx.set_fill_style_canvas_gradient(&grad);
-        ctx.fill_rect(0.0, beam_y - 20.0, state.viewport_width, 40.0);
-    }
+    ctx.set_fill_style_canvas_gradient(&grad);
+    ctx.fill_rect(0.0, beam_y - 20.0, state.viewport_width, 40.0);
 
     ctx.restore();
 }
