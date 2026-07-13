@@ -1,14 +1,22 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
+use wasm_bindgen_futures::spawn_local;
 
+pub mod data;
 pub mod engine;
 pub mod renderer;
 
+use data::fetcher::fetch_portfolio_data;
+use data::models::Platform;
 use engine::canvas::CanvasContext;
 use engine::input::setup_input_listeners;
-use engine::state::AppState;
+use engine::state::{AppState, FilterTab};
 use renderer::background::{draw_grid, draw_scanlines};
+use renderer::filter_tabs::draw_filter_tabs;
+use renderer::header::draw_header;
+use renderer::layout::LayoutConfig;
+use renderer::project_card::draw_project_card;
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
     web_sys::window()
@@ -30,7 +38,7 @@ pub fn main() -> Result<(), JsValue> {
         canvas_ctx.borrow().height,
     )));
 
-    // Connect input listeners (mousemove)
+    // Connect input listeners (mousemove, wheel, click)
     setup_input_listeners(state.clone())?;
 
     // Handle window resize events
@@ -56,6 +64,23 @@ pub fn main() -> Result<(), JsValue> {
         closure.forget();
     }
 
+    // Fetch GitHub & Codeberg portfolio data asynchronously
+    {
+        let state_data = state.clone();
+        spawn_local(async move {
+            match fetch_portfolio_data().await {
+                Ok(data) => {
+                    let mut st = state_data.borrow_mut();
+                    st.data = Some(data);
+                    web_sys::console::log_1(&"Portfolio data state populated successfully.".into());
+                }
+                Err(err) => {
+                    web_sys::console::error_1(&format!("Failed to load portfolio data: {}", err).into());
+                }
+            }
+        });
+    }
+
     // Animation tick loop
     let f = Rc::new(RefCell::new(None::<Closure<dyn FnMut()>>));
     let g = f.clone();
@@ -71,9 +96,56 @@ pub fn main() -> Result<(), JsValue> {
         ctx_ref.ctx.set_fill_style_str("#0A0E17");
         ctx_ref.ctx.fill_rect(0.0, 0.0, ctx_ref.width, ctx_ref.height);
 
-        // Render background grid & scanlines
+        // 1. Render background grid & CRT scanlines
         draw_grid(&ctx_ref.ctx, &st);
         draw_scanlines(&ctx_ref.ctx, &st);
+
+        // Calculate layout geometry
+        let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
+
+        // 2. Render Header
+        let stats = st.data.as_ref().map(|d| &d.stats);
+        draw_header(&ctx_ref.ctx, &layout.header_rect, stats, st.scroll_y);
+
+        // 3. Render Filter Tabs & update max scroll y
+        if let Some(ref data) = st.data {
+            let gh_count = data.repos.iter().filter(|r| r.platform == Platform::GitHub).count();
+            let cb_count = data.repos.iter().filter(|r| r.platform == Platform::Codeberg).count();
+            let all_count = data.repos.len();
+
+            draw_filter_tabs(
+                &ctx_ref.ctx,
+                &layout.filter_tabs_rect,
+                st.active_filter,
+                st.scroll_y,
+                all_count,
+                gh_count,
+                cb_count,
+            );
+
+            // Filter repos
+            let filter = st.active_filter;
+            let filtered_repos: Vec<_> = data
+                .repos
+                .iter()
+                .filter(|r| match filter {
+                    FilterTab::All => true,
+                    FilterTab::GitHub => r.platform == Platform::GitHub,
+                    FilterTab::Codeberg => r.platform == Platform::Codeberg,
+                })
+                .collect();
+
+            let total_height = layout.calculate_total_height(filtered_repos.len());
+            st.max_scroll_y = (total_height - st.viewport_height).max(0.0);
+
+            // 4. Render Project Cards
+            let hovered_idx = st.hovered_card_index;
+            for (idx, repo) in filtered_repos.iter().enumerate() {
+                let rect = layout.get_card_rect(idx, st.scroll_y);
+                let is_hovered = hovered_idx == Some(idx);
+                draw_project_card(&ctx_ref.ctx, &rect, repo, is_hovered, st.viewport_height);
+            }
+        }
 
         // Schedule next frame
         if let Some(ref callback) = *f.borrow() {
@@ -85,6 +157,6 @@ pub fn main() -> Result<(), JsValue> {
         request_animation_frame(callback);
     }
 
-    web_sys::console::log_1(&"Synthwave Canvas Engine running with CRT scanlines & mouse grid effect.".into());
+    web_sys::console::log_1(&"Synthwave WASM Engine initialized.".into());
     Ok(())
 }
