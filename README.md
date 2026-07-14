@@ -1,0 +1,81 @@
+# WASM Canvas Portfolio
+
+High-performance portfolio application built in **Rust** compiled to **WebAssembly**, rendering directly to an HTML5 2D Canvas context. It aggregates and displays projects and stats from both GitHub (`danielpos178`) and Codeberg (`danielpos178`).
+
+---
+
+## Architecture Overview
+
+```
+                          ┌───────────────────────────┐
+                          │   GitHub & Codeberg APIs  │
+                          └─────────────┬─────────────┘
+                                        │
+                                        ▼ (Build Time Script)
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            static/data.json                                  │
+└──────────────────────────────────────┬───────────────────────────────────────┘
+                                       │
+                                       ▼ (Client-Side WASM Engine)
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                               Rust WASM Engine                               │
+│  ┌──────────────────┐    ┌────────────────────┐    ┌─────────────────────┐   │
+│  │ Data & Cache     │    │  Layout Engine     │    │ Interactive Input   │   │
+│  │ (localStorage)   ├─►  │  (Multi-Column)    ├─►  │ (Hover / Hit-Test)  │   │
+│  └──────────────────┘    └────────────────────┘    └─────────────────────┘   │
+│                                      │                                       │
+│                                      ▼                                       │
+│                         Canvas 2D Render Loop (60 FPS)                        │
+│                   - Synthwave CRT Scanline Background Overlay                │
+│                   - Dynamic Responsive Multi-Column Grid Cards               │
+│                   - Interactive Pointer Glow & Navigation Click              │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Render Engine (`src/renderer/`):** Custom 2D Canvas rendering routines with frustum culling, HiDPI screen scaling (`devicePixelRatio`), CRT scanlines, and animated particle grid.
+- **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, and project cards based on viewport size.
+- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, handles smooth scroll wheel inertia, and routes clicks to external project URLs.
+- **Data & Caching (`src/data/`):** Dual-tier data system. Loads client-side `localStorage` cache (1-hour TTL) or fetches static snapshot `./static/data.json`.
+
+---
+
+## Development & Build Instructions
+
+### Prerequisites
+- [Rust Toolchain](https://rustup.rs/) (`wasm32-unknown-unknown` target)
+- [wasm-pack](https://rustwasm.github.io/wasm-pack/)
+- Python 3.x
+
+### 1. Data Aggregation
+To fetch and generate the latest `static/data.json` snapshot:
+```bash
+python3 scripts/fetch_data.py
+```
+
+### 2. Build WebAssembly Artifacts
+Compile the Rust code into WebAssembly:
+```bash
+wasm-pack build --target web --release
+```
+
+### 3. Run Locally
+Serve the directory with any static HTTP server:
+```bash
+python3 -m http.server 8000
+```
+Open `http://localhost:8000` in your browser.
+
+---
+
+## Technical Specifications & Features
+
+- **Performance:** Render loop is optimized for zero heap allocations per frame tick.
+- **Offline / Rate-Limit Resilience:** Static JSON snapshot pre-bundled during build time ensures the portfolio works even under strict API rate limits.
+- **Responsive Design:** Supports multi-column desktop grids, tablet layouts, and single-column mobile viewports.
+- **Platform Badges:** Distinguishes between GitHub (`GH`) and Codeberg (`CB`) repositories with dedicated color palettes.
+
+---
+
+## License
+
+MIT License.
