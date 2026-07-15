@@ -28,7 +28,7 @@ pub struct LayoutConfig {
 }
 
 impl LayoutConfig {
-    pub fn calculate(viewport_width: f64, viewport_height: f64) -> Self {
+    pub fn calculate(viewport_width: f64, _viewport_height: f64) -> Self {
         let max_width = 1100.0;
         let padding = 24.0;
         let container_width = (viewport_width - padding * 2.0).min(max_width).max(300.0);

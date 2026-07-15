@@ -70,7 +70,7 @@ pub fn draw_project_card(
     ctx.set_fill_style_str(COLOR_TEXT_MAIN);
     if let Some(ref desc) = repo.description {
         let max_len = (rect.width / 8.5) as usize;
-        let mut line1 = desc.as_str();
+        let line1 = desc.as_str();
         if line1.len() > max_len {
             let space_idx = line1[..max_len].rfind(' ').unwrap_or(max_len);
             let (l1, l2) = line1.split_at(space_idx);
@@ -98,7 +98,7 @@ pub fn draw_project_card(
     if let Some(ref lang) = repo.language {
         ctx.set_font("11px monospace");
         ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-        ctx.fill_text(lang, rect.x + 14.0, footer_y).unwrap_or(());
+        ctx.fill_text(lang.as_str(), rect.x + 14.0, footer_y).unwrap_or(());
     }
 
     // Star & Fork Stats (Bottom Right)

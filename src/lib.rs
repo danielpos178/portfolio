@@ -107,7 +107,9 @@ pub fn main() -> Result<(), JsValue> {
         let stats = st.data.as_ref().map(|d| &d.stats);
         draw_header(&ctx_ref.ctx, &layout.header_rect, stats, st.scroll_y);
 
-        // 3. Render Filter Tabs & update max scroll y
+        let mut computed_max_scroll = 0.0;
+
+        // 3. Render Filter Tabs & Project Cards
         if let Some(ref data) = st.data {
             let gh_count = data.repos.iter().filter(|r| r.platform == Platform::GitHub).count();
             let cb_count = data.repos.iter().filter(|r| r.platform == Platform::Codeberg).count();
@@ -136,7 +138,7 @@ pub fn main() -> Result<(), JsValue> {
                 .collect();
 
             let total_height = layout.calculate_total_height(filtered_repos.len());
-            st.max_scroll_y = (total_height - st.viewport_height).max(0.0);
+            computed_max_scroll = (total_height - st.viewport_height).max(0.0);
 
             // 4. Render Project Cards
             let hovered_idx = st.hovered_card_index;
@@ -146,6 +148,8 @@ pub fn main() -> Result<(), JsValue> {
                 draw_project_card(&ctx_ref.ctx, &rect, repo, is_hovered, st.viewport_height);
             }
         }
+
+        st.max_scroll_y = computed_max_scroll;
 
         // Schedule next frame
         if let Some(ref callback) = *f.borrow() {

@@ -2,8 +2,7 @@ use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::FilterTab;
 use crate::renderer::layout::Rect;
 use crate::renderer::palette::{
-    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PANEL, COLOR_PRIMARY, COLOR_TEXT_MAIN,
-    COLOR_TEXT_MUTED,
+    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PANEL, COLOR_PRIMARY, COLOR_TEXT_MUTED,
 };
 
 pub fn draw_filter_tabs(
