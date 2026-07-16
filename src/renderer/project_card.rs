@@ -20,15 +20,15 @@ pub fn draw_project_card(
 
     ctx.save();
 
-    // Card background panel
+    // Card background panel (Deep Charcoal)
     ctx.set_fill_style_str(COLOR_PANEL);
     ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
-    // Border line & glow highlight on hover
+    // Border line & neon orange glow highlight on hover
     if is_hovered {
         ctx.set_stroke_style_str(COLOR_PRIMARY);
         ctx.set_line_width(2.0);
-        ctx.set_shadow_color("rgba(0, 243, 255, 0.4)");
+        ctx.set_shadow_color("rgba(255, 107, 0, 0.4)");
         ctx.set_shadow_blur(12.0);
     } else {
         ctx.set_stroke_style_str(COLOR_BORDER);
@@ -38,7 +38,7 @@ pub fn draw_project_card(
     ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
     ctx.set_shadow_blur(0.0); // Reset shadow for text rendering
 
-    // Platform Badge Tag (Top Right)
+    // Platform Badge Tag (Top Right Pixel Tag)
     let (badge_text, badge_color) = match repo.platform {
         Platform::GitHub => ("GH", COLOR_GITHUB),
         Platform::Codeberg => ("CB", COLOR_CODEBERG),
@@ -52,20 +52,21 @@ pub fn draw_project_card(
     ctx.fill_rect(badge_x, badge_y, badge_width, 18.0);
 
     ctx.set_font("bold 10px monospace");
-    ctx.set_fill_style_str("#0A0E17");
+    ctx.set_fill_style_str("#000000");
     ctx.fill_text(badge_text, badge_x + 8.0, badge_y + 13.0).unwrap_or(());
 
-    // Project Name Title
-    ctx.set_font("bold 16px monospace");
+    // Project Name Title (Dot-Matrix bracket prefix)
+    ctx.set_font("bold 15px monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
-    let title = if repo.name.len() > 18 {
-        format!("{}...", &repo.name[..16])
+    let raw_name = if repo.name.len() > 16 {
+        format!("{}...", &repo.name[..14])
     } else {
         repo.name.clone()
     };
+    let title = format!("> {}", raw_name);
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
-    // Project Description (multiline truncated)
+    // Project Description (Monospace Light Gray CLI text)
     ctx.set_font("12px monospace");
     ctx.set_fill_style_str(COLOR_TEXT_MAIN);
     if let Some(ref desc) = repo.description {
@@ -88,7 +89,7 @@ pub fn draw_project_card(
         }
     } else {
         ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-        ctx.fill_text("No description provided.", rect.x + 14.0, rect.y + 60.0).unwrap_or(());
+        ctx.fill_text("// no description provided", rect.x + 14.0, rect.y + 60.0).unwrap_or(());
     }
 
     // Footer Metadata: Language & Stars / Forks
@@ -98,7 +99,7 @@ pub fn draw_project_card(
     if let Some(ref lang) = repo.language {
         ctx.set_font("11px monospace");
         ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-        ctx.fill_text(lang.as_str(), rect.x + 14.0, footer_y).unwrap_or(());
+        ctx.fill_text(&format!("#{}", lang), rect.x + 14.0, footer_y).unwrap_or(());
     }
 
     // Star & Fork Stats (Bottom Right)
