@@ -1,27 +1,6 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
-use crate::renderer::palette::{COLOR_CHERRY, COLOR_PRIMARY};
-
-pub fn draw_falling_petals(ctx: &CanvasRenderingContext2d, state: &AppState) {
-    ctx.save();
-
-    for p in &state.petals {
-        ctx.save();
-        ctx.translate(p.x, p.y).unwrap_or(());
-        ctx.rotate(p.rotation).unwrap_or(());
-
-        // Cherry blossom petal shape (oval/ellipse)
-        ctx.set_fill_style_str(COLOR_CHERRY);
-        ctx.set_global_alpha(0.75);
-        ctx.begin_path();
-        ctx.ellipse(0.0, 0.0, p.size, p.size * 0.6, 0.0, 0.0, 6.28).unwrap_or(());
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-    ctx.restore();
-}
+use crate::renderer::palette::COLOR_PRIMARY;
 
 pub fn draw_pixel_workstation(ctx: &CanvasRenderingContext2d, state: &AppState, x: f64, y: f64, width: f64, height: f64) {
     if width < 280.0 || height < 200.0 {
@@ -111,7 +90,7 @@ pub fn draw_pixel_workstation(ctx: &CanvasRenderingContext2d, state: &AppState, 
 
     ctx.set_fill_style_str("#3A90FF");
     ctx.fill_text("fn render_frame() {", mon2_x + 6.0, mon2_y + 14.0).unwrap_or(());
-    ctx.fill_text("  draw_petals();", mon2_x + 6.0, mon2_y + 26.0).unwrap_or(());
+    ctx.fill_text("  clear_canvas();", mon2_x + 6.0, mon2_y + 26.0).unwrap_or(());
     ctx.fill_text("  swap_buffers();", mon2_x + 6.0, mon2_y + 38.0).unwrap_or(());
     ctx.fill_text("}", mon2_x + 6.0, mon2_y + 50.0).unwrap_or(());
 

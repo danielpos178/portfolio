@@ -12,12 +12,11 @@ use data::models::Platform;
 use engine::canvas::CanvasContext;
 use engine::input::setup_input_listeners;
 use engine::state::{AppState, FilterTab};
-use renderer::background::{draw_grid, draw_scanlines};
 use renderer::filter_tabs::draw_filter_tabs;
 use renderer::header::draw_header;
 use renderer::layout::LayoutConfig;
 use renderer::project_card::draw_project_card;
-use renderer::workstation::{draw_falling_petals, draw_pixel_workstation};
+use renderer::workstation::draw_pixel_workstation;
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
     web_sys::window()
@@ -94,33 +93,28 @@ pub fn main() -> Result<(), JsValue> {
         st.update();
 
         let ctx_ref = canvas_ctx_loop.borrow();
+
+        // 1. Pure solid black canvas background
         ctx_ref.ctx.set_fill_style_str("#000000");
         ctx_ref.ctx.fill_rect(0.0, 0.0, ctx_ref.width, ctx_ref.height);
-
-        // 1. Render background grid & CRT scanlines
-        draw_grid(&ctx_ref.ctx, &st);
-        draw_scanlines(&ctx_ref.ctx, &st);
-
-        // 2. Render Falling Cherry Blossom Petals
-        draw_falling_petals(&ctx_ref.ctx, &st);
 
         // Calculate layout geometry
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
-        // 3. Render Pixel-Art Cherry Blossom Workstation on right side if space permits
+        // 2. Render Pixel-Art Workstation on right side if space permits
         if st.viewport_width >= 960.0 {
             let ws_x = layout.container_x + layout.container_width - 320.0;
             let ws_y = layout.header_rect.y - st.scroll_y;
             draw_pixel_workstation(&ctx_ref.ctx, &st, ws_x, ws_y, 300.0, 140.0);
         }
 
-        // 4. Render Header
+        // 3. Render Header
         let stats = st.data.as_ref().map(|d| &d.stats);
         draw_header(&ctx_ref.ctx, &layout.header_rect, stats, st.scroll_y);
 
         let mut computed_max_scroll = 0.0;
 
-        // 5. Render Filter Tabs & Project Cards
+        // 4. Render Filter Tabs & Project Cards
         if let Some(ref data) = st.data {
             let gh_count = data.repos.iter().filter(|r| r.platform == Platform::GitHub).count();
             let cb_count = data.repos.iter().filter(|r| r.platform == Platform::Codeberg).count();
@@ -151,7 +145,7 @@ pub fn main() -> Result<(), JsValue> {
             let total_height = layout.calculate_total_height(filtered_repos.len());
             computed_max_scroll = (total_height - st.viewport_height).max(0.0);
 
-            // 6. Render Project Cards
+            // 5. Render Project Cards
             let hovered_idx = st.hovered_card_index;
             for (idx, repo) in filtered_repos.iter().enumerate() {
                 let rect = layout.get_card_rect(idx, st.scroll_y);
@@ -172,6 +166,6 @@ pub fn main() -> Result<(), JsValue> {
         request_animation_frame(callback);
     }
 
-    web_sys::console::log_1(&"16-bit Retro Terminal WASM Engine initialized.".into());
+    web_sys::console::log_1(&"Pure Black Canvas Terminal Portfolio WASM Engine initialized.".into());
     Ok(())
 }
