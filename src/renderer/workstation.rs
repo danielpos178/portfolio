@@ -74,7 +74,7 @@ pub fn draw_pixel_workstation(ctx: &CanvasRenderingContext2d, state: &AppState, 
     ctx.fill_rect(mon1_x, mon1_y, mon1_w, mon1_h);
 
     ctx.set_fill_style_str(COLOR_PRIMARY);
-    ctx.set_font("8px monospace");
+    ctx.set_font("10px 'VT323', monospace");
     ctx.fill_text("$ cargo run --release", mon1_x + 6.0, mon1_y + 14.0).unwrap_or(());
     ctx.fill_text("Compiling portfolio...", mon1_x + 6.0, mon1_y + 26.0).unwrap_or(());
     ctx.fill_text("Finished in 0.35s", mon1_x + 6.0, mon1_y + 38.0).unwrap_or(());
@@ -89,8 +89,9 @@ pub fn draw_pixel_workstation(ctx: &CanvasRenderingContext2d, state: &AppState, 
     ctx.fill_rect(mon2_x, mon2_y, mon2_w, mon2_h);
 
     ctx.set_fill_style_str("#3A90FF");
+    ctx.set_font("10px 'VT323', monospace");
     ctx.fill_text("fn render_frame() {", mon2_x + 6.0, mon2_y + 14.0).unwrap_or(());
-    ctx.fill_text("  clear_canvas();", mon2_x + 6.0, mon2_y + 26.0).unwrap_or(());
+    ctx.fill_text("  draw_pixel_art();", mon2_x + 6.0, mon2_y + 26.0).unwrap_or(());
     ctx.fill_text("  swap_buffers();", mon2_x + 6.0, mon2_y + 38.0).unwrap_or(());
     ctx.fill_text("}", mon2_x + 6.0, mon2_y + 50.0).unwrap_or(());
 

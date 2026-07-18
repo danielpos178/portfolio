@@ -12,6 +12,7 @@ use data::models::Platform;
 use engine::canvas::CanvasContext;
 use engine::input::setup_input_listeners;
 use engine::state::{AppState, FilterTab};
+use renderer::background::{draw_grid, draw_scanlines};
 use renderer::filter_tabs::draw_filter_tabs;
 use renderer::header::draw_header;
 use renderer::layout::LayoutConfig;
@@ -93,15 +94,17 @@ pub fn main() -> Result<(), JsValue> {
         st.update();
 
         let ctx_ref = canvas_ctx_loop.borrow();
-
-        // 1. Pure solid black canvas background
         ctx_ref.ctx.set_fill_style_str("#000000");
         ctx_ref.ctx.fill_rect(0.0, 0.0, ctx_ref.width, ctx_ref.height);
+
+        // 1. Render background
+        draw_grid(&ctx_ref.ctx, &st);
+        draw_scanlines(&ctx_ref.ctx, &st);
 
         // Calculate layout geometry
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
-        // 2. Render Pixel-Art Workstation on right side if space permits
+        // 2. Render Pixel-Art Cherry Blossom Workstation on right side if space permits
         if st.viewport_width >= 960.0 {
             let ws_x = layout.container_x + layout.container_width - 320.0;
             let ws_y = layout.header_rect.y - st.scroll_y;
@@ -166,6 +169,6 @@ pub fn main() -> Result<(), JsValue> {
         request_animation_frame(callback);
     }
 
-    web_sys::console::log_1(&"Pure Black Canvas Terminal Portfolio WASM Engine initialized.".into());
+    web_sys::console::log_1(&"Dotted Retro Terminal WASM Engine initialized.".into());
     Ok(())
 }
