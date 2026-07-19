@@ -44,19 +44,19 @@ pub fn draw_project_card(
         Platform::Codeberg => ("CB", COLOR_CODEBERG),
     };
 
-    let badge_width = 30.0;
+    let badge_width = 32.0;
     let badge_x = rect.x + rect.width - badge_width - 12.0;
     let badge_y = rect.y + 14.0;
 
     ctx.set_fill_style_str(badge_color);
     ctx.fill_rect(badge_x, badge_y, badge_width, 18.0);
 
-    ctx.set_font("bold 10px monospace");
+    ctx.set_font("14px 'VT323', monospace");
     ctx.set_fill_style_str("#000000");
-    ctx.fill_text(badge_text, badge_x + 8.0, badge_y + 13.0).unwrap_or(());
+    ctx.fill_text(badge_text, badge_x + 8.0, badge_y + 14.0).unwrap_or(());
 
     // Project Name Title (Dot-Matrix bracket prefix)
-    ctx.set_font("bold 15px monospace");
+    ctx.set_font("bold 20px 'VT323', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
     let raw_name = if repo.name.len() > 16 {
         format!("{}...", &repo.name[..14])
@@ -67,7 +67,7 @@ pub fn draw_project_card(
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
     // Project Description (Monospace Light Gray CLI text)
-    ctx.set_font("12px monospace");
+    ctx.set_font("16px 'VT323', monospace");
     ctx.set_fill_style_str(COLOR_TEXT_MAIN);
     if let Some(ref desc) = repo.description {
         let max_len = (rect.width / 8.5) as usize;
@@ -97,13 +97,13 @@ pub fn draw_project_card(
 
     // Language Badge
     if let Some(ref lang) = repo.language {
-        ctx.set_font("11px monospace");
+        ctx.set_font("15px 'VT323', monospace");
         ctx.set_fill_style_str(COLOR_TEXT_MUTED);
         ctx.fill_text(&format!("#{}", lang), rect.x + 14.0, footer_y).unwrap_or(());
     }
 
     // Star & Fork Stats (Bottom Right)
-    ctx.set_font("11px monospace");
+    ctx.set_font("15px 'VT323', monospace");
     ctx.set_fill_style_str(badge_color);
     let meta = format!("* {}  F {}", repo.stars, repo.forks);
     ctx.fill_text(&meta, rect.x + rect.width - 90.0, footer_y).unwrap_or(());
