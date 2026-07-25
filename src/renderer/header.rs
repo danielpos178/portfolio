@@ -27,12 +27,7 @@ pub fn draw_top_nav(
 
     ctx.save();
 
-    // Top Bar Brand Logo
-    ctx.set_font("12px 'Press Start 2P', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
-    ctx.fill_text("[DANIEL_POS178]", layout.nav_rect.x, y + 20.0).unwrap_or(());
-
-    // Navigation Links (GITHUB / CODEBERG / EMAIL)
+    // Top Right Navigation Links (GITHUB / CODEBERG / EMAIL)
     ctx.set_font("14px 'Fira Code', monospace");
 
     // GITHUB Link
@@ -66,24 +61,20 @@ pub fn draw_monochrome_landmark(ctx: &CanvasRenderingContext2d, x: f64, y: f64) 
     ctx.set_stroke_style_str("#4B5563");
     ctx.set_line_width(1.5);
 
-    // Architectural Landmark Vector Motif (Dedicated Middle Slot)
+    // Architectural Skyscraper Vector Graphic (Inline Logo Motif)
     ctx.begin_path();
 
     // Central Spire
-    ctx.stroke_rect(x + 20.0, y + 20.0, 40.0, 50.0);
-    ctx.stroke_rect(x + 30.0, y + 5.0, 20.0, 15.0);
-    ctx.move_to(x + 40.0, y + 5.0);
-    ctx.line_to(x + 40.0, y - 8.0);
+    ctx.stroke_rect(x, y, 24.0, 32.0);
+    ctx.stroke_rect(x + 6.0, y - 8.0, 12.0, 8.0);
+    ctx.move_to(x + 12.0, y - 8.0);
+    ctx.line_to(x + 12.0, y - 16.0);
 
-    // Grid details
-    ctx.move_to(x + 25.0, y + 35.0);
-    ctx.line_to(x + 55.0, y + 35.0);
-    ctx.move_to(x + 25.0, y + 50.0);
-    ctx.line_to(x + 55.0, y + 50.0);
-
-    // Side Wings
-    ctx.stroke_rect(x, y + 38.0, 20.0, 32.0);
-    ctx.stroke_rect(x + 60.0, y + 38.0, 20.0, 32.0);
+    // Grid lines
+    ctx.move_to(x + 4.0, y + 10.0);
+    ctx.line_to(x + 20.0, y + 10.0);
+    ctx.move_to(x + 4.0, y + 20.0);
+    ctx.line_to(x + 20.0, y + 20.0);
 
     ctx.stroke();
     ctx.restore();
@@ -106,16 +97,15 @@ pub fn draw_hero_about_section(
     let left_x = layout.hero_left_rect.x;
     let left_y = layout.hero_left_rect.y - scroll_y;
 
-    // 1. TOP: Single [DANIEL_POS178] Primary Header
+    // 1. TOP: Single Main Title [DANIEL_POS178] with Inline Architectural Logo Motif
+    draw_monochrome_landmark(ctx, left_x, left_y + 16.0);
+
     ctx.set_font("16px 'Press Start 2P', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
-    ctx.fill_text("[DANIEL_POS178]", left_x, left_y + 20.0).unwrap_or(());
+    ctx.fill_text("[DANIEL_POS178]", left_x + 36.0, left_y + 20.0).unwrap_or(());
 
-    // 2. MIDDLE: Architectural Vector Graphic (Dedicated Vertical Space)
-    draw_monochrome_landmark(ctx, left_x, left_y + 40.0);
-
-    // 3. BOTTOM: Subheading & High-Contrast Bio Body Text
-    let text_start_y = left_y + 140.0;
+    // 2. SUBHEADING & BIO BODY PARAGRAPH (Strict 1.5rem / 24px Margin-Top)
+    let text_start_y = left_y + 60.0;
 
     ctx.set_font("13px 'Fira Code', monospace");
     ctx.set_fill_style_str(COLOR_TEXT_MUTED);
@@ -137,22 +127,23 @@ pub fn draw_hero_about_section(
             .unwrap_or(());
     }
 
-    // Stats Bar (Bright Orange Accent)
+    // 3. STATS ROW (Clean Equal Spacing gap: 1.5rem / 24px)
     if let Some(st) = stats {
-        let stats_y = text_start_y + 32.0 + about_lines.len() as f64 * line_height + 24.0;
+        let stats_y = text_start_y + 32.0 + about_lines.len() as f64 * line_height + 28.0;
         ctx.set_font("13px 'Fira Code', monospace");
 
+        let col_gap = 100.0;
         ctx.set_fill_style_str("#E0E0E0");
         ctx.fill_text(&format!("REPOS: {}", st.total_repos), left_x, stats_y).unwrap_or(());
 
         ctx.set_fill_style_str(COLOR_PRIMARY);
-        ctx.fill_text(&format!("GITHUB: {}", st.github_repos), left_x + 110.0, stats_y).unwrap_or(());
+        ctx.fill_text(&format!("GITHUB: {}", st.github_repos), left_x + col_gap, stats_y).unwrap_or(());
 
         ctx.set_fill_style_str(COLOR_CODEBERG);
-        ctx.fill_text(&format!("CODEBERG: {}", st.codeberg_repos), left_x + 230.0, stats_y).unwrap_or(());
+        ctx.fill_text(&format!("CODEBERG: {}", st.codeberg_repos), left_x + col_gap * 2.1, stats_y).unwrap_or(());
 
         ctx.set_fill_style_str(COLOR_PRIMARY);
-        ctx.fill_text(&format!("STARS: {}", st.total_stars), left_x + 360.0, stats_y).unwrap_or(());
+        ctx.fill_text(&format!("STARS: {}", st.total_stars), left_x + col_gap * 3.4, stats_y).unwrap_or(());
     }
 
     // Text-based Scroll Indicator ([ SCROLL v ])
