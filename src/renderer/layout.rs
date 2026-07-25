@@ -63,39 +63,39 @@ impl LayoutConfig {
         let card_width = available_width / columns as f64;
         let card_height = 180.0;
 
-        // Top Navigation Bar (Aligned with Top Left Logo & Right Links)
+        // Top Navigation Bar (Right Links)
         let nav_rect = Rect::new(container_x, 20.0, container_width, 36.0);
         let nav_email_rect = Rect::new(container_x + container_width - 60.0, 20.0, 60.0, 24.0);
         let nav_codeberg_rect = Rect::new(nav_email_rect.x - 90.0, 20.0, 80.0, 24.0);
         let nav_github_rect = Rect::new(nav_codeberg_rect.x - 70.0, 20.0, 60.0, 24.0);
 
-        // Section 1: Hero & About Me Container Box (Equal Heights & Top Alignment)
-        let hero_y = nav_rect.y + nav_rect.height + 32.0; // 32px vertical rhythm gap
-        let hero_height = if is_mobile { 680.0 } else { 400.0 };
+        // Section 1: Hero & About Me Container
+        let hero_y = nav_rect.y + nav_rect.height + 24.0;
+        let hero_height = if is_mobile { 620.0 } else { 320.0 };
         let hero_rect = Rect::new(container_x, hero_y, container_width, hero_height);
 
         let (hero_left_rect, hero_right_rect) = if is_mobile {
             (
-                Rect::new(container_x, hero_y, container_width, 340.0),
-                Rect::new(container_x, hero_y + 360.0, container_width, 280.0),
+                Rect::new(container_x, hero_y, container_width, 300.0),
+                Rect::new(container_x, hero_y + 310.0, container_width, 260.0),
             )
         } else {
             let col_w = (container_width - 32.0) / 2.0;
             (
-                Rect::new(container_x, hero_y, col_w, 360.0),
-                Rect::new(container_x + col_w + 32.0, hero_y, col_w, 360.0),
+                Rect::new(container_x, hero_y, col_w, 300.0),
+                Rect::new(container_x + col_w + 32.0, hero_y, col_w, 300.0),
             )
         };
 
         let scroll_indicator_rect = Rect::new(
             container_x + (container_width - 140.0) / 2.0,
-            hero_y + hero_height - 24.0,
+            hero_y + hero_height - 20.0,
             140.0,
             24.0,
         );
 
         // Section 2: Projects Showcase
-        let projects_section_y = hero_y + hero_height + 48.0;
+        let projects_section_y = hero_y + hero_height + 40.0;
         let filter_tabs_rect = Rect::new(container_x, projects_section_y + 40.0, container_width, 40.0);
 
         Self {
