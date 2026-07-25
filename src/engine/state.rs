@@ -41,7 +41,7 @@ impl AppState {
     pub fn update(&mut self) {
         self.frame_count = self.frame_count.wrapping_add(1);
 
-        // Smooth scroll interpolation
+        // Interpolate scroll position towards target for smooth scrolling
         let delta = self.target_scroll_y - self.scroll_y;
         if delta.abs() > 0.1 {
             self.scroll_y += delta * 0.15;

@@ -21,9 +21,9 @@ use renderer::workstation::draw_pixel_workstation;
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
     web_sys::window()
-        .expect("No global window exists")
+        .expect("global window object unavailable")
         .request_animation_frame(f.as_ref().unchecked_ref())
-        .expect("Failed to call requestAnimationFrame");
+        .expect("requestAnimationFrame call failed");
 }
 
 #[wasm_bindgen(start)]
@@ -39,10 +39,8 @@ pub fn main() -> Result<(), JsValue> {
         canvas_ctx.borrow().height,
     )));
 
-    // Connect input listeners (mousemove, wheel, click)
     setup_input_listeners(state.clone())?;
 
-    // Handle window resize events
     {
         let canvas_ctx = canvas_ctx.clone();
         let state = state.clone();
@@ -58,14 +56,13 @@ pub fn main() -> Result<(), JsValue> {
         });
 
         web_sys::window()
-            .expect("No window exists")
+            .expect("window object unavailable")
             .add_event_listener_with_callback("resize", closure.as_ref().unchecked_ref())
-            .expect("Failed to add resize listener");
+            .expect("failed to add resize listener");
 
         closure.forget();
     }
 
-    // Fetch GitHub & Codeberg portfolio data asynchronously
     {
         let state_data = state.clone();
         spawn_local(async move {
@@ -73,16 +70,14 @@ pub fn main() -> Result<(), JsValue> {
                 Ok(data) => {
                     let mut st = state_data.borrow_mut();
                     st.data = Some(data);
-                    web_sys::console::log_1(&"Portfolio data state populated successfully.".into());
                 }
                 Err(err) => {
-                    web_sys::console::error_1(&format!("Failed to load portfolio data: {}", err).into());
+                    web_sys::console::error_1(&format!("portfolio data load failed: {}", err).into());
                 }
             }
         });
     }
 
-    // Animation tick loop
     let f = Rc::new(RefCell::new(None::<Closure<dyn FnMut()>>));
     let g = f.clone();
 
@@ -97,27 +92,22 @@ pub fn main() -> Result<(), JsValue> {
         ctx_ref.ctx.set_fill_style_str("#000000");
         ctx_ref.ctx.fill_rect(0.0, 0.0, ctx_ref.width, ctx_ref.height);
 
-        // 1. Render background
         draw_grid(&ctx_ref.ctx, &st);
         draw_scanlines(&ctx_ref.ctx, &st);
 
-        // Calculate layout geometry
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
-        // 2. Render Pixel-Art Cherry Blossom Workstation on right side if space permits
         if st.viewport_width >= 960.0 {
             let ws_x = layout.container_x + layout.container_width - 320.0;
             let ws_y = layout.header_rect.y - st.scroll_y;
             draw_pixel_workstation(&ctx_ref.ctx, &st, ws_x, ws_y, 300.0, 140.0);
         }
 
-        // 3. Render Header
         let stats = st.data.as_ref().map(|d| &d.stats);
         draw_header(&ctx_ref.ctx, &layout.header_rect, stats, st.scroll_y);
 
         let mut computed_max_scroll = 0.0;
 
-        // 4. Render Filter Tabs & Project Cards
         if let Some(ref data) = st.data {
             let gh_count = data.repos.iter().filter(|r| r.platform == Platform::GitHub).count();
             let cb_count = data.repos.iter().filter(|r| r.platform == Platform::Codeberg).count();
@@ -133,7 +123,6 @@ pub fn main() -> Result<(), JsValue> {
                 cb_count,
             );
 
-            // Filter repos
             let filter = st.active_filter;
             let filtered_repos: Vec<_> = data
                 .repos
@@ -148,7 +137,6 @@ pub fn main() -> Result<(), JsValue> {
             let total_height = layout.calculate_total_height(filtered_repos.len());
             computed_max_scroll = (total_height - st.viewport_height).max(0.0);
 
-            // 5. Render Project Cards
             let hovered_idx = st.hovered_card_index;
             for (idx, repo) in filtered_repos.iter().enumerate() {
                 let rect = layout.get_card_rect(idx, st.scroll_y);
@@ -159,7 +147,6 @@ pub fn main() -> Result<(), JsValue> {
 
         st.max_scroll_y = computed_max_scroll;
 
-        // Schedule next frame
         if let Some(ref callback) = *f.borrow() {
             request_animation_frame(callback);
         }
@@ -169,6 +156,5 @@ pub fn main() -> Result<(), JsValue> {
         request_animation_frame(callback);
     }
 
-    web_sys::console::log_1(&"Dotted Retro Terminal WASM Engine initialized.".into());
     Ok(())
 }

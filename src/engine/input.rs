@@ -8,9 +8,8 @@ use crate::engine::state::{AppState, FilterTab};
 use crate::renderer::layout::LayoutConfig;
 
 pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue> {
-    let window = web_sys::window().ok_or("No global window found")?;
+    let window = web_sys::window().ok_or("global window object unavailable")?;
 
-    // Mouse move event: pointer tracking & card hit-testing
     let state_move = state.clone();
     let mouse_move_closure = Closure::<dyn FnMut(MouseEvent)>::new(move |event: MouseEvent| {
         let mut st = state_move.borrow_mut();
@@ -19,7 +18,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         st.mouse_x = mx;
         st.mouse_y = my;
 
-        // Perform hit-testing against visible filtered cards
         if let Some(ref data) = st.data {
             let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
@@ -44,7 +42,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             }
             st.hovered_card_index = hovered;
 
-            // Update document cursor style
             if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
                 if let Some(body) = doc.body() {
                     if let Some(html_el) = body.dyn_ref::<web_sys::HtmlElement>() {
@@ -62,7 +59,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     )?;
     mouse_move_closure.forget();
 
-    // Wheel event for smooth scrolling
     let state_wheel = state.clone();
     let wheel_closure = Closure::<dyn FnMut(WheelEvent)>::new(move |event: WheelEvent| {
         let mut st = state_wheel.borrow_mut();
@@ -75,7 +71,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     )?;
     wheel_closure.forget();
 
-    // Click event for URL navigation and tab selection
     let state_click = state.clone();
     let click_closure = Closure::<dyn FnMut(MouseEvent)>::new(move |event: MouseEvent| {
         let mut st = state_click.borrow_mut();
@@ -84,7 +79,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
-        // Check Filter Tabs hitboxes
         let y_tabs = layout.filter_tabs_rect.y - st.scroll_y;
         let tab_width = 110.0;
         let tab_height = 34.0;
@@ -108,7 +102,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             return;
         }
 
-        // Check Project Card click navigation
         if let Some(ref data) = st.data {
             let filter = st.active_filter;
             let filtered_repos: Vec<_> = data
@@ -124,7 +117,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             for (idx, repo) in filtered_repos.iter().enumerate() {
                 let rect = layout.get_card_rect(idx, st.scroll_y);
                 if rect.contains(mx, my) {
-                    if let Ok(w) = web_sys::window().ok_or("No window") {
+                    if let Ok(w) = web_sys::window().ok_or("no window") {
                         let _ = w.open_with_url_and_target(&repo.html_url, "_blank");
                     }
                     break;
