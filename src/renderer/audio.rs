@@ -71,6 +71,12 @@ impl SoundEngine {
     pub fn play_card_hover(&mut self) {
         self.play_tone(680.0, 0.045, OscillatorType::Sine, 0.08);
     }
+
+    /// Plays a bright retro click confirmation chime.
+    pub fn play_click_sound(&mut self) {
+        self.play_tone(523.25, 0.04, OscillatorType::Triangle, 0.12);
+        self.play_tone(659.25, 0.06, OscillatorType::Triangle, 0.10);
+    }
 }
 
 impl Default for SoundEngine {
