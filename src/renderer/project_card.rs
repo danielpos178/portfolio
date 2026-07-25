@@ -109,10 +109,17 @@ pub fn draw_project_card(
     ctx.set_fill_style_str(COLOR_PRIMARY);
     ctx.fill_text(&license_badge, rect.x + 14.0, rect.y + rect.height - 15.0).unwrap_or(());
 
-    // Stats & Last Updated Metadata (Middle Right)
+    // Clean Metadata (Conditionally display stars / forks only when > 0)
     ctx.set_font("11px 'Fira Code', monospace");
     ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-    let meta = format!("* {} F {} | {}", repo.stars, repo.forks, repo.formatted_updated_at());
+
+    let meta = match (repo.stars, repo.forks) {
+        (s, f) if s > 0 && f > 0 => format!("* {} F {} | {}", s, f, repo.formatted_updated_at()),
+        (s, _) if s > 0 => format!("* {} | {}", s, repo.formatted_updated_at()),
+        (_, f) if f > 0 => format!("F {} | {}", f, repo.formatted_updated_at()),
+        _ => repo.formatted_updated_at(),
+    };
+    
     ctx.fill_text(&meta, rect.x + rect.width - 160.0, rect.y + 116.0).unwrap_or(());
 
     // [ VIEW README ] Retro Button (Bottom Right)
