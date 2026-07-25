@@ -10,37 +10,31 @@ pub fn draw_pixel_workstation(
     width: f64,
     height: f64,
 ) {
-    if width < 200.0 || height < 150.0 {
+    if width < 180.0 || height < 140.0 {
         return;
     }
 
     ctx.save();
 
-    // 1. Unified Background Panel Frame
-    ctx.set_fill_style_str("#0B0E14");
-    ctx.fill_rect(x, y, width, height);
+    // Transparent Container - Blends seamlessly into solid black (#000000) page background
 
-    ctx.set_stroke_style_str("#262930");
-    ctx.set_line_width(1.0);
-    ctx.stroke_rect(x, y, width, height);
-
-    // 2. Blooming Cherry Blossom Tree Canopy (Overhanging Directly Behind & Above Desk)
+    // 1. Blooming Cherry Blossom Tree Canopy (Overhanging Directly Above & Behind Desk)
     let tree_cx = x + width * 0.5;
-    let tree_cy = y + height * 0.35;
+    let tree_cy = y + height * 0.38;
 
-    // Tree Trunk (Rooted Ground Line)
+    // Tree Trunk
     ctx.set_fill_style_str("#3D2314");
-    ctx.fill_rect(tree_cx - 10.0, tree_cy - 40.0, 20.0, 70.0);
-    ctx.fill_rect(tree_cx - 20.0, tree_cy, 12.0, 30.0);
-    ctx.fill_rect(tree_cx + 8.0, tree_cy - 15.0, 16.0, 25.0);
+    ctx.fill_rect(tree_cx - 8.0, tree_cy - 20.0, 16.0, 60.0);
+    ctx.fill_rect(tree_cx - 16.0, tree_cy + 10.0, 10.0, 25.0);
+    ctx.fill_rect(tree_cx + 6.0, tree_cy, 12.0, 20.0);
 
     // Overhanging Canopy Clusters
     let clusters = [
-        (tree_cx, tree_cy - 65.0, 55.0, "#FFA7C4"),
-        (tree_cx - 45.0, tree_cy - 45.0, 40.0, "#FF85AD"),
-        (tree_cx + 45.0, tree_cy - 50.0, 42.0, "#FF69B4"),
-        (tree_cx - 20.0, tree_cy - 85.0, 35.0, "#FFC0CB"),
-        (tree_cx + 25.0, tree_cy - 80.0, 38.0, "#FFA7C4"),
+        (tree_cx, tree_cy - 45.0, 50.0, "#FFA7C4"),
+        (tree_cx - 40.0, tree_cy - 30.0, 36.0, "#FF85AD"),
+        (tree_cx + 40.0, tree_cy - 32.0, 38.0, "#FF69B4"),
+        (tree_cx - 18.0, tree_cy - 60.0, 30.0, "#FFC0CB"),
+        (tree_cx + 20.0, tree_cy - 58.0, 32.0, "#FFA7C4"),
     ];
 
     for &(cx, cy, radius, color) in &clusters {
@@ -52,33 +46,46 @@ pub fn draw_pixel_workstation(
     }
     ctx.set_global_alpha(1.0);
 
-    // 3. Grounded Computer Desk Scene (Grounded in Center of Container)
-    let desk_w = (width * 0.85).min(280.0);
-    let desk_h = 12.0;
+    // 2. Falling Pixel-Petal Details
+    let petals = [
+        (tree_cx - 25.0, tree_cy + 15.0 + (state.frame_count as f64 * 0.3) % 40.0, 2.0),
+        (tree_cx + 15.0, tree_cy + 5.0 + (state.frame_count as f64 * 0.4) % 45.0, 2.5),
+        (tree_cx - 5.0, tree_cy + 25.0 + (state.frame_count as f64 * 0.25) % 35.0, 2.0),
+        (tree_cx + 30.0, tree_cy + 18.0 + (state.frame_count as f64 * 0.35) % 40.0, 2.0),
+    ];
+
+    ctx.set_fill_style_str("#FFA7C4");
+    for &(px, py, size) in &petals {
+        ctx.fill_rect(px, py, size, size);
+    }
+
+    // 3. Grounded Computer Desk Scene (Positioned Directly Beneath Branches)
+    let desk_w = (width * 0.85).min(260.0);
+    let desk_h = 10.0;
     let desk_x = x + (width - desk_w) / 2.0;
-    let desk_y = y + height - 40.0;
+    let desk_y = y + height - 25.0;
 
     // Wooden Desk Surface & Legs
     ctx.set_fill_style_str("#2A1B12");
     ctx.fill_rect(desk_x, desk_y, desk_w, desk_h);
     ctx.set_fill_style_str("#1C120C");
-    ctx.fill_rect(desk_x + 12.0, desk_y + desk_h, 10.0, 28.0);
-    ctx.fill_rect(desk_x + desk_w - 22.0, desk_y + desk_h, 10.0, 28.0);
+    ctx.fill_rect(desk_x + 12.0, desk_y + desk_h, 8.0, 15.0);
+    ctx.fill_rect(desk_x + desk_w - 20.0, desk_y + desk_h, 8.0, 15.0);
 
-    // Dual Monitors Setup
-    let mon_w = (desk_w - 30.0) / 2.0;
-    let mon_h = 52.0;
+    // Dual Monitors Setup Sitting Directly Under Canopy
+    let mon_w = (desk_w - 26.0) / 2.0;
+    let mon_h = 48.0;
 
-    let mon1_x = desk_x + 10.0;
-    let mon1_y = desk_y - mon_h - 6.0;
+    let mon1_x = desk_x + 8.0;
+    let mon1_y = desk_y - mon_h - 4.0;
 
     let mon2_x = mon1_x + mon_w + 10.0;
     let mon2_y = mon1_y;
 
     // Monitor Stands
     ctx.set_fill_style_str("#1E232A");
-    ctx.fill_rect(mon1_x + mon_w / 2.0 - 5.0, desk_y - 6.0, 10.0, 6.0);
-    ctx.fill_rect(mon2_x + mon_w / 2.0 - 5.0, desk_y - 6.0, 10.0, 6.0);
+    ctx.fill_rect(mon1_x + mon_w / 2.0 - 4.0, desk_y - 4.0, 8.0, 4.0);
+    ctx.fill_rect(mon2_x + mon_w / 2.0 - 4.0, desk_y - 4.0, 8.0, 4.0);
 
     // Outer Frames
     ctx.fill_rect(mon1_x - 2.0, mon1_y - 2.0, mon_w + 4.0, mon_h + 4.0);
@@ -95,7 +102,7 @@ pub fn draw_pixel_workstation(
     ctx.fill_text("Finished in 0.2s", mon1_x + 5.0, mon1_y + 38.0).unwrap_or(());
 
     if (state.frame_count / 30) % 2 == 0 {
-        ctx.fill_rect(mon1_x + 5.0, mon1_y + 42.0, 4.0, 6.0);
+        ctx.fill_rect(mon1_x + 5.0, mon1_y + 40.0, 4.0, 5.0);
     }
 
     // Screen 2: Code Editor
@@ -109,24 +116,24 @@ pub fn draw_pixel_workstation(
     ctx.fill_text("}", mon2_x + 5.0, mon2_y + 38.0).unwrap_or(());
 
     // Ambient Screen Glow Highlights
-    ctx.set_fill_style_str("rgba(255, 102, 0, 0.06)");
-    ctx.fill_rect(mon1_x - 10.0, mon1_y - 10.0, mon_w + 20.0, mon_h + 20.0);
+    ctx.set_fill_style_str("rgba(255, 102, 0, 0.05)");
+    ctx.fill_rect(mon1_x - 8.0, mon1_y - 8.0, mon_w + 16.0, mon_h + 16.0);
 
-    ctx.set_fill_style_str("rgba(58, 144, 255, 0.06)");
-    ctx.fill_rect(mon2_x - 10.0, mon2_y - 10.0, mon_w + 20.0, mon_h + 20.0);
+    ctx.set_fill_style_str("rgba(58, 144, 255, 0.05)");
+    ctx.fill_rect(mon2_x - 8.0, mon2_y - 8.0, mon_w + 16.0, mon_h + 16.0);
 
     // Keyboard & Coffee Mug
     ctx.set_fill_style_str("#161920");
-    ctx.fill_rect(desk_x + 35.0, desk_y - 5.0, 60.0, 4.0);
+    ctx.fill_rect(desk_x + 30.0, desk_y - 4.0, 55.0, 3.0);
 
     // Coffee Mug
     ctx.set_fill_style_str("#E0E0E0");
-    ctx.fill_rect(desk_x + desk_w - 30.0, desk_y - 8.0, 7.0, 8.0);
+    ctx.fill_rect(desk_x + desk_w - 25.0, desk_y - 7.0, 6.0, 7.0);
 
     // Steam
-    let steam_offset = (state.frame_count as f64 * 0.1) % 12.0;
+    let steam_offset = (state.frame_count as f64 * 0.1) % 10.0;
     ctx.set_fill_style_str("rgba(255, 255, 255, 0.3)");
-    ctx.fill_rect(desk_x + desk_w - 28.0, desk_y - 11.0 - steam_offset, 2.0, 3.0);
+    ctx.fill_rect(desk_x + desk_w - 23.0, desk_y - 10.0 - steam_offset, 2.0, 2.5);
 
     ctx.restore();
 }
