@@ -1,11 +1,11 @@
 pub const COLOR_BG: &str = "#000000";
 pub const COLOR_PANEL: &str = "#0B0E14";
 pub const COLOR_BORDER: &str = "#262930";
-pub const COLOR_PRIMARY: &str = "#FF6B00"; // Neon Orange Accent
-pub const COLOR_GITHUB: &str = "#FF6B00";  // Neon Orange
+pub const COLOR_PRIMARY: &str = "#FF6600"; // Safety Orange
+pub const COLOR_GITHUB: &str = "#FF6600";  // Safety Orange
 pub const COLOR_CODEBERG: &str = "#3A90FF"; // Codeberg Blue
-pub const COLOR_ACCENT: &str = "#FF8800";
-pub const COLOR_CHERRY: &str = "#FFA7C4"; // Cherry Blossom Pink
+pub const COLOR_ACCENT: &str = "#FF6600";
+pub const COLOR_CHERRY: &str = "#FFA7C4";
 pub const COLOR_TEXT_MAIN: &str = "#D1D5DB"; // Light Gray Monospace
 pub const COLOR_TEXT_MUTED: &str = "#6B7280"; // Muted Steel
 
@@ -25,6 +25,6 @@ impl Rgb {
     }
 }
 
-pub const RGB_PRIMARY: Rgb = Rgb::new(255, 107, 0);
+pub const RGB_PRIMARY: Rgb = Rgb::new(255, 102, 0);
 pub const RGB_BORDER: Rgb = Rgb::new(38, 41, 48);
 pub const RGB_CHERRY: Rgb = Rgb::new(255, 167, 196);
