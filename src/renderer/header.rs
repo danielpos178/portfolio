@@ -61,43 +61,6 @@ pub fn draw_top_nav(
     ctx.restore();
 }
 
-pub fn draw_faisal_mosque_landmark(ctx: &CanvasRenderingContext2d, x: f64, y: f64) {
-    ctx.save();
-    ctx.set_stroke_style_str("#6B7280");
-    ctx.set_line_width(1.5);
-
-    // Faisal Mosque Stippled Landmark Vector Illustration
-    ctx.begin_path();
-
-    // Central Triangular Roof Apex
-    ctx.move_to(x + 50.0, y);
-    ctx.line_to(x + 10.0, y + 45.0);
-    ctx.line_to(x + 90.0, y + 45.0);
-    ctx.close_path();
-    ctx.stroke();
-
-    // Inner Geometric Vault Lines
-    ctx.begin_path();
-    ctx.move_to(x + 50.0, y);
-    ctx.line_to(x + 50.0, y + 45.0);
-    ctx.move_to(x + 50.0, y + 15.0);
-    ctx.line_to(x + 30.0, y + 45.0);
-    ctx.move_to(x + 50.0, y + 15.0);
-    ctx.line_to(x + 70.0, y + 45.0);
-    ctx.stroke();
-
-    // 4 Corner Minarets (Thin Spires)
-    let minarets = [x, x + 20.0, x + 80.0, x + 100.0];
-    for &mx in &minarets {
-        ctx.stroke_rect(mx - 2.0, y - 10.0, 4.0, 60.0);
-        ctx.move_to(mx, y - 10.0);
-        ctx.line_to(mx, y - 20.0);
-        ctx.stroke();
-    }
-
-    ctx.restore();
-}
-
 pub fn draw_hero_about_section(
     ctx: &CanvasRenderingContext2d,
     layout: &LayoutConfig,
@@ -115,25 +78,17 @@ pub fn draw_hero_about_section(
     let left_x = layout.hero_left_rect.x;
     let left_y = layout.hero_left_rect.y - scroll_y;
 
-    // 1. Centered Faisal Mosque Landmark Graphic
-    draw_faisal_mosque_landmark(ctx, left_x + 10.0, left_y + 20.0);
-
-    // 2. Sub-caption Location Metadata (All-Caps Gray Text)
-    ctx.set_font("10px 'Fira Code', monospace");
-    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-    ctx.fill_text("ISLAMABAD, PAKISTAN", left_x + 8.0, left_y + 82.0).unwrap_or(());
-
-    // 3. Main Name Header [DANIEL_POS178] in DotGothic16 / Silkscreen LED Font
-    ctx.set_font("18px 'DotGothic16', 'Silkscreen', monospace");
+    // 1. Streamlined Main Header [DANIEL_POS178] directly under top navigation ~/
+    ctx.set_font("20px 'DotGothic16', 'Silkscreen', monospace");
     ctx.set_fill_style_str("#E0E0E0");
-    ctx.fill_text("[DANIEL_POS178]", left_x, left_y + 115.0).unwrap_or(());
+    ctx.fill_text("[DANIEL_POS178]", left_x, left_y + 24.0).unwrap_or(());
 
-    // 4. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
-    ctx.set_font("11px 'Silkscreen', monospace");
+    // 2. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
+    ctx.set_font("12px 'Silkscreen', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
-    ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 135.0).unwrap_or(());
+    ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 48.0).unwrap_or(());
 
-    // 5. Bio Paragraphs: Monospace All-Caps with Wide Line-Height (1.6)
+    // 3. Bio Paragraphs: Monospace All-Caps with Wide Line-Height (1.6)
     ctx.set_font("12px 'Fira Code', monospace");
     ctx.set_fill_style_str("#D1D5DB");
 
@@ -146,13 +101,13 @@ pub fn draw_hero_about_section(
 
     let line_height = 22.0;
     for (idx, line) in about_lines.iter().enumerate() {
-        ctx.fill_text(line, left_x, left_y + 170.0 + idx as f64 * line_height)
+        ctx.fill_text(line, left_x, left_y + 90.0 + idx as f64 * line_height)
             .unwrap_or(());
     }
 
-    // 6. Horizontal Stats Row
+    // 4. Horizontal Stats Row
     if let Some(st) = stats {
-        let stats_y = left_y + 170.0 + about_lines.len() as f64 * line_height + 20.0;
+        let stats_y = left_y + 90.0 + about_lines.len() as f64 * line_height + 24.0;
         ctx.set_font("12px 'Fira Code', monospace");
 
         let col_gap = 100.0;
@@ -169,7 +124,7 @@ pub fn draw_hero_about_section(
         ctx.fill_text(&format!("STARS: {}", st.total_stars), left_x + col_gap * 3.4, stats_y).unwrap_or(());
     }
 
-    // 7. Text-Only Scroll Prompt (SCROLL v) Centered at Bottom of Section 1
+    // 5. Text-Only Scroll Prompt (SCROLL v) Centered at Bottom of Section 1
     let scroll_y_pos = layout.scroll_indicator_rect.y - scroll_y;
     let bounce = ((state.frame_count as f64 * 0.08).sin() * 4.0).abs();
 
