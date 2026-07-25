@@ -1,4 +1,4 @@
-use web_sys::AudioContext;
+use web_sys::{AudioContext, OscillatorType};
 
 /// Web Audio API procedural sound synthesizer engine.
 pub struct SoundEngine {
@@ -35,6 +35,36 @@ impl SoundEngine {
             }
         }
         self.ctx.as_ref()
+    }
+
+    /// Helper routine to synthesize a frequency tone with an exponential decay volume envelope.
+    fn play_tone(&mut self, freq: f32, duration_secs: f64, wave_type: OscillatorType, volume: f32) {
+        if self.muted {
+            return;
+        }
+
+        let ctx = match self.get_or_init_ctx() {
+            Some(c) => c,
+            None => return,
+        };
+
+        if ctx.state() == web_sys::AudioContextState::Suspended {
+            let _ = ctx.resume();
+        }
+
+        let now = ctx.current_time();
+        if let (Ok(osc), Ok(gain)) = (ctx.create_oscillator(), ctx.create_gain()) {
+            osc.set_type(wave_type);
+            osc.frequency().set_value(freq);
+            gain.gain().set_value(volume);
+
+            if osc.connect_with_audio_node(&gain).is_ok() && gain.connect_with_audio_node(&ctx.destination()).is_ok() {
+                let end_time = now + duration_secs;
+                let _ = gain.gain().exponential_ramp_to_value_at_time(0.0001, end_time);
+                let _ = osc.start_with_when(now);
+                let _ = osc.stop_with_when(end_time + 0.02);
+            }
+        }
     }
 }
 
