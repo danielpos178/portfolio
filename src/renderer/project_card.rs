@@ -2,8 +2,7 @@ use web_sys::CanvasRenderingContext2d;
 use crate::data::models::{Platform, Repository};
 use crate::renderer::layout::Rect;
 use crate::renderer::palette::{
-    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PANEL, COLOR_PRIMARY, COLOR_TEXT_MAIN,
-    COLOR_TEXT_MUTED,
+    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PANEL, COLOR_PRIMARY, COLOR_TEXT_MUTED,
 };
 
 pub fn draw_project_card(
@@ -62,7 +61,7 @@ pub fn draw_project_card(
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
     ctx.set_font("12px 'Fira Code', monospace");
-    ctx.set_fill_style_str(COLOR_TEXT_MAIN);
+    ctx.set_fill_style_str("#E0E0E0");
     if let Some(ref desc) = repo.description {
         let max_len = (rect.width / 8.5) as usize;
         let line1 = desc.as_str();
