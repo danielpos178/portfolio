@@ -18,14 +18,16 @@ pub fn draw_project_card(
 
     ctx.save();
 
+    // Card background panel (Deep Charcoal)
     ctx.set_fill_style_str(COLOR_PANEL);
     ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
+    // Border line & safety orange glow highlight on hover
     if is_hovered {
         ctx.set_stroke_style_str(COLOR_PRIMARY);
         ctx.set_line_width(2.0);
         ctx.set_shadow_color("rgba(255, 102, 0, 0.4)");
-        ctx.set_shadow_blur(12.0);
+        ctx.set_shadow_blur(14.0);
     } else {
         ctx.set_stroke_style_str(COLOR_BORDER);
         ctx.set_line_width(1.0);
@@ -34,6 +36,7 @@ pub fn draw_project_card(
     ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
     ctx.set_shadow_blur(0.0);
 
+    // Platform Badge Tag (Top Right Pixel Tag)
     let (badge_text, badge_color) = match repo.platform {
         Platform::GitHub => ("GH", COLOR_GITHUB),
         Platform::Codeberg => ("CB", COLOR_CODEBERG),
@@ -46,11 +49,12 @@ pub fn draw_project_card(
     ctx.set_fill_style_str(badge_color);
     ctx.fill_rect(badge_x, badge_y, badge_width, 18.0);
 
-    ctx.set_font("10px 'Press Start 2P', monospace");
+    ctx.set_font("10px 'Silkscreen', monospace");
     ctx.set_fill_style_str("#000000");
     ctx.fill_text(badge_text, badge_x + 6.0, badge_y + 13.0).unwrap_or(());
 
-    ctx.set_font("11px 'Press Start 2P', monospace");
+    // Project Name Title in Silkscreen Dot-Matrix Font
+    ctx.set_font("11px 'Silkscreen', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
     let raw_name = if repo.name.len() > 15 {
         format!("{}...", &repo.name[..13])
@@ -60,6 +64,7 @@ pub fn draw_project_card(
     let title = format!("> {}", raw_name);
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
+    // Description (Monospace Light Gray with 1.6 line-height)
     ctx.set_font("12px 'Fira Code', monospace");
     ctx.set_fill_style_str("#E0E0E0");
     if let Some(ref desc) = repo.description {
@@ -68,7 +73,7 @@ pub fn draw_project_card(
         if line1.len() > max_len {
             let space_idx = line1[..max_len].rfind(' ').unwrap_or(max_len);
             let (l1, l2) = line1.split_at(space_idx);
-            ctx.fill_text(l1, rect.x + 14.0, rect.y + 60.0).unwrap_or(());
+            ctx.fill_text(l1, rect.x + 14.0, rect.y + 58.0).unwrap_or(());
 
             let line2 = l2.trim();
             let l2_trunc = if line2.len() > max_len {
@@ -78,25 +83,55 @@ pub fn draw_project_card(
             };
             ctx.fill_text(&l2_trunc, rect.x + 14.0, rect.y + 78.0).unwrap_or(());
         } else {
-            ctx.fill_text(line1, rect.x + 14.0, rect.y + 60.0).unwrap_or(());
+            ctx.fill_text(line1, rect.x + 14.0, rect.y + 58.0).unwrap_or(());
         }
     } else {
         ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-        ctx.fill_text("// no description provided", rect.x + 14.0, rect.y + 60.0).unwrap_or(());
+        ctx.fill_text("// no description provided", rect.x + 14.0, rect.y + 58.0).unwrap_or(());
     }
 
-    let footer_y = rect.y + rect.height - 16.0;
-
+    // Language Color Dot & Name
+    let lang_color = repo.get_language_color();
     if let Some(ref lang) = repo.language {
+        // Draw Language Color Circle Dot
+        ctx.set_fill_style_str(lang_color);
+        ctx.begin_path();
+        ctx.arc(rect.x + 18.0, rect.y + 112.0, 4.0, 0.0, 6.28).unwrap_or(());
+        ctx.fill();
+
         ctx.set_font("12px 'Fira Code', monospace");
-        ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-        ctx.fill_text(&format!("#{}", lang), rect.x + 14.0, footer_y).unwrap_or(());
+        ctx.set_fill_style_str("#E0E0E0");
+        ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
 
-    ctx.set_font("12px 'Fira Code', monospace");
-    ctx.set_fill_style_str(badge_color);
-    let meta = format!("* {}  F {}", repo.stars, repo.forks);
-    ctx.fill_text(&meta, rect.x + rect.width - 90.0, footer_y).unwrap_or(());
+    // Stats & Last Updated Metadata (Middle Right)
+    ctx.set_font("11px 'Fira Code', monospace");
+    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+    let meta = format!("* {} F {} | {}", repo.stars, repo.forks, repo.formatted_updated_at());
+    ctx.fill_text(&meta, rect.x + rect.width - 160.0, rect.y + 116.0).unwrap_or(());
+
+    // [ VIEW README ] Retro Button (Bottom Right)
+    let btn_w = 115.0;
+    let btn_h = 24.0;
+    let btn_x = rect.x + rect.width - btn_w - 12.0;
+    let btn_y = rect.y + rect.height - btn_h - 10.0;
+
+    if is_hovered {
+        ctx.set_fill_style_str("rgba(255, 102, 0, 0.15)");
+        ctx.fill_rect(btn_x, btn_y, btn_w, btn_h);
+        ctx.set_stroke_style_str(COLOR_PRIMARY);
+        ctx.set_line_width(1.5);
+    } else {
+        ctx.set_fill_style_str("#161920");
+        ctx.fill_rect(btn_x, btn_y, btn_w, btn_h);
+        ctx.set_stroke_style_str(COLOR_BORDER);
+        ctx.set_line_width(1.0);
+    }
+    ctx.stroke_rect(btn_x, btn_y, btn_w, btn_h);
+
+    ctx.set_font("10px 'Silkscreen', monospace");
+    ctx.set_fill_style_str(if is_hovered { COLOR_PRIMARY } else { "#E0E0E0" });
+    ctx.fill_text("[ VIEW README ]", btn_x + 8.0, btn_y + 16.0).unwrap_or(());
 
     ctx.restore();
 }
