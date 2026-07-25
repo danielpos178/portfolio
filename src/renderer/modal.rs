@@ -135,29 +135,13 @@ pub fn draw_terminal_modal(
         for line in markdown_text.lines() {
             let mut trimmed = line.trim();
 
-            // Strip raw HTML wrappers like <div align="..."> or </details>
-            if trimmed.starts_with("<div") || trimmed.starts_with("</div>")
-                || trimmed.starts_with("<p") || trimmed.starts_with("</p>")
-                || trimmed.starts_with("<details") || trimmed.starts_with("</details>")
-                || trimmed.starts_with("<summary") || trimmed.starts_with("</summary>")
-            {
-                // Parse inside text content of HTML tags
-                if let Some(open_idx) = trimmed.find('>') {
-                    if let Some(close_idx) = trimmed.rfind('<') {
-                        if close_idx > open_idx {
-                            trimmed = trimmed[open_idx + 1..close_idx].trim();
-                        }
-                    }
-                }
-            }
-
             if trimmed.is_empty() {
                 current_y += 12.0;
                 continue;
             }
 
-            // Detect image tag <img src="..."> or ![alt](url)
-            if trimmed.starts_with("<img") || trimmed.starts_with("![") {
+            // Image tag handling <img src="..."> or ![alt](url)
+            if trimmed.contains("<img") || trimmed.starts_with("![") {
                 let img_url = if let Some(src_idx) = trimmed.find("src=\"") {
                     let rest = &trimmed[src_idx + 5..];
                     if let Some(end_quote) = rest.find('"') {
@@ -183,6 +167,25 @@ pub fn draw_terminal_modal(
                     .unwrap_or(());
                 current_y += 24.0;
                 continue;
+            }
+
+            // Raw HTML Container Tag Stripping & Inner Text Extraction
+            if trimmed.starts_with('<') && trimmed.ends_with('>') && !trimmed.contains(" ") {
+                continue; // Skip structural tags like <div>, </div>, <p>, </p>, <details>, </details>
+            }
+
+            if trimmed.starts_with("<div") || trimmed.starts_with("<p") || trimmed.starts_with("<h") {
+                if let Some(open_idx) = trimmed.find('>') {
+                    if let Some(close_idx) = trimmed.rfind('<') {
+                        if close_idx > open_idx {
+                            trimmed = trimmed[open_idx + 1..close_idx].trim();
+                        } else {
+                            trimmed = trimmed[open_idx + 1..].trim();
+                        }
+                    } else {
+                        trimmed = trimmed[open_idx + 1..].trim();
+                    }
+                }
             }
 
             if trimmed.starts_with("```") {
@@ -223,7 +226,7 @@ pub fn draw_terminal_modal(
                 let bullet_text = format!("► {}", &line[2..]);
                 ctx.fill_text(&bullet_text, body_x + 12.0, current_y).unwrap_or(());
                 current_y += 20.0;
-            } else {
+            } else if !trimmed.is_empty() {
                 ctx.set_font("12px 'Fira Code', monospace");
                 ctx.set_fill_style_str("#E0E0E0");
 
@@ -241,6 +244,8 @@ pub fn draw_terminal_modal(
                     ctx.fill_text(line, body_x, current_y).unwrap_or(());
                     current_y += 20.0;
                 }
+            } else {
+                current_y += 12.0;
             }
         }
 
