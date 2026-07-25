@@ -2,41 +2,35 @@
 name = "portfolio"
 version = "0.1.0"
 edition = "2021"
-authors = ["Daniel <danielpos178>"]
-description = "Canvas portfolio engine built in Rust and WebAssembly"
+authors = ["danielpos178"]
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-wasm-bindgen = "0.2.92"
-js-sys = "0.3.69"
-console_error_panic_hook = "0.1.7"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-gloo-net = "0.5.0"
-wasm-bindgen-futures = "0.4.42"
+gloo-net = "0.5"
+gloo-utils = "0.2"
+console_error_panic_hook = "0.1"
 
 [dependencies.web-sys]
-version = "0.3.69"
+version = "0.3"
 features = [
-  "Window",
+  "CanvasRenderingContext2d",
+  "CssStyleDeclaration",
   "Document",
   "Element",
-  "HtmlElement",
-  "CssStyleDeclaration",
+  "EventTarget",
   "HtmlCanvasElement",
-  "CanvasRenderingContext2d",
-  "CanvasGradient",
-  "CanvasPattern",
-  "TextMetrics",
+  "HtmlElement",
+  "KeyboardEvent",
   "MouseEvent",
-  "WheelEvent",
   "Storage",
-  "Location",
-  "Performance",
-  "console"
+  "WheelEvent",
+  "Window",
+  "console",
 ]
-
-[dev-dependencies]
-wasm-bindgen-test = "0.3.42"

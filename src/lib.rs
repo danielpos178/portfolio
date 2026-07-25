@@ -16,6 +16,7 @@ use renderer::background::{draw_grid, draw_scanlines};
 use renderer::filter_tabs::draw_filter_tabs;
 use renderer::header::{draw_hero_about_section, draw_projects_header, draw_top_nav, NavHover};
 use renderer::layout::LayoutConfig;
+use renderer::modal::draw_terminal_modal;
 use renderer::project_card::draw_project_card;
 use renderer::workstation::draw_pixel_workstation;
 
@@ -98,7 +99,7 @@ pub fn main() -> Result<(), JsValue> {
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
         // Top Navigation Bar
-        let nav_hover = NavHover::None; // Handled in input module
+        let nav_hover = NavHover::None;
         draw_top_nav(&ctx_ref.ctx, &layout, st.scroll_y, nav_hover);
 
         // Section 1: Hero & About Me (Top Section)
@@ -155,6 +156,11 @@ pub fn main() -> Result<(), JsValue> {
         }
 
         st.max_scroll_y = computed_max_scroll;
+
+        // Render Interactive Terminal README Modal Pop-Up Overlay if active
+        if let Some(ref active_repo) = st.active_modal_repo.clone() {
+            draw_terminal_modal(&ctx_ref.ctx, &st, active_repo);
+        }
 
         if let Some(ref callback) = *f.borrow() {
             request_animation_frame(callback);
