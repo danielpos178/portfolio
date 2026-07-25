@@ -25,7 +25,7 @@ pub fn draw_project_card(
     if is_hovered {
         ctx.set_stroke_style_str(COLOR_PRIMARY);
         ctx.set_line_width(2.0);
-        ctx.set_shadow_color("rgba(255, 107, 0, 0.4)");
+        ctx.set_shadow_color("rgba(255, 102, 0, 0.4)");
         ctx.set_shadow_blur(12.0);
     } else {
         ctx.set_stroke_style_str(COLOR_BORDER);
@@ -47,21 +47,21 @@ pub fn draw_project_card(
     ctx.set_fill_style_str(badge_color);
     ctx.fill_rect(badge_x, badge_y, badge_width, 18.0);
 
-    ctx.set_font("14px 'VT323', monospace");
+    ctx.set_font("10px 'Press Start 2P', monospace");
     ctx.set_fill_style_str("#000000");
-    ctx.fill_text(badge_text, badge_x + 8.0, badge_y + 14.0).unwrap_or(());
+    ctx.fill_text(badge_text, badge_x + 6.0, badge_y + 13.0).unwrap_or(());
 
-    ctx.set_font("bold 20px 'VT323', monospace");
+    ctx.set_font("11px 'Press Start 2P', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
-    let raw_name = if repo.name.len() > 16 {
-        format!("{}...", &repo.name[..14])
+    let raw_name = if repo.name.len() > 15 {
+        format!("{}...", &repo.name[..13])
     } else {
         repo.name.clone()
     };
     let title = format!("> {}", raw_name);
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
-    ctx.set_font("16px 'VT323', monospace");
+    ctx.set_font("12px 'Fira Code', monospace");
     ctx.set_fill_style_str(COLOR_TEXT_MAIN);
     if let Some(ref desc) = repo.description {
         let max_len = (rect.width / 8.5) as usize;
@@ -89,12 +89,12 @@ pub fn draw_project_card(
     let footer_y = rect.y + rect.height - 16.0;
 
     if let Some(ref lang) = repo.language {
-        ctx.set_font("15px 'VT323', monospace");
+        ctx.set_font("12px 'Fira Code', monospace");
         ctx.set_fill_style_str(COLOR_TEXT_MUTED);
         ctx.fill_text(&format!("#{}", lang), rect.x + 14.0, footer_y).unwrap_or(());
     }
 
-    ctx.set_font("15px 'VT323', monospace");
+    ctx.set_font("12px 'Fira Code', monospace");
     ctx.set_fill_style_str(badge_color);
     let meta = format!("* {}  F {}", repo.stars, repo.forks);
     ctx.fill_text(&meta, rect.x + rect.width - 90.0, footer_y).unwrap_or(());

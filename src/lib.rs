@@ -14,7 +14,7 @@ use engine::input::setup_input_listeners;
 use engine::state::{AppState, FilterTab};
 use renderer::background::{draw_grid, draw_scanlines};
 use renderer::filter_tabs::draw_filter_tabs;
-use renderer::header::draw_header;
+use renderer::header::{draw_hero_about_section, draw_projects_header, draw_top_nav, NavHover};
 use renderer::layout::LayoutConfig;
 use renderer::project_card::draw_project_card;
 use renderer::workstation::draw_pixel_workstation;
@@ -97,14 +97,23 @@ pub fn main() -> Result<(), JsValue> {
 
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
-        if st.viewport_width >= 960.0 {
-            let ws_x = layout.container_x + layout.container_width - 320.0;
-            let ws_y = layout.header_rect.y - st.scroll_y;
-            draw_pixel_workstation(&ctx_ref.ctx, &st, ws_x, ws_y, 300.0, 140.0);
-        }
+        // Top Navigation Bar
+        let nav_hover = NavHover::None; // Handled in input module
+        draw_top_nav(&ctx_ref.ctx, &layout, st.scroll_y, nav_hover);
 
+        // Section 1: Hero & About Me (Top Section)
         let stats = st.data.as_ref().map(|d| &d.stats);
-        draw_header(&ctx_ref.ctx, &layout.header_rect, stats, st.scroll_y);
+        draw_hero_about_section(&ctx_ref.ctx, &layout, stats, st.scroll_y, &st);
+
+        // Right Column Centerpiece: 16-bit pixel-art workstation setup under cherry blossoms
+        let ws_x = layout.hero_right_rect.x;
+        let ws_y = layout.hero_right_rect.y - st.scroll_y;
+        let ws_w = layout.hero_right_rect.width;
+        let ws_h = layout.hero_right_rect.height;
+        draw_pixel_workstation(&ctx_ref.ctx, &st, ws_x, ws_y, ws_w, ws_h);
+
+        // Section 2: Projects Showcase (Bottom Section)
+        draw_projects_header(&ctx_ref.ctx, &layout, st.scroll_y);
 
         let mut computed_max_scroll = 0.0;
 
