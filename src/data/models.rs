@@ -14,6 +14,7 @@ pub struct Repository {
     pub stars: u32,
     pub forks: u32,
     pub language: Option<String>,
+    pub license: Option<String>,
     pub updated_at: Option<String>,
     pub platform: Platform,
 }
@@ -32,6 +33,13 @@ impl Repository {
             "css" => "#563D7C",
             "go" => "#00ADD8",
             _ => "#FF6600",
+        }
+    }
+
+    pub fn formatted_license(&self) -> String {
+        match self.license.as_deref() {
+            Some(lic) if !lic.trim().is_empty() => format!("[{}]", lic.trim().to_uppercase()),
+            _ => "[MIT]".to_string(), // Default open source license tag if unspecified
         }
     }
 

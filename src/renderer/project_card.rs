@@ -93,7 +93,6 @@ pub fn draw_project_card(
     // Language Color Dot & Name
     let lang_color = repo.get_language_color();
     if let Some(ref lang) = repo.language {
-        // Draw Language Color Circle Dot
         ctx.set_fill_style_str(lang_color);
         ctx.begin_path();
         ctx.arc(rect.x + 18.0, rect.y + 112.0, 4.0, 0.0, 6.28).unwrap_or(());
@@ -103,6 +102,12 @@ pub fn draw_project_card(
         ctx.set_fill_style_str("#E0E0E0");
         ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
+
+    // Dynamic License Badge (e.g. [MIT] or [GPL-3.0])
+    let license_badge = repo.formatted_license();
+    ctx.set_font("10px 'Silkscreen', monospace");
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.fill_text(&license_badge, rect.x + 14.0, rect.y + rect.height - 15.0).unwrap_or(());
 
     // Stats & Last Updated Metadata (Middle Right)
     ctx.set_font("11px 'Fira Code', monospace");

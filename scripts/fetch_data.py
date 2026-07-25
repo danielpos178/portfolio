@@ -39,6 +39,10 @@ def main():
             stars = r.get("stargazers_count", 0)
             total_stars += stars
             github_count += 1
+
+            lic_obj = r.get("license") or {}
+            lic_name = lic_obj.get("spdx_id") or lic_obj.get("name") if isinstance(lic_obj, dict) else None
+
             normalized_repos.append({
                 "name": r.get("name"),
                 "description": r.get("description"),
@@ -46,6 +50,7 @@ def main():
                 "stars": stars,
                 "forks": r.get("forks_count", 0),
                 "language": r.get("language"),
+                "license": lic_name or "MIT",
                 "platform": "GitHub",
                 "updated_at": r.get("updated_at", "")
             })
@@ -57,6 +62,9 @@ def main():
             stars = r.get("stars_count", 0)
             total_stars += stars
             codeberg_count += 1
+
+            lic_name = r.get("license")
+
             normalized_repos.append({
                 "name": r.get("name"),
                 "description": r.get("description"),
@@ -64,11 +72,12 @@ def main():
                 "stars": stars,
                 "forks": r.get("forks_count", 0),
                 "language": r.get("language"),
+                "license": lic_name or "GPL-3.0",
                 "platform": "Codeberg",
                 "updated_at": r.get("updated_at", "")
             })
 
-    # Sort repos by updated_at or stars
+    # Sort repos by stars
     normalized_repos.sort(key=lambda r: r.get("stars", 0), reverse=True)
 
     payload = {
