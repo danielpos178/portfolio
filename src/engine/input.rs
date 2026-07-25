@@ -23,7 +23,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         let mut is_hovering = false;
 
         if st.active_modal_repo.is_some() {
-            // Modal Backdrop & Close Button Hit Testing
             is_hovering = true;
         } else {
             // Check Top Nav Bar Links
@@ -139,7 +138,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         let my = event.client_y() as f64;
 
         if st.active_modal_repo.is_some() {
-            // Check modal bounds or backdrop click to close
             let mw = (st.viewport_width * 0.85).min(760.0);
             let mh = (st.viewport_height * 0.80).min(560.0);
             let mx_pos = (st.viewport_width - mw) / 2.0;
@@ -206,6 +204,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         }
 
         // Check Project Card Click -> Open Terminal Modal Pop-Up!
+        let mut clicked_repo = None;
         if let Some(ref data) = st.data {
             let filter = st.active_filter;
             let filtered_repos: Vec<_> = data
@@ -221,10 +220,14 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             for (idx, repo) in filtered_repos.iter().enumerate() {
                 let rect = layout.get_card_rect(idx, st.scroll_y);
                 if rect.contains(mx, my) {
-                    st.open_modal((*repo).clone());
+                    clicked_repo = Some((*repo).clone());
                     break;
                 }
             }
+        }
+
+        if let Some(repo) = clicked_repo {
+            st.open_modal(repo);
         }
     });
 
