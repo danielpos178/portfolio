@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
-use web_sys::{MouseEvent, WheelEvent};
+use web_sys::{KeyboardEvent, MouseEvent, WheelEvent};
 use crate::data::models::Platform;
 use crate::engine::state::{AppState, FilterTab};
 use crate::renderer::layout::LayoutConfig;
@@ -10,6 +10,7 @@ use crate::renderer::layout::LayoutConfig;
 pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue> {
     let window = web_sys::window().ok_or("global window object unavailable")?;
 
+    // Mouse Move Listener
     let state_move = state.clone();
     let mouse_move_closure = Closure::<dyn FnMut(MouseEvent)>::new(move |event: MouseEvent| {
         let mut st = state_move.borrow_mut();
@@ -21,62 +22,67 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
         let mut is_hovering = false;
 
-        // Check Top Nav Bar Links
-        let y_nav = layout.nav_rect.y - st.scroll_y;
-        if my >= y_nav && my <= y_nav + 30.0 {
-            if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
-                is_hovering = true;
-            } else if mx >= layout.nav_codeberg_rect.x && mx <= layout.nav_codeberg_rect.x + 75.0 {
-                is_hovering = true;
-            } else if mx >= layout.nav_email_rect.x && mx <= layout.nav_email_rect.x + 60.0 {
-                is_hovering = true;
-            }
-        }
-
-        // Check Scroll Indicator
-        let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
-        if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
-            && my >= y_scroll && my <= y_scroll + layout.scroll_indicator_rect.height {
+        if st.active_modal_repo.is_some() {
+            // Modal Backdrop & Close Button Hit Testing
             is_hovering = true;
-        }
-
-        // Check Filter Tabs
-        let y_tabs = layout.filter_tabs_rect.y - st.scroll_y;
-        let tab_width = 110.0;
-        let tab_height = 34.0;
-        let gap = 12.0;
-
-        let tab_all = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x, y_tabs, tab_width, tab_height);
-        let tab_gh = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + tab_width + gap, y_tabs, tab_width + 10.0, tab_height);
-        let tab_cb = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + (tab_width + gap) * 2.0 + 10.0, y_tabs, tab_width + 20.0, tab_height);
-
-        if tab_all.contains(mx, my) || tab_gh.contains(mx, my) || tab_cb.contains(mx, my) {
-            is_hovering = true;
-        }
-
-        // Check Card Hit Testing
-        if let Some(ref data) = st.data {
-            let filter = st.active_filter;
-            let filtered_repos: Vec<_> = data
-                .repos
-                .iter()
-                .filter(|r| match filter {
-                    FilterTab::All => true,
-                    FilterTab::GitHub => r.platform == Platform::GitHub,
-                    FilterTab::Codeberg => r.platform == Platform::Codeberg,
-                })
-                .collect();
-
-            let mut hovered = None;
-            for (idx, _repo) in filtered_repos.iter().enumerate() {
-                let rect = layout.get_card_rect(idx, st.scroll_y);
-                if rect.contains(mx, my) {
-                    hovered = Some(idx);
+        } else {
+            // Check Top Nav Bar Links
+            let y_nav = layout.nav_rect.y - st.scroll_y;
+            if my >= y_nav && my <= y_nav + 30.0 {
+                if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
                     is_hovering = true;
-                    break;
+                } else if mx >= layout.nav_codeberg_rect.x && mx <= layout.nav_codeberg_rect.x + 75.0 {
+                    is_hovering = true;
+                } else if mx >= layout.nav_email_rect.x && mx <= layout.nav_email_rect.x + 60.0 {
+                    is_hovering = true;
                 }
             }
-            st.hovered_card_index = hovered;
+
+            // Check Scroll Indicator
+            let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
+            if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
+                && my >= y_scroll && my <= y_scroll + layout.scroll_indicator_rect.height {
+                is_hovering = true;
+            }
+
+            // Check Filter Tabs
+            let y_tabs = layout.filter_tabs_rect.y - st.scroll_y;
+            let tab_width = 110.0;
+            let tab_height = 34.0;
+            let gap = 12.0;
+
+            let tab_all = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x, y_tabs, tab_width, tab_height);
+            let tab_gh = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + tab_width + gap, y_tabs, tab_width + 10.0, tab_height);
+            let tab_cb = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + (tab_width + gap) * 2.0 + 10.0, y_tabs, tab_width + 20.0, tab_height);
+
+            if tab_all.contains(mx, my) || tab_gh.contains(mx, my) || tab_cb.contains(mx, my) {
+                is_hovering = true;
+            }
+
+            // Check Card Hit Testing
+            if let Some(ref data) = st.data {
+                let filter = st.active_filter;
+                let filtered_repos: Vec<_> = data
+                    .repos
+                    .iter()
+                    .filter(|r| match filter {
+                        FilterTab::All => true,
+                        FilterTab::GitHub => r.platform == Platform::GitHub,
+                        FilterTab::Codeberg => r.platform == Platform::Codeberg,
+                    })
+                    .collect();
+
+                let mut hovered = None;
+                for (idx, _repo) in filtered_repos.iter().enumerate() {
+                    let rect = layout.get_card_rect(idx, st.scroll_y);
+                    if rect.contains(mx, my) {
+                        hovered = Some(idx);
+                        is_hovering = true;
+                        break;
+                    }
+                }
+                st.hovered_card_index = hovered;
+            }
         }
 
         if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
@@ -95,6 +101,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     )?;
     mouse_move_closure.forget();
 
+    // Wheel Scroll Listener
     let state_wheel = state.clone();
     let wheel_closure = Closure::<dyn FnMut(WheelEvent)>::new(move |event: WheelEvent| {
         let mut st = state_wheel.borrow_mut();
@@ -107,11 +114,44 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     )?;
     wheel_closure.forget();
 
+    // Keyboard Listener (Escape key to close modal)
+    let state_key = state.clone();
+    let key_closure = Closure::<dyn FnMut(KeyboardEvent)>::new(move |event: KeyboardEvent| {
+        if event.key() == "Escape" {
+            let mut st = state_key.borrow_mut();
+            if st.active_modal_repo.is_some() {
+                st.close_modal();
+            }
+        }
+    });
+
+    window.add_event_listener_with_callback(
+        "keydown",
+        key_closure.as_ref().unchecked_ref(),
+    )?;
+    key_closure.forget();
+
+    // Click Listener
     let state_click = state.clone();
     let click_closure = Closure::<dyn FnMut(MouseEvent)>::new(move |event: MouseEvent| {
         let mut st = state_click.borrow_mut();
         let mx = event.client_x() as f64;
         let my = event.client_y() as f64;
+
+        if st.active_modal_repo.is_some() {
+            // Check modal bounds or backdrop click to close
+            let mw = (st.viewport_width * 0.85).min(760.0);
+            let mh = (st.viewport_height * 0.80).min(560.0);
+            let mx_pos = (st.viewport_width - mw) / 2.0;
+            let my_pos = (st.viewport_height - mh) / 2.0;
+
+            let close_rect = crate::renderer::layout::Rect::new(mx_pos + mw - 70.0, my_pos + 8.0, 60.0, 24.0);
+
+            if close_rect.contains(mx, my) || mx < mx_pos || mx > mx_pos + mw || my < my_pos || my > my_pos + mh {
+                st.close_modal();
+            }
+            return;
+        }
 
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
@@ -136,7 +176,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             }
         }
 
-        // Check Scroll Indicator Click (Smooth Scroll down to Section 2: Projects Showcase)
+        // Check Scroll Indicator Click
         let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
         if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
             && my >= y_scroll && my <= y_scroll + layout.scroll_indicator_rect.height {
@@ -165,7 +205,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             return;
         }
 
-        // Check Project Card Click Navigation
+        // Check Project Card Click -> Open Terminal Modal Pop-Up!
         if let Some(ref data) = st.data {
             let filter = st.active_filter;
             let filtered_repos: Vec<_> = data
@@ -181,9 +221,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             for (idx, repo) in filtered_repos.iter().enumerate() {
                 let rect = layout.get_card_rect(idx, st.scroll_y);
                 if rect.contains(mx, my) {
-                    if let Ok(w) = web_sys::window().ok_or("no window") {
-                        let _ = w.open_with_url_and_target(&repo.html_url, "_blank");
-                    }
+                    st.open_modal((*repo).clone());
                     break;
                 }
             }

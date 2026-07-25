@@ -1,4 +1,4 @@
-use crate::data::models::PortfolioData;
+use crate::data::models::{PortfolioData, Repository};
 
 pub struct AppState {
     pub frame_count: u64,
@@ -12,6 +12,10 @@ pub struct AppState {
     pub hovered_card_index: Option<usize>,
     pub data: Option<PortfolioData>,
     pub active_filter: FilterTab,
+
+    // README Modal Pop-Up State
+    pub active_modal_repo: Option<Repository>,
+    pub modal_scroll_y: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,13 +39,14 @@ impl AppState {
             hovered_card_index: None,
             data: None,
             active_filter: FilterTab::All,
+            active_modal_repo: None,
+            modal_scroll_y: 0.0,
         }
     }
 
     pub fn update(&mut self) {
         self.frame_count = self.frame_count.wrapping_add(1);
 
-        // Interpolate scroll position towards target for smooth scrolling
         let delta = self.target_scroll_y - self.scroll_y;
         if delta.abs() > 0.1 {
             self.scroll_y += delta * 0.15;
@@ -51,6 +56,20 @@ impl AppState {
     }
 
     pub fn scroll_by(&mut self, delta_y: f64) {
-        self.target_scroll_y = (self.target_scroll_y + delta_y).clamp(0.0, self.max_scroll_y);
+        if self.active_modal_repo.is_some() {
+            self.modal_scroll_y = (self.modal_scroll_y + delta_y).max(0.0);
+        } else {
+            self.target_scroll_y = (self.target_scroll_y + delta_y).clamp(0.0, self.max_scroll_y);
+        }
+    }
+
+    pub fn open_modal(&mut self, repo: Repository) {
+        self.active_modal_repo = Some(repo);
+        self.modal_scroll_y = 0.0;
+    }
+
+    pub fn close_modal(&mut self) {
+        self.active_modal_repo = None;
+        self.modal_scroll_y = 0.0;
     }
 }
