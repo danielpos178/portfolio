@@ -89,6 +89,11 @@ impl SoundEngine {
         self.play_tone(320.0, 0.05, OscillatorType::Triangle, 0.10);
         self.play_tone(160.0, 0.07, OscillatorType::Square, 0.06);
     }
+
+    /// Plays a crisp high-frequency chime when switching filter tabs.
+    pub fn play_tab_switch(&mut self) {
+        self.play_tone(880.0, 0.035, OscillatorType::Triangle, 0.09);
+    }
 }
 
 impl Default for SoundEngine {
