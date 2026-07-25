@@ -27,7 +27,12 @@ pub fn draw_top_nav(
 
     ctx.save();
 
-    // Top Right Navigation Links (GITHUB / CODEBERG / EMAIL)
+    // Far Top-Left ~/ CLI Prompt Tag
+    ctx.set_font("14px 'Fira Code', monospace");
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.fill_text("~/", layout.nav_rect.x, y + 20.0).unwrap_or(());
+
+    // Far Top-Right Navigation Links (GITHUB / CODEBERG / EMAIL)
     ctx.set_font("14px 'Fira Code', monospace");
 
     // GITHUB Link
@@ -56,27 +61,40 @@ pub fn draw_top_nav(
     ctx.restore();
 }
 
-pub fn draw_monochrome_landmark(ctx: &CanvasRenderingContext2d, x: f64, y: f64) {
+pub fn draw_faisal_mosque_landmark(ctx: &CanvasRenderingContext2d, x: f64, y: f64) {
     ctx.save();
-    ctx.set_stroke_style_str("#4B5563");
+    ctx.set_stroke_style_str("#6B7280");
     ctx.set_line_width(1.5);
 
-    // Architectural Skyscraper Vector Graphic (Inline Logo Motif)
+    // Faisal Mosque Stippled Landmark Vector Illustration
     ctx.begin_path();
 
-    // Central Spire
-    ctx.stroke_rect(x, y, 24.0, 32.0);
-    ctx.stroke_rect(x + 6.0, y - 8.0, 12.0, 8.0);
-    ctx.move_to(x + 12.0, y - 8.0);
-    ctx.line_to(x + 12.0, y - 16.0);
-
-    // Grid lines
-    ctx.move_to(x + 4.0, y + 10.0);
-    ctx.line_to(x + 20.0, y + 10.0);
-    ctx.move_to(x + 4.0, y + 20.0);
-    ctx.line_to(x + 20.0, y + 20.0);
-
+    // Central Triangular Roof Apex
+    ctx.move_to(x + 50.0, y);
+    ctx.line_to(x + 10.0, y + 45.0);
+    ctx.line_to(x + 90.0, y + 45.0);
+    ctx.close_path();
     ctx.stroke();
+
+    // Inner Geometric Vault Lines
+    ctx.begin_path();
+    ctx.move_to(x + 50.0, y);
+    ctx.line_to(x + 50.0, y + 45.0);
+    ctx.move_to(x + 50.0, y + 15.0);
+    ctx.line_to(x + 30.0, y + 45.0);
+    ctx.move_to(x + 50.0, y + 15.0);
+    ctx.line_to(x + 70.0, y + 45.0);
+    ctx.stroke();
+
+    // 4 Corner Minarets (Thin Spires)
+    let minarets = [x, x + 20.0, x + 80.0, x + 100.0];
+    for &mx in &minarets {
+        ctx.stroke_rect(mx - 2.0, y - 10.0, 4.0, 60.0);
+        ctx.move_to(mx, y - 10.0);
+        ctx.line_to(mx, y - 20.0);
+        ctx.stroke();
+    }
+
     ctx.restore();
 }
 
@@ -97,40 +115,45 @@ pub fn draw_hero_about_section(
     let left_x = layout.hero_left_rect.x;
     let left_y = layout.hero_left_rect.y - scroll_y;
 
-    // 1. TOP: Single Main Title [DANIEL_POS178] with Inline Architectural Logo Motif
-    draw_monochrome_landmark(ctx, left_x, left_y + 16.0);
+    // 1. Centered Faisal Mosque Landmark Graphic
+    draw_faisal_mosque_landmark(ctx, left_x + 10.0, left_y + 20.0);
 
-    ctx.set_font("16px 'Press Start 2P', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
-    ctx.fill_text("[DANIEL_POS178]", left_x + 36.0, left_y + 20.0).unwrap_or(());
-
-    // 2. SUBHEADING & BIO BODY PARAGRAPH (Strict 1.5rem / 24px Margin-Top)
-    let text_start_y = left_y + 60.0;
-
-    ctx.set_font("13px 'Fira Code', monospace");
+    // 2. Sub-caption Location Metadata (All-Caps Gray Text)
+    ctx.set_font("10px 'Fira Code', monospace");
     ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-    ctx.fill_text("software engineer & open source contributor", left_x, text_start_y).unwrap_or(());
+    ctx.fill_text("ISLAMABAD, PAKISTAN", left_x + 8.0, left_y + 82.0).unwrap_or(());
 
-    ctx.set_font("13px 'Fira Code', monospace");
+    // 3. Main Name Header [DANIEL_POS178] in DotGothic16 / Silkscreen LED Font
+    ctx.set_font("18px 'DotGothic16', 'Silkscreen', monospace");
     ctx.set_fill_style_str("#E0E0E0");
+    ctx.fill_text("[DANIEL_POS178]", left_x, left_y + 115.0).unwrap_or(());
+
+    // 4. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
+    ctx.set_font("11px 'Silkscreen', monospace");
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 135.0).unwrap_or(());
+
+    // 5. Bio Paragraphs: Monospace All-Caps with Wide Line-Height (1.6)
+    ctx.set_font("12px 'Fira Code', monospace");
+    ctx.set_fill_style_str("#D1D5DB");
 
     let about_lines = [
-        "Passionate software engineer building high-performance",
-        "web apps, WebAssembly graphic engines, and open source",
-        "tools with Rust, TypeScript, and C. Focused on clean",
-        "code, retro digital aesthetics, and fast UX.",
+        "PASSIONATE SOFTWARE ENGINEER BUILDING HIGH-PERFORMANCE",
+        "WEB APPS, WEBASSEMBLY GRAPHIC ENGINES, AND OPEN SOURCE",
+        "TOOLS WITH RUST, TYPESCRIPT, AND C. FOCUSED ON CLEAN",
+        "CODE, RETRO DIGITAL AESTHETICS, AND FAST UX.",
     ];
 
-    let line_height = 24.0;
+    let line_height = 22.0;
     for (idx, line) in about_lines.iter().enumerate() {
-        ctx.fill_text(line, left_x, text_start_y + 32.0 + idx as f64 * line_height)
+        ctx.fill_text(line, left_x, left_y + 170.0 + idx as f64 * line_height)
             .unwrap_or(());
     }
 
-    // 3. STATS ROW (Clean Equal Spacing gap: 1.5rem / 24px)
+    // 6. Horizontal Stats Row
     if let Some(st) = stats {
-        let stats_y = text_start_y + 32.0 + about_lines.len() as f64 * line_height + 28.0;
-        ctx.set_font("13px 'Fira Code', monospace");
+        let stats_y = left_y + 170.0 + about_lines.len() as f64 * line_height + 20.0;
+        ctx.set_font("12px 'Fira Code', monospace");
 
         let col_gap = 100.0;
         ctx.set_fill_style_str("#E0E0E0");
@@ -146,13 +169,13 @@ pub fn draw_hero_about_section(
         ctx.fill_text(&format!("STARS: {}", st.total_stars), left_x + col_gap * 3.4, stats_y).unwrap_or(());
     }
 
-    // Text-based Scroll Indicator ([ SCROLL v ])
+    // 7. Text-Only Scroll Prompt (SCROLL v) Centered at Bottom of Section 1
     let scroll_y_pos = layout.scroll_indicator_rect.y - scroll_y;
     let bounce = ((state.frame_count as f64 * 0.08).sin() * 4.0).abs();
 
-    ctx.set_font("12px 'Press Start 2P', monospace");
+    ctx.set_font("11px 'Silkscreen', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
-    ctx.fill_text("[ SCROLL v ]", layout.scroll_indicator_rect.x, scroll_y_pos + bounce).unwrap_or(());
+    ctx.fill_text("SCROLL v", layout.scroll_indicator_rect.x + 25.0, scroll_y_pos + bounce).unwrap_or(());
 
     ctx.restore();
 }
@@ -165,7 +188,7 @@ pub fn draw_projects_header(ctx: &CanvasRenderingContext2d, layout: &LayoutConfi
 
     ctx.save();
 
-    ctx.set_font("14px 'Press Start 2P', monospace");
+    ctx.set_font("14px 'Silkscreen', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
     ctx.fill_text("[PROJECTS SHOWCASE]", layout.container_x, y + 20.0).unwrap_or(());
 
