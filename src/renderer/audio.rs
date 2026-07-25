@@ -77,6 +77,12 @@ impl SoundEngine {
         self.play_tone(523.25, 0.04, OscillatorType::Triangle, 0.12);
         self.play_tone(659.25, 0.06, OscillatorType::Triangle, 0.10);
     }
+
+    /// Plays a synth sweep effect when opening the README modal overlay.
+    pub fn play_modal_open_sound(&mut self) {
+        self.play_tone(180.0, 0.08, OscillatorType::Sawtooth, 0.08);
+        self.play_tone(360.0, 0.10, OscillatorType::Sine, 0.10);
+    }
 }
 
 impl Default for SoundEngine {
