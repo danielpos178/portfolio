@@ -1,9 +1,9 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::data::models::UserStats;
 use crate::engine::state::AppState;
-use crate::renderer::layout::{LayoutConfig, Rect};
+use crate::renderer::layout::LayoutConfig;
 use crate::renderer::palette::{
-    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PANEL, COLOR_PRIMARY,
+    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PRIMARY,
     COLOR_TEXT_MAIN, COLOR_TEXT_MUTED,
 };
 

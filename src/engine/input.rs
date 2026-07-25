@@ -18,9 +18,44 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         st.mouse_x = mx;
         st.mouse_y = my;
 
-        if let Some(ref data) = st.data {
-            let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
+        let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
+        let mut is_hovering = false;
 
+        // Check Top Nav Bar Links
+        let y_nav = layout.nav_rect.y - st.scroll_y;
+        if my >= y_nav && my <= y_nav + 30.0 {
+            if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
+                is_hovering = true;
+            } else if mx >= layout.nav_codeberg_rect.x && mx <= layout.nav_codeberg_rect.x + 75.0 {
+                is_hovering = true;
+            } else if mx >= layout.nav_email_rect.x && mx <= layout.nav_email_rect.x + 60.0 {
+                is_hovering = true;
+            }
+        }
+
+        // Check Scroll Indicator
+        let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
+        if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
+            && my >= y_scroll && my <= y_scroll + layout.scroll_indicator_rect.height {
+            is_hovering = true;
+        }
+
+        // Check Filter Tabs
+        let y_tabs = layout.filter_tabs_rect.y - st.scroll_y;
+        let tab_width = 110.0;
+        let tab_height = 34.0;
+        let gap = 12.0;
+
+        let tab_all = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x, y_tabs, tab_width, tab_height);
+        let tab_gh = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + tab_width + gap, y_tabs, tab_width + 10.0, tab_height);
+        let tab_cb = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + (tab_width + gap) * 2.0 + 10.0, y_tabs, tab_width + 20.0, tab_height);
+
+        if tab_all.contains(mx, my) || tab_gh.contains(mx, my) || tab_cb.contains(mx, my) {
+            is_hovering = true;
+        }
+
+        // Check Card Hit Testing
+        if let Some(ref data) = st.data {
             let filter = st.active_filter;
             let filtered_repos: Vec<_> = data
                 .repos
@@ -37,17 +72,18 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                 let rect = layout.get_card_rect(idx, st.scroll_y);
                 if rect.contains(mx, my) {
                     hovered = Some(idx);
+                    is_hovering = true;
                     break;
                 }
             }
             st.hovered_card_index = hovered;
+        }
 
-            if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
-                if let Some(body) = doc.body() {
-                    if let Some(html_el) = body.dyn_ref::<web_sys::HtmlElement>() {
-                        let cursor = if hovered.is_some() { "pointer" } else { "default" };
-                        let _ = html_el.style().set_property("cursor", cursor);
-                    }
+        if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
+            if let Some(body) = doc.body() {
+                if let Some(html_el) = body.dyn_ref::<web_sys::HtmlElement>() {
+                    let cursor = if is_hovering { "pointer" } else { "default" };
+                    let _ = html_el.style().set_property("cursor", cursor);
                 }
             }
         }
@@ -79,6 +115,36 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
+        // Check Top Nav Links
+        let y_nav = layout.nav_rect.y - st.scroll_y;
+        if my >= y_nav && my <= y_nav + 30.0 {
+            if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
+                if let Ok(w) = web_sys::window().ok_or("no window") {
+                    let _ = w.open_with_url_and_target("https://github.com/danielpos178", "_blank");
+                }
+                return;
+            } else if mx >= layout.nav_codeberg_rect.x && mx <= layout.nav_codeberg_rect.x + 75.0 {
+                if let Ok(w) = web_sys::window().ok_or("no window") {
+                    let _ = w.open_with_url_and_target("https://codeberg.org/danielpos178", "_blank");
+                }
+                return;
+            } else if mx >= layout.nav_email_rect.x && mx <= layout.nav_email_rect.x + 60.0 {
+                if let Ok(w) = web_sys::window().ok_or("no window") {
+                    let _ = w.open_with_url_and_target("mailto:danielpos178@gmail.com", "_blank");
+                }
+                return;
+            }
+        }
+
+        // Check Scroll Indicator Click (Smooth Scroll down to Section 2: Projects Showcase)
+        let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
+        if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
+            && my >= y_scroll && my <= y_scroll + layout.scroll_indicator_rect.height {
+            st.target_scroll_y = (layout.projects_section_y - 20.0).clamp(0.0, st.max_scroll_y);
+            return;
+        }
+
+        // Check Filter Tabs
         let y_tabs = layout.filter_tabs_rect.y - st.scroll_y;
         let tab_width = 110.0;
         let tab_height = 34.0;
@@ -90,18 +156,16 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
         if tab_all.contains(mx, my) {
             st.active_filter = FilterTab::All;
-            st.target_scroll_y = 0.0;
             return;
         } else if tab_gh.contains(mx, my) {
             st.active_filter = FilterTab::GitHub;
-            st.target_scroll_y = 0.0;
             return;
         } else if tab_cb.contains(mx, my) {
             st.active_filter = FilterTab::Codeberg;
-            st.target_scroll_y = 0.0;
             return;
         }
 
+        // Check Project Card Click Navigation
         if let Some(ref data) = st.data {
             let filter = st.active_filter;
             let filtered_repos: Vec<_> = data
