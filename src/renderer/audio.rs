@@ -83,6 +83,12 @@ impl SoundEngine {
         self.play_tone(180.0, 0.08, OscillatorType::Sawtooth, 0.08);
         self.play_tone(360.0, 0.10, OscillatorType::Sine, 0.10);
     }
+
+    /// Plays a descending retro synth pop when closing the modal.
+    pub fn play_modal_close_sound(&mut self) {
+        self.play_tone(320.0, 0.05, OscillatorType::Triangle, 0.10);
+        self.play_tone(160.0, 0.07, OscillatorType::Square, 0.06);
+    }
 }
 
 impl Default for SoundEngine {
