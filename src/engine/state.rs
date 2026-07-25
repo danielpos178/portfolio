@@ -1,4 +1,5 @@
 use crate::data::models::{PortfolioData, Repository};
+use crate::renderer::audio::SoundEngine;
 
 pub struct AppState {
     pub frame_count: u64,
@@ -12,6 +13,9 @@ pub struct AppState {
     pub hovered_card_index: Option<usize>,
     pub data: Option<PortfolioData>,
     pub active_filter: FilterTab,
+
+    // Web Audio Engine State
+    pub sound_engine: SoundEngine,
 
     // README Modal Pop-Up State
     pub active_modal_repo: Option<Repository>,
@@ -42,6 +46,7 @@ impl AppState {
             hovered_card_index: None,
             data: None,
             active_filter: FilterTab::All,
+            sound_engine: SoundEngine::new(),
             active_modal_repo: None,
             modal_scroll_y: 0.0,
             modal_max_scroll_y: 0.0,
