@@ -27,6 +27,7 @@ features = [
   "EventTarget",
   "HtmlCanvasElement",
   "HtmlElement",
+  "HtmlImageElement",
   "KeyboardEvent",
   "MouseEvent",
   "Storage",
