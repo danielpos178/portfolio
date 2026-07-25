@@ -1,3 +1,4 @@
+pub mod audio;
 pub mod background;
 pub mod filter_tabs;
 pub mod header;
