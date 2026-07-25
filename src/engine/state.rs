@@ -16,6 +16,8 @@ pub struct AppState {
     // README Modal Pop-Up State
     pub active_modal_repo: Option<Repository>,
     pub modal_scroll_y: f64,
+    pub modal_is_loading: bool,
+    pub modal_readme_content: Option<Result<String, String>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +43,8 @@ impl AppState {
             active_filter: FilterTab::All,
             active_modal_repo: None,
             modal_scroll_y: 0.0,
+            modal_is_loading: false,
+            modal_readme_content: None,
         }
     }
 
@@ -66,10 +70,14 @@ impl AppState {
     pub fn open_modal(&mut self, repo: Repository) {
         self.active_modal_repo = Some(repo);
         self.modal_scroll_y = 0.0;
+        self.modal_is_loading = true;
+        self.modal_readme_content = None;
     }
 
     pub fn close_modal(&mut self) {
         self.active_modal_repo = None;
         self.modal_scroll_y = 0.0;
+        self.modal_is_loading = false;
+        self.modal_readme_content = None;
     }
 }

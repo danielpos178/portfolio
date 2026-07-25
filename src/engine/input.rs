@@ -2,7 +2,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
+use wasm_bindgen_futures::spawn_local;
 use web_sys::{KeyboardEvent, MouseEvent, WheelEvent};
+use crate::data::fetcher::fetch_live_readme;
 use crate::data::models::Platform;
 use crate::engine::state::{AppState, FilterTab};
 use crate::renderer::layout::LayoutConfig;
@@ -203,7 +205,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             return;
         }
 
-        // Check Project Card Click -> Open Terminal Modal Pop-Up!
+        // Check Project Card Click -> Open Terminal Modal & Fetch Live README!
         let mut clicked_repo = None;
         if let Some(ref data) = st.data {
             let filter = st.active_filter;
@@ -227,7 +229,15 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         }
 
         if let Some(repo) = clicked_repo {
-            st.open_modal(repo);
+            st.open_modal(repo.clone());
+
+            let state_fetch = state_click.clone();
+            spawn_local(async move {
+                let res = fetch_live_readme(&repo).await;
+                let mut st = state_fetch.borrow_mut();
+                st.modal_readme_content = Some(res);
+                st.modal_is_loading = false;
+            });
         }
     });
 
