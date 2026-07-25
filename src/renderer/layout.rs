@@ -23,7 +23,21 @@ pub struct LayoutConfig {
     pub card_width: f64,
     pub card_height: f64,
     pub gap: f64,
-    pub header_rect: Rect,
+    pub is_mobile: bool,
+
+    // Navigation & Section 1: Hero & About Me
+    pub nav_rect: Rect,
+    pub nav_github_rect: Rect,
+    pub nav_codeberg_rect: Rect,
+    pub nav_email_rect: Rect,
+
+    pub hero_rect: Rect,
+    pub hero_left_rect: Rect,
+    pub hero_right_rect: Rect,
+    pub scroll_indicator_rect: Rect,
+
+    // Section 2: Projects Showcase
+    pub projects_section_y: f64,
     pub filter_tabs_rect: Rect,
 }
 
@@ -33,6 +47,8 @@ impl LayoutConfig {
         let padding = 24.0;
         let container_width = (viewport_width - padding * 2.0).min(max_width).max(300.0);
         let container_x = (viewport_width - container_width) / 2.0;
+
+        let is_mobile = container_width < 960.0;
 
         let columns = if container_width < 640.0 {
             1
@@ -47,8 +63,40 @@ impl LayoutConfig {
         let card_width = available_width / columns as f64;
         let card_height = 180.0;
 
-        let header_rect = Rect::new(container_x, 40.0, container_width, 140.0);
-        let filter_tabs_rect = Rect::new(container_x, header_rect.y + header_rect.height + 20.0, container_width, 40.0);
+        // Top Navigation Bar
+        let nav_rect = Rect::new(container_x, 16.0, container_width, 40.0);
+        let nav_email_rect = Rect::new(container_x + container_width - 60.0, 24.0, 60.0, 24.0);
+        let nav_codeberg_rect = Rect::new(nav_email_rect.x - 90.0, 24.0, 80.0, 24.0);
+        let nav_github_rect = Rect::new(nav_codeberg_rect.x - 70.0, 24.0, 60.0, 24.0);
+
+        // Section 1: Hero & About Me (50% / 50% split on desktop, stacked on mobile)
+        let hero_y = nav_rect.y + nav_rect.height + 20.0;
+        let hero_height = if is_mobile { 620.0 } else { 420.0 };
+        let hero_rect = Rect::new(container_x, hero_y, container_width, hero_height);
+
+        let (hero_left_rect, hero_right_rect) = if is_mobile {
+            (
+                Rect::new(container_x, hero_y, container_width, 320.0),
+                Rect::new(container_x, hero_y + 330.0, container_width, 240.0),
+            )
+        } else {
+            let col_w = (container_width - 30.0) / 2.0;
+            (
+                Rect::new(container_x, hero_y, col_w, 360.0),
+                Rect::new(container_x + col_w + 30.0, hero_y, col_w, 360.0),
+            )
+        };
+
+        let scroll_indicator_rect = Rect::new(
+            container_x + (container_width - 140.0) / 2.0,
+            hero_y + hero_height - 30.0,
+            140.0,
+            24.0,
+        );
+
+        // Section 2: Projects Showcase (Positioned directly below Hero section)
+        let projects_section_y = hero_y + hero_height + 40.0;
+        let filter_tabs_rect = Rect::new(container_x, projects_section_y + 40.0, container_width, 40.0);
 
         Self {
             container_x,
@@ -57,7 +105,16 @@ impl LayoutConfig {
             card_width,
             card_height,
             gap,
-            header_rect,
+            is_mobile,
+            nav_rect,
+            nav_github_rect,
+            nav_codeberg_rect,
+            nav_email_rect,
+            hero_rect,
+            hero_left_rect,
+            hero_right_rect,
+            scroll_indicator_rect,
+            projects_section_y,
             filter_tabs_rect,
         }
     }
@@ -74,11 +131,8 @@ impl LayoutConfig {
     }
 
     pub fn calculate_total_height(&self, item_count: usize) -> f64 {
-        if item_count == 0 {
-            return 400.0;
-        }
-        let rows = (item_count + self.columns - 1) / self.columns;
+        let rows = if item_count == 0 { 1 } else { (item_count + self.columns - 1) / self.columns };
         let start_y = self.filter_tabs_rect.y + self.filter_tabs_rect.height + 24.0;
-        start_y + rows as f64 * (self.card_height + self.gap) + 60.0
+        start_y + rows as f64 * (self.card_height + self.gap) + 80.0
     }
 }
