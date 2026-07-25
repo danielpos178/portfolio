@@ -2,14 +2,14 @@ use web_sys::Storage;
 use crate::data::models::PortfolioData;
 
 const CACHE_KEY: &str = "danielpos178_portfolio_cache";
-const TTL_SECONDS: u64 = 3600; // 1 hour expiration
+const TTL_SECONDS: u64 = 3600;
 
 pub fn get_storage() -> Result<Storage, String> {
-    let window = web_sys::window().ok_or("No global window object found")?;
+    let window = web_sys::window().ok_or("window object unavailable")?;
     window
         .local_storage()
         .map_err(|e| format!("{:?}", e))?
-        .ok_or("localStorage is disabled or unavailable".into())
+        .ok_or("localStorage is disabled".into())
 }
 
 pub fn get_cached_data() -> Option<PortfolioData> {
@@ -19,7 +19,6 @@ pub fn get_cached_data() -> Option<PortfolioData> {
 
     let current_time = (js_sys::Date::now() / 1000.0) as u64;
     if current_time > data.fetched_at + TTL_SECONDS {
-        // Cache expired
         None
     } else {
         Some(data)
