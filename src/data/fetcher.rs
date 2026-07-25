@@ -1,6 +1,6 @@
 use gloo_net::http::Request;
 use crate::data::cache::{get_cached_data, save_cache};
-use crate::data::models::PortfolioData;
+use crate::data::models::{Platform, PortfolioData, Repository};
 
 pub async fn fetch_portfolio_data() -> Result<PortfolioData, String> {
     if let Some(cached_data) = get_cached_data() {
@@ -27,4 +27,58 @@ pub async fn fetch_portfolio_data() -> Result<PortfolioData, String> {
     let _ = save_cache(&data);
 
     Ok(data)
+}
+
+pub async fn fetch_live_readme(repo: &Repository) -> Result<String, String> {
+    match repo.platform {
+        Platform::GitHub => {
+            let main_url = format!(
+                "https://raw.githubusercontent.com/danielpos178/{}/main/README.md",
+                repo.name
+            );
+            if let Ok(resp) = Request::get(&main_url).send().await {
+                if resp.ok() {
+                    if let Ok(text) = resp.text().await {
+                        if !text.trim().is_empty() {
+                            return Ok(text);
+                        }
+                    }
+                }
+            }
+
+            let master_url = format!(
+                "https://raw.githubusercontent.com/danielpos178/{}/master/README.md",
+                repo.name
+            );
+            if let Ok(resp) = Request::get(&master_url).send().await {
+                if resp.ok() {
+                    if let Ok(text) = resp.text().await {
+                        if !text.trim().is_empty() {
+                            return Ok(text);
+                        }
+                    }
+                }
+            }
+        }
+        Platform::Codeberg => {
+            let cb_url = format!(
+                "https://codeberg.org/danielpos178/{}/raw/branch/main/README.md",
+                repo.name
+            );
+            if let Ok(resp) = Request::get(&cb_url).send().await {
+                if resp.ok() {
+                    if let Ok(text) = resp.text().await {
+                        if !text.trim().is_empty() {
+                            return Ok(text);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Err(format!(
+        "ERROR: No README.md found for repository '{}'.",
+        repo.name
+    ))
 }
