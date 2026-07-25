@@ -53,7 +53,7 @@ pub fn draw_project_card(
     ctx.set_fill_style_str("#000000");
     ctx.fill_text(badge_text, badge_x + 6.0, badge_y + 13.0).unwrap_or(());
 
-    // Project Name Title in Silkscreen Dot-Matrix Font
+    // PRIMARY VISUAL ELEMENT 1: Project Name Title in Safety Orange Dot-Matrix Font
     ctx.set_font("11px 'Silkscreen', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
     let raw_name = if repo.name.len() > 15 {
@@ -64,7 +64,7 @@ pub fn draw_project_card(
     let title = format!("> {}", raw_name);
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
-    // Description (Monospace Light Gray with 1.6 line-height)
+    // PRIMARY VISUAL ELEMENT 2: High Contrast Description Copy
     ctx.set_font("12px 'Fira Code', monospace");
     ctx.set_fill_style_str("#E0E0E0");
     if let Some(ref desc) = repo.description {
@@ -99,28 +99,25 @@ pub fn draw_project_card(
         ctx.fill();
 
         ctx.set_font("12px 'Fira Code', monospace");
-        ctx.set_fill_style_str("#E0E0E0");
+        ctx.set_fill_style_str("#CCCCCC");
         ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
 
-    // Dynamic License Badge (e.g. [MIT] or [GPL-3.0])
+    // SECONDARY METADATA GROUP: Subtle Muted Color (#6B7280) for License & Date
+    ctx.set_font("10px 'Fira Code', monospace");
+    ctx.set_fill_style_str("#6B7280"); // Subtle lower contrast muted color
+
     let license_badge = repo.formatted_license();
-    ctx.set_font("10px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
     ctx.fill_text(&license_badge, rect.x + 14.0, rect.y + rect.height - 15.0).unwrap_or(());
 
-    // Clean Metadata (Conditionally display stars / forks only when > 0)
-    ctx.set_font("11px 'Fira Code', monospace");
-    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
-
+    // Secondary Metadata Metrics (Stars, Forks, Last Updated Date)
     let meta = match (repo.stars, repo.forks) {
         (s, f) if s > 0 && f > 0 => format!("* {} F {} | {}", s, f, repo.formatted_updated_at()),
         (s, _) if s > 0 => format!("* {} | {}", s, repo.formatted_updated_at()),
         (_, f) if f > 0 => format!("F {} | {}", f, repo.formatted_updated_at()),
         _ => repo.formatted_updated_at(),
     };
-    
-    ctx.fill_text(&meta, rect.x + rect.width - 160.0, rect.y + 116.0).unwrap_or(());
+    ctx.fill_text(&meta, rect.x + rect.width - 165.0, rect.y + 116.0).unwrap_or(());
 
     // [ VIEW README ] Retro Button (Bottom Right)
     let btn_w = 115.0;
