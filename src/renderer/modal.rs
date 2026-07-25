@@ -1,9 +1,31 @@
 use web_sys::CanvasRenderingContext2d;
-use crate::data::models::Repository;
+use crate::data::models::{Platform, Repository};
 use crate::engine::state::AppState;
 use crate::renderer::palette::{COLOR_BORDER, COLOR_PANEL, COLOR_PRIMARY, COLOR_TEXT_MUTED};
 
-pub fn draw_terminal_modal(ctx: &CanvasRenderingContext2d, state: &AppState, repo: &Repository) {
+pub fn resolve_relative_url(repo: &Repository, raw_url: &str) -> String {
+    if raw_url.starts_with("http://") || raw_url.starts_with("https://") || raw_url.starts_with("data:") {
+        return raw_url.to_string();
+    }
+
+    let clean_path = raw_url.trim_start_matches("./");
+    match repo.platform {
+        Platform::GitHub => format!(
+            "https://raw.githubusercontent.com/danielpos178/{}/main/{}",
+            repo.name, clean_path
+        ),
+        Platform::Codeberg => format!(
+            "https://codeberg.org/danielpos178/{}/raw/branch/main/{}",
+            repo.name, clean_path
+        ),
+    }
+}
+
+pub fn draw_terminal_modal(
+    ctx: &CanvasRenderingContext2d,
+    state: &AppState,
+    repo: &Repository,
+) -> f64 {
     let vw = state.viewport_width;
     let vh = state.viewport_height;
 
@@ -58,7 +80,7 @@ pub fn draw_terminal_modal(ctx: &CanvasRenderingContext2d, state: &AppState, rep
     ctx.set_fill_style_str(COLOR_BORDER);
     ctx.fill_rect(mx, my + 36.0, mw, 1.0);
 
-    // Clipping Region inside Modal Body
+    // Clipping Region inside Modal Body Content
     ctx.begin_path();
     ctx.rect(mx + 2.0, my + 37.0, mw - 4.0, mh - 39.0);
     ctx.clip();
@@ -67,8 +89,9 @@ pub fn draw_terminal_modal(ctx: &CanvasRenderingContext2d, state: &AppState, rep
     let body_y = my + 64.0 - state.modal_scroll_y;
     let body_max_w = mw - 48.0;
 
+    let mut total_rendered_height = 0.0;
+
     if state.modal_is_loading {
-        // Loading State: Terminal-styled progress loader
         let progress = (state.frame_count / 4) % 10;
         let mut bars = String::new();
         for i in 0..10 {
@@ -84,11 +107,10 @@ pub fn draw_terminal_modal(ctx: &CanvasRenderingContext2d, state: &AppState, rep
         ctx.set_fill_style_str(COLOR_PRIMARY);
         ctx.fill_text(&loader_str, body_x, my + 120.0).unwrap_or(());
         ctx.restore();
-        return;
+        return 100.0;
     }
 
     if let Some(Err(ref err_msg)) = state.modal_readme_content {
-        // Error State: Graceful terminal fallback notice
         ctx.set_font("13px 'Fira Code', monospace");
         ctx.set_fill_style_str("#FF5F56");
         ctx.fill_text(err_msg, body_x, my + 100.0).unwrap_or(());
@@ -101,15 +123,67 @@ pub fn draw_terminal_modal(ctx: &CanvasRenderingContext2d, state: &AppState, rep
         ctx.fill_text(desc, body_x, my + 155.0).unwrap_or(());
 
         ctx.restore();
-        return;
+        return 200.0;
     }
 
     if let Some(Ok(ref markdown_text)) = state.modal_readme_content {
         let mut current_y = body_y;
+        let start_y = body_y;
+
         let mut in_code_block = false;
 
         for line in markdown_text.lines() {
-            let trimmed = line.trim();
+            let mut trimmed = line.trim();
+
+            // Strip raw HTML wrappers like <div align="..."> or </details>
+            if trimmed.starts_with("<div") || trimmed.starts_with("</div>")
+                || trimmed.starts_with("<p") || trimmed.starts_with("</p>")
+                || trimmed.starts_with("<details") || trimmed.starts_with("</details>")
+                || trimmed.starts_with("<summary") || trimmed.starts_with("</summary>")
+            {
+                // Parse inside text content of HTML tags
+                if let Some(open_idx) = trimmed.find('>') {
+                    if let Some(close_idx) = trimmed.rfind('<') {
+                        if close_idx > open_idx {
+                            trimmed = trimmed[open_idx + 1..close_idx].trim();
+                        }
+                    }
+                }
+            }
+
+            if trimmed.is_empty() {
+                current_y += 12.0;
+                continue;
+            }
+
+            // Detect image tag <img src="..."> or ![alt](url)
+            if trimmed.starts_with("<img") || trimmed.starts_with("![") {
+                let img_url = if let Some(src_idx) = trimmed.find("src=\"") {
+                    let rest = &trimmed[src_idx + 5..];
+                    if let Some(end_quote) = rest.find('"') {
+                        &rest[..end_quote]
+                    } else {
+                        ""
+                    }
+                } else if let Some(open_paren) = trimmed.find('(') {
+                    if let Some(close_paren) = trimmed.find(')') {
+                        &trimmed[open_paren + 1..close_paren]
+                    } else {
+                        ""
+                    }
+                } else {
+                    ""
+                };
+
+                let resolved = resolve_relative_url(repo, img_url);
+
+                ctx.set_font("12px 'Fira Code', monospace");
+                ctx.set_fill_style_str(COLOR_PRIMARY);
+                ctx.fill_text(&format!("► [IMAGE ASSET: {}]", resolved), body_x, current_y)
+                    .unwrap_or(());
+                current_y += 24.0;
+                continue;
+            }
 
             if trimmed.starts_with("```") {
                 in_code_block = !in_code_block;
@@ -149,7 +223,7 @@ pub fn draw_terminal_modal(ctx: &CanvasRenderingContext2d, state: &AppState, rep
                 let bullet_text = format!("► {}", &line[2..]);
                 ctx.fill_text(&bullet_text, body_x + 12.0, current_y).unwrap_or(());
                 current_y += 20.0;
-            } else if !trimmed.is_empty() {
+            } else {
                 ctx.set_font("12px 'Fira Code', monospace");
                 ctx.set_fill_style_str("#E0E0E0");
 
@@ -167,11 +241,13 @@ pub fn draw_terminal_modal(ctx: &CanvasRenderingContext2d, state: &AppState, rep
                     ctx.fill_text(line, body_x, current_y).unwrap_or(());
                     current_y += 20.0;
                 }
-            } else {
-                current_y += 12.0;
             }
         }
+
+        total_rendered_height = current_y - start_y;
     }
 
     ctx.restore();
+
+    total_rendered_height
 }
