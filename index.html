@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Rust + WebAssembly Canvas Portfolio for danielpos178 showcasing GitHub and Codeberg projects.">
+    <meta name="description" content="Rust and WebAssembly Canvas Portfolio for danielpos178 showcasing GitHub and Codeberg projects.">
     <title>danielpos178 // Terminal Portfolio</title>
 
-    <!-- Retro Dotted Pixel Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
@@ -30,46 +29,17 @@
             height: 100vh;
             touch-action: none;
         }
-        #fallback-loader {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: #FF6B00;
-            font-family: 'VT323', monospace;
-            font-size: 1.8rem;
-            letter-spacing: 0.15em;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
     </style>
 </head>
 <body>
-    <div id="fallback-loader">INITIALIZING TERMINAL ENGINE...</div>
     <canvas id="app-canvas"></canvas>
 
     <script type="module">
         import init from './pkg/portfolio.js';
 
-        async function run() {
-            try {
-                await init();
-                const loader = document.getElementById('fallback-loader');
-                if (loader) {
-                    loader.style.opacity = '0';
-                    setTimeout(() => loader.remove(), 300);
-                }
-            } catch (err) {
-                console.error("Failed to initialize WASM engine:", err);
-                const loader = document.getElementById('fallback-loader');
-                if (loader) {
-                    loader.textContent = "ERROR LOADING CANVAS ENGINE";
-                    loader.style.color = "#FF2A85";
-                }
-            }
-        }
-
-        run();
+        init().catch((err) => {
+            console.error("WASM engine initialization failed:", err);
+        });
     </script>
 </body>
 </html>
