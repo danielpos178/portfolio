@@ -16,9 +16,7 @@ pub fn draw_pixel_workstation(
 
     ctx.save();
 
-    // Transparent Container - Blends seamlessly into solid black (#000000) page background
-
-    // 1. Blooming Cherry Blossom Tree Canopy (Overhanging Directly Above & Behind Desk)
+    // 1. Spreading Pink Cherry Blossom Tree Canopy (Overhanging Directly Above Desk)
     let tree_cx = x + width * 0.5;
     let tree_cy = y + height * 0.38;
 
@@ -59,7 +57,7 @@ pub fn draw_pixel_workstation(
         ctx.fill_rect(px, py, size, size);
     }
 
-    // 3. Grounded Computer Desk Scene (Positioned Directly Beneath Branches)
+    // 3. Grounded Developer Desk Setup (Positioned Directly Beneath Canopy)
     let desk_w = (width * 0.85).min(260.0);
     let desk_h = 10.0;
     let desk_x = x + (width - desk_w) / 2.0;
@@ -72,14 +70,27 @@ pub fn draw_pixel_workstation(
     ctx.fill_rect(desk_x + 12.0, desk_y + desk_h, 8.0, 15.0);
     ctx.fill_rect(desk_x + desk_w - 20.0, desk_y + desk_h, 8.0, 15.0);
 
+    // Developer Chair with Straw Hat Hanging on Back
+    let chair_x = desk_x - 18.0;
+    let chair_y = desk_y - 28.0;
+    ctx.set_fill_style_str("#1C2026");
+    ctx.fill_rect(chair_x, chair_y, 14.0, 38.0);
+    ctx.fill_rect(chair_x - 4.0, chair_y + 16.0, 22.0, 6.0);
+
+    // Straw Hat Detail resting on chair back
+    ctx.set_fill_style_str("#E5C158");
+    ctx.fill_rect(chair_x - 2.0, chair_y - 6.0, 18.0, 6.0);
+    ctx.set_fill_style_str("#C29B38");
+    ctx.fill_rect(chair_x + 2.0, chair_y - 10.0, 10.0, 4.0);
+
     // Dual Monitors Setup Sitting Directly Under Canopy
-    let mon_w = (desk_w - 26.0) / 2.0;
+    let mon_w = (desk_w - 30.0) / 2.0;
     let mon_h = 48.0;
 
-    let mon1_x = desk_x + 8.0;
+    let mon1_x = desk_x + 12.0;
     let mon1_y = desk_y - mon_h - 4.0;
 
-    let mon2_x = mon1_x + mon_w + 10.0;
+    let mon2_x = mon1_x + mon_w + 8.0;
     let mon2_y = mon1_y;
 
     // Monitor Stands
@@ -124,16 +135,29 @@ pub fn draw_pixel_workstation(
 
     // Keyboard & Coffee Mug
     ctx.set_fill_style_str("#161920");
-    ctx.fill_rect(desk_x + 30.0, desk_y - 4.0, 55.0, 3.0);
+    ctx.fill_rect(desk_x + 30.0, desk_y - 4.0, 50.0, 3.0);
+
+    // Small Potted Plant on Desk (Green Leaves & Terracotta Pot)
+    let plant_x = desk_x + desk_w - 38.0;
+    ctx.set_fill_style_str("#B25329"); // Terracotta pot
+    ctx.fill_rect(plant_x, desk_y - 8.0, 7.0, 8.0);
+    ctx.set_fill_style_str("#27C93F"); // Green leaves
+    ctx.fill_rect(plant_x - 2.0, desk_y - 13.0, 11.0, 5.0);
+
+    // Reading Glasses on Desk
+    ctx.set_stroke_style_str("#D1D5DB");
+    ctx.set_line_width(1.0);
+    ctx.stroke_rect(desk_x + 88.0, desk_y - 5.0, 6.0, 4.0);
+    ctx.stroke_rect(desk_x + 96.0, desk_y - 5.0, 6.0, 4.0);
 
     // Coffee Mug
     ctx.set_fill_style_str("#E0E0E0");
-    ctx.fill_rect(desk_x + desk_w - 25.0, desk_y - 7.0, 6.0, 7.0);
+    ctx.fill_rect(desk_x + desk_w - 22.0, desk_y - 7.0, 6.0, 7.0);
 
     // Steam
     let steam_offset = (state.frame_count as f64 * 0.1) % 10.0;
     ctx.set_fill_style_str("rgba(255, 255, 255, 0.3)");
-    ctx.fill_rect(desk_x + desk_w - 23.0, desk_y - 10.0 - steam_offset, 2.0, 2.5);
+    ctx.fill_rect(desk_x + desk_w - 20.0, desk_y - 10.0 - steam_offset, 2.0, 2.5);
 
     ctx.restore();
 }
