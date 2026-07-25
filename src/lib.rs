@@ -159,7 +159,9 @@ pub fn main() -> Result<(), JsValue> {
 
         // Render Interactive Terminal README Modal Pop-Up Overlay if active
         if let Some(ref active_repo) = st.active_modal_repo.clone() {
-            draw_terminal_modal(&ctx_ref.ctx, &st, active_repo);
+            let content_height = draw_terminal_modal(&ctx_ref.ctx, &st, active_repo);
+            let modal_body_height = (st.viewport_height * 0.80).min(560.0) - 60.0;
+            st.modal_max_scroll_y = (content_height - modal_body_height).max(0.0);
         }
 
         if let Some(ref callback) = *f.borrow() {

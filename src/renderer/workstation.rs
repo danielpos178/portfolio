@@ -11,7 +11,7 @@ thread_local! {
 
 pub fn draw_pixel_workstation(
     ctx: &CanvasRenderingContext2d,
-    state: &AppState,
+    _state: &AppState,
     x: f64,
     y: f64,
     width: f64,

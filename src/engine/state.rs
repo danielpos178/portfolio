@@ -16,6 +16,7 @@ pub struct AppState {
     // README Modal Pop-Up State
     pub active_modal_repo: Option<Repository>,
     pub modal_scroll_y: f64,
+    pub modal_max_scroll_y: f64,
     pub modal_is_loading: bool,
     pub modal_readme_content: Option<Result<String, String>>,
 }
@@ -43,6 +44,7 @@ impl AppState {
             active_filter: FilterTab::All,
             active_modal_repo: None,
             modal_scroll_y: 0.0,
+            modal_max_scroll_y: 0.0,
             modal_is_loading: false,
             modal_readme_content: None,
         }
@@ -61,7 +63,7 @@ impl AppState {
 
     pub fn scroll_by(&mut self, delta_y: f64) {
         if self.active_modal_repo.is_some() {
-            self.modal_scroll_y = (self.modal_scroll_y + delta_y).max(0.0);
+            self.modal_scroll_y = (self.modal_scroll_y + delta_y).clamp(0.0, self.modal_max_scroll_y);
         } else {
             self.target_scroll_y = (self.target_scroll_y + delta_y).clamp(0.0, self.max_scroll_y);
         }
@@ -70,6 +72,7 @@ impl AppState {
     pub fn open_modal(&mut self, repo: Repository) {
         self.active_modal_repo = Some(repo);
         self.modal_scroll_y = 0.0;
+        self.modal_max_scroll_y = 0.0;
         self.modal_is_loading = true;
         self.modal_readme_content = None;
     }
@@ -77,6 +80,7 @@ impl AppState {
     pub fn close_modal(&mut self) {
         self.active_modal_repo = None;
         self.modal_scroll_y = 0.0;
+        self.modal_max_scroll_y = 0.0;
         self.modal_is_loading = false;
         self.modal_readme_content = None;
     }
