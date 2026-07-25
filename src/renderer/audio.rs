@@ -66,6 +66,11 @@ impl SoundEngine {
             }
         }
     }
+
+    /// Plays a subtle high-frequency sine blip when hovering over a project card.
+    pub fn play_card_hover(&mut self) {
+        self.play_tone(680.0, 0.045, OscillatorType::Sine, 0.08);
+    }
 }
 
 impl Default for SoundEngine {
