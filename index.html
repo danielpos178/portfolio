@@ -11,6 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Fira+Code:wght@400;600&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 
+    <!-- Marked Library for True Markdown + HTML Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -30,16 +33,314 @@
             height: 100vh;
             touch-action: none;
         }
+
+        /* Retro Terminal README Modal Overlay Styling */
+        #readme-modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #readme-modal-backdrop.active {
+            display: flex;
+        }
+
+        #readme-modal-window {
+            width: 85%;
+            max-width: 760px;
+            height: 80%;
+            max-height: 560px;
+            background: #0D1117;
+            border: 2px solid #FF6600;
+            box-shadow: 0 0 20px rgba(255, 102, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            font-family: 'Fira Code', monospace;
+            color: #E0E0E0;
+            overflow: hidden;
+        }
+
+        #readme-modal-header {
+            background: #161A22;
+            height: 38px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #30363D;
+            flex-shrink: 0;
+        }
+
+        .window-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot-red { width: 8px; height: 8px; background: #FF5F56; display: inline-block; }
+        .dot-yellow { width: 8px; height: 8px; background: #FFBD2E; display: inline-block; }
+        .dot-green { width: 8px; height: 8px; background: #27C93F; display: inline-block; }
+
+        #readme-modal-title {
+            margin-left: 12px;
+            font-size: 12px;
+            color: #8B949E;
+        }
+
+        #readme-modal-close {
+            background: none;
+            border: none;
+            color: #FF6600;
+            font-family: 'Silkscreen', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        #readme-modal-close:hover {
+            color: #FFFFFF;
+            background: rgba(255, 102, 0, 0.2);
+        }
+
+        #readme-modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #E0E0E0;
+        }
+
+        /* Styled README HTML Elements */
+        #readme-modal-body h1, 
+        #readme-modal-body h2 {
+            font-family: 'Silkscreen', monospace;
+            color: #FF6600;
+            margin-top: 16px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #30363D;
+            padding-bottom: 6px;
+        }
+
+        #readme-modal-body h3, 
+        #readme-modal-body h4 {
+            color: #3A90FF;
+            margin-top: 14px;
+            margin-bottom: 8px;
+        }
+
+        #readme-modal-body p {
+            margin-bottom: 12px;
+        }
+
+        #readme-modal-body a {
+            color: #FF6600;
+            text-decoration: underline;
+        }
+
+        #readme-modal-body strong {
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        #readme-modal-body em {
+            color: #89E051;
+            font-style: italic;
+        }
+
+        #readme-modal-body code {
+            background: #04070D;
+            color: #89E051;
+            padding: 2px 6px;
+            font-size: 12px;
+            border: 1px solid #30363D;
+        }
+
+        #readme-modal-body pre {
+            background: #04070D;
+            border: 1px solid #30363D;
+            padding: 12px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+        }
+
+        #readme-modal-body pre code {
+            background: transparent;
+            padding: 0;
+            border: none;
+        }
+
+        #readme-modal-body img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #30363D;
+            margin: 12px 0;
+            display: block;
+        }
+
+        #readme-modal-body details {
+            background: #161920;
+            border: 1px solid #30363D;
+            padding: 10px 14px;
+            margin: 12px 0;
+        }
+
+        #readme-modal-body summary {
+            cursor: pointer;
+            color: #FF6600;
+            font-weight: 600;
+            font-family: 'Silkscreen', monospace;
+        }
+
+        #readme-modal-body hr {
+            border: none;
+            border-top: 1px solid #30363D;
+            margin: 16px 0;
+        }
+
+        #readme-modal-body ul, 
+        #readme-modal-body ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        #readme-modal-body li {
+            margin-bottom: 4px;
+        }
     </style>
 </head>
 <body>
     <canvas id="app-canvas"></canvas>
+
+    <!-- Retro Terminal README Modal Overlay Container -->
+    <div id="readme-modal-backdrop">
+        <div id="readme-modal-window">
+            <div id="readme-modal-header">
+                <div class="window-dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-yellow"></span>
+                    <span class="dot-green"></span>
+                    <span id="readme-modal-title">~/projects/README.md</span>
+                </div>
+                <button id="readme-modal-close">[X] CLOSE</button>
+            </div>
+            <div id="readme-modal-body">
+                <div style="color: #FF6600;">> FETCHING README.MD... [||||||||    ]</div>
+            </div>
+        </div>
+    </div>
 
     <script type="module">
         import init from './pkg/portfolio.js';
 
         init().catch((err) => {
             console.error("WASM engine initialization failed:", err);
+        });
+
+        // Global Helper Functions for WASM / JS Modal Interop
+        window.openReadmeModal = function(repoName, platform) {
+            const backdrop = document.getElementById("readme-modal-backdrop");
+            const titleEl = document.getElementById("readme-modal-title");
+            const bodyEl = document.getElementById("readme-modal-body");
+
+            if (backdrop && titleEl && bodyEl) {
+                titleEl.textContent = `~/projects/${repoName}/README.md`;
+                bodyEl.innerHTML = `<div style="color: #FF6600;">> FETCHING README.MD... [||||||||    ]</div>`;
+                backdrop.classList.add("active");
+            }
+        };
+
+        window.updateReadmeModalContent = function(repoName, platform, markdownContent, isError) {
+            const bodyEl = document.getElementById("readme-modal-body");
+            if (!bodyEl) return;
+
+            if (isError) {
+                bodyEl.innerHTML = `<div style="color: #FF5F56;">${markdownContent}</div>`;
+                return;
+            }
+
+            const rawBaseUrl = platform === "Codeberg"
+                ? `https://codeberg.org/danielpos178/${repoName}/raw/branch/main/`
+                : `https://raw.githubusercontent.com/danielpos178/${repoName}/main/`;
+
+            let parsedHtml = "";
+            if (window.marked) {
+                try {
+                    window.marked.setOptions({
+                        html: true,
+                        gfm: true,
+                        breaks: true
+                    });
+                    parsedHtml = window.marked.parse(markdownContent);
+                } catch (e) {
+                    parsedHtml = markdownContent;
+                }
+            } else {
+                parsedHtml = markdownContent;
+            }
+
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = parsedHtml;
+
+            // Resolve relative image URLs
+            const images = tempDiv.querySelectorAll("img");
+            images.forEach((img) => {
+                const src = img.getAttribute("src");
+                if (src && !src.startsWith("http://") && !src.startsWith("https://") && !src.startsWith("data:")) {
+                    const cleanPath = src.replace(/^\.\//, "");
+                    img.setAttribute("src", rawBaseUrl + cleanPath);
+                }
+            });
+
+            // Resolve relative link URLs
+            const links = tempDiv.querySelectorAll("a");
+            links.forEach((a) => {
+                a.setAttribute("target", "_blank");
+                const href = a.getAttribute("href");
+                if (href && !href.startsWith("http://") && !href.startsWith("https://") && !href.startsWith("#")) {
+                    const cleanPath = href.replace(/^\.\//, "");
+                    a.setAttribute("href", rawBaseUrl + cleanPath);
+                }
+            });
+
+            bodyEl.innerHTML = tempDiv.innerHTML;
+        };
+
+        window.closeReadmeModal = function() {
+            const backdrop = document.getElementById("readme-modal-backdrop");
+            if (backdrop) {
+                backdrop.classList.remove("active");
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const backdrop = document.getElementById("readme-modal-backdrop");
+            const closeBtn = document.getElementById("readme-modal-close");
+
+            if (closeBtn) {
+                closeBtn.addEventListener("click", () => window.closeReadmeModal());
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener("click", (e) => {
+                    if (e.target === backdrop) {
+                        window.closeReadmeModal();
+                    }
+                });
+            }
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    window.closeReadmeModal();
+                }
+            });
         });
     </script>
 </body>

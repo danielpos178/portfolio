@@ -9,6 +9,18 @@ use crate::data::models::Platform;
 use crate::engine::state::{AppState, FilterTab};
 use crate::renderer::layout::LayoutConfig;
 
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_name = openReadmeModal)]
+    fn js_open_readme_modal(repo_name: &str, platform: &str);
+
+    #[wasm_bindgen(js_name = updateReadmeModalContent)]
+    fn js_update_readme_modal_content(repo_name: &str, platform: &str, content: &str, is_error: bool);
+
+    #[wasm_bindgen(js_name = closeReadmeModal)]
+    fn js_close_readme_modal();
+}
+
 pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue> {
     let window = web_sys::window().ok_or("global window object unavailable")?;
 
@@ -122,6 +134,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             let mut st = state_key.borrow_mut();
             if st.active_modal_repo.is_some() {
                 st.close_modal();
+                js_close_readme_modal();
             }
         }
     });
@@ -149,6 +162,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
             if close_rect.contains(mx, my) || mx < mx_pos || mx > mx_pos + mw || my < my_pos || my > my_pos + mh {
                 st.close_modal();
+                js_close_readme_modal();
             }
             return;
         }
@@ -229,13 +243,33 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         }
 
         if let Some(repo) = clicked_repo {
+            let platform_str = match repo.platform {
+                Platform::GitHub => "GitHub",
+                Platform::Codeberg => "Codeberg",
+            };
+
             st.open_modal(repo.clone());
+            js_open_readme_modal(&repo.name, platform_str);
 
             let state_fetch = state_click.clone();
             spawn_local(async move {
                 let res = fetch_live_readme(&repo).await;
+                let platform_str = match repo.platform {
+                    Platform::GitHub => "GitHub",
+                    Platform::Codeberg => "Codeberg",
+                };
+
                 let mut st = state_fetch.borrow_mut();
-                st.modal_readme_content = Some(res);
+                match res {
+                    Ok(text) => {
+                        js_update_readme_modal_content(&repo.name, platform_str, &text, false);
+                        st.modal_readme_content = Some(Ok(text));
+                    }
+                    Err(err) => {
+                        js_update_readme_modal_content(&repo.name, platform_str, &err, true);
+                        st.modal_readme_content = Some(Err(err));
+                    }
+                }
                 st.modal_is_loading = false;
             });
         }
