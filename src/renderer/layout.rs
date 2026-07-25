@@ -44,7 +44,7 @@ pub struct LayoutConfig {
 impl LayoutConfig {
     pub fn calculate(viewport_width: f64, _viewport_height: f64) -> Self {
         let max_width = 1100.0;
-        let padding = 24.0;
+        let padding = 32.0;
         let container_width = (viewport_width - padding * 2.0).min(max_width).max(300.0);
         let container_x = (viewport_width - container_width) / 2.0;
 
@@ -58,45 +58,45 @@ impl LayoutConfig {
             3
         };
 
-        let gap = 20.0;
+        let gap = 24.0;
         let available_width = container_width - (columns as f64 - 1.0) * gap;
         let card_width = available_width / columns as f64;
-        let card_height = 180.0;
+        let card_height = 185.0;
 
         // Top Navigation Bar (Right Links)
-        let nav_rect = Rect::new(container_x, 20.0, container_width, 36.0);
-        let nav_email_rect = Rect::new(container_x + container_width - 60.0, 20.0, 60.0, 24.0);
-        let nav_codeberg_rect = Rect::new(nav_email_rect.x - 90.0, 20.0, 80.0, 24.0);
-        let nav_github_rect = Rect::new(nav_codeberg_rect.x - 70.0, 20.0, 60.0, 24.0);
+        let nav_rect = Rect::new(container_x, 28.0, container_width, 36.0);
+        let nav_email_rect = Rect::new(container_x + container_width - 60.0, 28.0, 60.0, 24.0);
+        let nav_codeberg_rect = Rect::new(nav_email_rect.x - 90.0, 28.0, 80.0, 24.0);
+        let nav_github_rect = Rect::new(nav_codeberg_rect.x - 70.0, 28.0, 60.0, 24.0);
 
-        // Section 1: Hero & About Me Container
-        let hero_y = nav_rect.y + nav_rect.height + 24.0;
-        let hero_height = if is_mobile { 620.0 } else { 320.0 };
+        // Section 1: Hero & About Me Container (Increased Vertical Padding)
+        let hero_y = nav_rect.y + nav_rect.height + 40.0;
+        let hero_height = if is_mobile { 640.0 } else { 340.0 };
         let hero_rect = Rect::new(container_x, hero_y, container_width, hero_height);
 
         let (hero_left_rect, hero_right_rect) = if is_mobile {
             (
-                Rect::new(container_x, hero_y, container_width, 300.0),
-                Rect::new(container_x, hero_y + 310.0, container_width, 260.0),
+                Rect::new(container_x, hero_y, container_width, 310.0),
+                Rect::new(container_x, hero_y + 320.0, container_width, 280.0),
             )
         } else {
-            let col_w = (container_width - 32.0) / 2.0;
+            let col_w = (container_width - 40.0) / 2.0;
             (
-                Rect::new(container_x, hero_y, col_w, 300.0),
-                Rect::new(container_x + col_w + 32.0, hero_y, col_w, 300.0),
+                Rect::new(container_x, hero_y, col_w, 320.0),
+                Rect::new(container_x + col_w + 40.0, hero_y, col_w, 320.0),
             )
         };
 
         let scroll_indicator_rect = Rect::new(
             container_x + (container_width - 140.0) / 2.0,
-            hero_y + hero_height - 20.0,
+            hero_y + hero_height - 10.0,
             140.0,
             24.0,
         );
 
-        // Section 2: Projects Showcase
-        let projects_section_y = hero_y + hero_height + 40.0;
-        let filter_tabs_rect = Rect::new(container_x, projects_section_y + 40.0, container_width, 40.0);
+        // Section 2: Projects Showcase (Increased Breathing Room)
+        let projects_section_y = hero_y + hero_height + 80.0;
+        let filter_tabs_rect = Rect::new(container_x, projects_section_y + 44.0, container_width, 40.0);
 
         Self {
             container_x,
@@ -123,7 +123,7 @@ impl LayoutConfig {
         let row = index / self.columns;
         let col = index % self.columns;
 
-        let start_y = self.filter_tabs_rect.y + self.filter_tabs_rect.height + 24.0;
+        let start_y = self.filter_tabs_rect.y + self.filter_tabs_rect.height + 32.0;
         let x = self.container_x + col as f64 * (self.card_width + self.gap);
         let y = start_y + row as f64 * (self.card_height + self.gap) - scroll_y;
 
@@ -132,7 +132,7 @@ impl LayoutConfig {
 
     pub fn calculate_total_height(&self, item_count: usize) -> f64 {
         let rows = if item_count == 0 { 1 } else { (item_count + self.columns - 1) / self.columns };
-        let start_y = self.filter_tabs_rect.y + self.filter_tabs_rect.height + 24.0;
-        start_y + rows as f64 * (self.card_height + self.gap) + 80.0
+        let start_y = self.filter_tabs_rect.y + self.filter_tabs_rect.height + 32.0;
+        start_y + rows as f64 * (self.card_height + self.gap) + 100.0
     }
 }
