@@ -3,7 +3,7 @@ use crate::data::models::UserStats;
 use crate::engine::state::AppState;
 use crate::renderer::layout::LayoutConfig;
 use crate::renderer::palette::{
-    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PRIMARY, COLOR_TEXT_MUTED,
+    COLOR_BORDER, COLOR_CODEBERG, COLOR_PRIMARY, COLOR_TEXT_MUTED,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
