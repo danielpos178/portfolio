@@ -20,18 +20,26 @@ console_error_panic_hook = "0.1"
 [dependencies.web-sys]
 version = "0.3"
 features = [
+  "AudioContext",
+  "AudioDestinationNode",
+  "AudioNode",
+  "AudioParam",
   "CanvasRenderingContext2d",
   "CssStyleDeclaration",
   "Document",
   "Element",
   "EventTarget",
+  "GainNode",
   "HtmlCanvasElement",
   "HtmlElement",
   "HtmlImageElement",
   "KeyboardEvent",
   "MouseEvent",
+  "OscillatorNode",
+  "OscillatorType",
   "Storage",
   "WheelEvent",
   "Window",
   "console",
 ]
+
