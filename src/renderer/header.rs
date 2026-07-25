@@ -81,7 +81,7 @@ pub fn draw_hero_about_section(
     // 1. Streamlined Main Header [DANIEL_POS178] directly under top navigation ~/
     ctx.set_font("20px 'DotGothic16', 'Silkscreen', monospace");
     ctx.set_fill_style_str("#E0E0E0");
-    ctx.fill_text("[DANIEL_POS178]", left_x, left_y + 24.0).unwrap_or(());
+    ctx.fill_text("[DANIEL POSTELNICU]", left_x, left_y + 24.0).unwrap_or(());
 
     // 2. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
     ctx.set_font("12px 'Silkscreen', monospace");
