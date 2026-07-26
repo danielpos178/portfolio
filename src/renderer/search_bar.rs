@@ -71,5 +71,50 @@ pub fn draw_search_and_filter_bar(
         ctx.fill_text("[X]", clear_x + 2.0, rect.y + 22.0).unwrap_or(());
     }
 
+    // 6. Render Language Filter Tags Row
+    let lang_y = layout.language_tags_rect.y - state.scroll_y;
+    let available_langs = state.get_available_languages();
+
+    ctx.set_font("11px 'Fira Code', monospace");
+    ctx.set_fill_style_str("#9CA3AF");
+    ctx.fill_text("LANGS:", layout.container_x, lang_y + 18.0).unwrap_or(());
+
+    let mut tag_x = layout.container_x + 55.0;
+    for (lang_name, count) in available_langs.iter().take(6) {
+        let label = format!("{} ({})", lang_name, count);
+        let text_width = ctx.measure_text(&label).map(|m| m.width()).unwrap_or(70.0);
+        let pill_width = text_width + 16.0;
+        let pill_rect = Rect::new(tag_x, lang_y + 2.0, pill_width, 22.0);
+
+        let is_selected = state.selected_language.as_deref() == Some(lang_name);
+        let is_hovered = pill_rect.contains(state.mouse_x, state.mouse_y);
+
+        if is_selected {
+            ctx.set_fill_style_str("#1E1B2E");
+            ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
+            ctx.set_stroke_style_str(COLOR_PRIMARY);
+            ctx.set_line_width(1.2);
+            ctx.stroke_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
+            ctx.set_fill_style_str(COLOR_PRIMARY);
+        } else if is_hovered {
+            ctx.set_fill_style_str("#151622");
+            ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
+            ctx.set_stroke_style_str("#4B5563");
+            ctx.set_line_width(1.0);
+            ctx.stroke_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
+            ctx.set_fill_style_str("#E0E0E0");
+        } else {
+            ctx.set_fill_style_str("#0D0E15");
+            ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
+            ctx.set_stroke_style_str(COLOR_BORDER);
+            ctx.set_line_width(1.0);
+            ctx.stroke_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
+            ctx.set_fill_style_str("#9CA3AF");
+        }
+
+        ctx.fill_text(&label, pill_rect.x + 8.0, lang_y + 17.0).unwrap_or(());
+        tag_x += pill_width + 8.0;
+    }
+
     ctx.restore();
 }
