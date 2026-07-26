@@ -1,11 +1,33 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
-use crate::renderer::layout::LayoutConfig;
+use crate::renderer::layout::{LayoutConfig, Rect};
+use crate::renderer::palette::{COLOR_BACKGROUND, COLOR_BORDER, COLOR_PRIMARY};
 
 pub fn draw_search_and_filter_bar(
-    _ctx: &CanvasRenderingContext2d,
-    _layout: &LayoutConfig,
-    _state: &AppState,
+    ctx: &CanvasRenderingContext2d,
+    layout: &LayoutConfig,
+    state: &AppState,
 ) {
-    // Search bar, language tags, and sort menu renderer
+    let y = layout.search_bar_rect.y - state.scroll_y;
+    if y + 100.0 < 0.0 || y > state.viewport_height {
+        return;
+    }
+
+    ctx.save();
+    let rect = Rect::new(layout.search_bar_rect.x, y, layout.search_bar_rect.width, layout.search_bar_rect.height);
+
+    // 1. Draw Search Input Box Container
+    ctx.set_fill_style_str("#0D0E15");
+    ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
+
+    let border_color = if state.is_search_focused {
+        COLOR_PRIMARY
+    } else {
+        COLOR_BORDER
+    };
+    ctx.set_stroke_style_str(border_color);
+    ctx.set_line_width(1.5);
+    ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
+
+    ctx.restore();
 }
