@@ -259,6 +259,13 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             layout.search_bar_rect.height,
         );
         if search_rect.contains(mx, my) {
+            let clear_x = search_rect.x + search_rect.width - 32.0;
+            let clear_rect = crate::renderer::layout::Rect::new(clear_x, search_rect.y + 6.0, 24.0, 24.0);
+            if !st.search_query.is_empty() && clear_rect.contains(mx, my) {
+                st.clear_search_query();
+                st.sound_engine.play_click_sound();
+                return;
+            }
             st.set_search_focused(true);
             return;
         } else {
