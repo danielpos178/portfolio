@@ -174,6 +174,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             let close_rect = crate::renderer::layout::Rect::new(mx_pos + mw - 70.0, my_pos + 8.0, 60.0, 24.0);
 
             if close_rect.contains(mx, my) || mx < mx_pos || mx > mx_pos + mw || my < my_pos || my > my_pos + mh {
+                st.sound_engine.play_modal_close_sound();
                 st.close_modal();
                 js_close_readme_modal();
             }
@@ -268,6 +269,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                 Platform::Codeberg => "Codeberg",
             };
 
+            st.sound_engine.play_modal_open_sound();
             st.open_modal(repo.clone());
             js_open_readme_modal(&repo.name, platform_str);
 
