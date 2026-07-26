@@ -33,8 +33,9 @@ High-performance portfolio application built in **Rust** compiled to **WebAssemb
 ```
 
 - **Render Engine (`src/renderer/`):** Custom 2D Canvas rendering routines with frustum culling, HiDPI screen scaling (`devicePixelRatio`), CRT scanlines, and animated particle grid.
+- **Web Audio API Engine (`src/renderer/audio.rs`):** Zero-dependency procedural Web Audio synthesis in Rust. Generates retro chiptune sound effects for card hovers, clicks, modal transitions, and ambient pentatonic synthwave arpeggios. Toggle mute anytime via top nav or hotkey `M`.
 - **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, and project cards based on viewport size.
-- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, handles smooth scroll wheel inertia, and routes clicks to external project URLs.
+- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, handles smooth scroll wheel inertia, keyboard shortcuts (`M` for audio mute, `Esc` for modal), and routes clicks to project URLs.
 - **Data & Caching (`src/data/`):** Dual-tier data system. Loads client-side `localStorage` cache (1-hour TTL) or fetches static snapshot `./static/data.json`.
 
 ---
@@ -67,9 +68,19 @@ Open `http://localhost:8000` in your browser.
 
 ---
 
+## Keyboard Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `M` / `m` | Mute / Unmute synthwave Web Audio synthesizer |
+| `Esc` | Close interactive README terminal modal |
+
+---
+
 ## Technical Specifications & Features
 
 - **Performance:** Render loop is optimized for zero heap allocations per frame tick.
+- **Web Audio API:** Real-time waveform sound synthesis (`OscillatorNode`, `GainNode`) without heavy sample assets.
 - **Offline / Rate-Limit Resilience:** Static JSON snapshot pre-bundled during build time ensures the portfolio works even under strict API rate limits.
 - **Responsive Design:** Supports multi-column desktop grids, tablet layouts, and single-column mobile viewports.
 - **Platform Badges:** Distinguishes between GitHub (`GH`) and Codeberg (`CB`) repositories with dedicated color palettes.
