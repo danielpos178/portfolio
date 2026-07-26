@@ -40,6 +40,9 @@ pub struct LayoutConfig {
     // Section 2: Projects Showcase
     pub projects_section_y: f64,
     pub filter_tabs_rect: Rect,
+    pub search_bar_rect: Rect,
+    pub sort_dropdown_rect: Rect,
+    pub language_tags_rect: Rect,
 }
 
 impl LayoutConfig {
