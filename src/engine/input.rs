@@ -289,6 +289,44 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             tag_x += pill_width + 8.0;
         }
 
+        // Check Sort Mode Toggle Button & Dropdown Menu Click
+        let sort_y = layout.sort_dropdown_rect.y - st.scroll_y;
+        let sort_rect = crate::renderer::layout::Rect::new(
+            layout.sort_dropdown_rect.x,
+            sort_y,
+            layout.sort_dropdown_rect.width,
+            layout.sort_dropdown_rect.height,
+        );
+
+        if st.is_sort_menu_open {
+            let menu_y = sort_rect.y + sort_rect.height + 4.0;
+            let menu_rect = crate::renderer::layout::Rect::new(sort_rect.x, menu_y, sort_rect.width, 120.0);
+
+            if menu_rect.contains(mx, my) {
+                let modes = [
+                    crate::engine::state::SortMode::StarsDesc,
+                    crate::engine::state::SortMode::UpdatedDesc,
+                    crate::engine::state::SortMode::NameAsc,
+                    crate::engine::state::SortMode::ForksDesc,
+                ];
+                let idx = ((my - menu_y) / 28.0) as usize;
+                if idx < modes.len() {
+                    st.sort_mode = modes[idx];
+                    st.sound_engine.play_tab_switch();
+                }
+                st.is_sort_menu_open = false;
+                return;
+            } else if !sort_rect.contains(mx, my) {
+                st.is_sort_menu_open = false;
+            }
+        }
+
+        if sort_rect.contains(mx, my) {
+            st.is_sort_menu_open = !st.is_sort_menu_open;
+            st.sound_engine.play_click_sound();
+            return;
+        }
+
         // Check Project Card Click -> Open Terminal Modal & Fetch Live README!
         let mut clicked_repo = None;
         if let Some(ref data) = st.data {
