@@ -193,6 +193,26 @@ impl AppState {
         self.selected_skill = None;
     }
 
+    /// Checks if a repository matches a skill based on language, name, or description keywords.
+    pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
+        let skills = Self::get_skills();
+        let Some(skill) = skills.iter().find(|s| s.name == skill_name) else {
+            return false;
+        };
+
+        let lang = repo.language.as_deref().unwrap_or("").to_lowercase();
+        let name = repo.name.to_lowercase();
+        let desc = repo.description.as_deref().unwrap_or("").to_lowercase();
+
+        for &kw in skill.keywords {
+            let kw_lower = kw.to_lowercase();
+            if lang.contains(&kw_lower) || name.contains(&kw_lower) || desc.contains(&kw_lower) {
+                return true;
+            }
+        }
+        false
+    }
+
     /// Evaluates platform, language, and search query filters, then applies current sort ordering.
     pub fn get_filtered_and_sorted_repos(&self) -> Vec<&Repository> {
         let Some(ref data) = self.data else {
