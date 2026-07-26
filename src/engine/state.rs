@@ -14,6 +14,13 @@ pub struct AppState {
     pub data: Option<PortfolioData>,
     pub active_filter: FilterTab,
 
+    // Live Search, Language Filter & Sort Mode State
+    pub search_query: String,
+    pub is_search_focused: bool,
+    pub selected_language: Option<String>,
+    pub sort_mode: SortMode,
+    pub is_sort_menu_open: bool,
+
     // Web Audio Engine State
     pub sound_engine: SoundEngine,
 
@@ -54,6 +61,11 @@ impl AppState {
             hovered_card_index: None,
             data: None,
             active_filter: FilterTab::All,
+            search_query: String::new(),
+            is_search_focused: false,
+            selected_language: None,
+            sort_mode: SortMode::StarsDesc,
+            is_sort_menu_open: false,
             sound_engine: SoundEngine::new(),
             active_modal_repo: None,
             modal_scroll_y: 0.0,
