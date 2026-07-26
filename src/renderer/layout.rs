@@ -103,6 +103,22 @@ impl LayoutConfig {
         let projects_section_y = hero_y + hero_height + 80.0;
         let filter_tabs_rect = Rect::new(container_x, projects_section_y + 44.0, container_width, 40.0);
 
+        let search_y = filter_tabs_rect.y + filter_tabs_rect.height + 16.0;
+        let (search_w, sort_w) = if is_mobile {
+            (container_width, container_width)
+        } else {
+            (container_width - 160.0, 140.0)
+        };
+        let search_bar_rect = Rect::new(container_x, search_y, search_w, 36.0);
+        let sort_dropdown_rect = if is_mobile {
+            Rect::new(container_x, search_y + 44.0, sort_w, 32.0)
+        } else {
+            Rect::new(container_x + search_w + 20.0, search_y, sort_w, 36.0)
+        };
+
+        let lang_y = if is_mobile { search_y + 84.0 } else { search_y + 48.0 };
+        let language_tags_rect = Rect::new(container_x, lang_y, container_width, 32.0);
+
         Self {
             container_x,
             container_width,
@@ -122,6 +138,9 @@ impl LayoutConfig {
             scroll_indicator_rect,
             projects_section_y,
             filter_tabs_rect,
+            search_bar_rect,
+            sort_dropdown_rect,
+            language_tags_rect,
         }
     }
 
