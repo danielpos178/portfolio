@@ -103,6 +103,32 @@ impl LayoutConfig {
             24.0,
         );
 
+        // Section 2: Technical Skills Matrix Layout
+        let skills_y = hero_y + hero_height + 40.0;
+        let skill_cols = if container_width < 640.0 {
+            1
+        } else if container_width < 960.0 {
+            2
+        } else {
+            3
+        };
+        let skill_gap = 16.0;
+        let skill_w = (container_width - (skill_cols as f64 - 1.0) * skill_gap) / skill_cols as f64;
+        let skill_h = 58.0;
+
+        let mut skill_item_rects = Vec::with_capacity(6);
+        for idx in 0..6 {
+            let row = idx / skill_cols;
+            let col = idx % skill_cols;
+            let sx = container_x + col as f64 * (skill_w + skill_gap);
+            let sy = skills_y + 40.0 + row as f64 * (skill_h + skill_gap);
+            skill_item_rects.push(Rect::new(sx, sy, skill_w, skill_h));
+        }
+
+        let skills_rows = (6 + skill_cols - 1) / skill_cols;
+        let skills_height = 40.0 + skills_rows as f64 * (skill_h + skill_gap);
+        let skills_section_rect = Rect::new(container_x, skills_y, container_width, skills_height);
+
         // Section 2: Projects Showcase (Increased Breathing Room)
         let projects_section_y = hero_y + hero_height + 80.0;
         let filter_tabs_rect = Rect::new(container_x, projects_section_y + 44.0, container_width, 40.0);
