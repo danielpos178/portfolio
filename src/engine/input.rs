@@ -149,16 +149,21 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     let state_key = state.clone();
     let key_closure = Closure::<dyn FnMut(KeyboardEvent)>::new(move |event: KeyboardEvent| {
         let key = event.key();
+        let mut st = state_key.borrow_mut();
         if key == "Escape" {
-            let mut st = state_key.borrow_mut();
-            if st.active_modal_repo.is_some() {
+            if st.is_search_focused {
+                st.set_search_focused(false);
+            } else if st.active_modal_repo.is_some() {
                 st.sound_engine.play_modal_close_sound();
                 st.close_modal();
                 js_close_readme_modal();
             }
-        } else if key == "m" || key == "M" {
-            let mut st = state_key.borrow_mut();
+        } else if (key == "m" || key == "M") && !st.is_search_focused {
             st.toggle_audio();
+            st.sound_engine.play_click_sound();
+        } else if key == "/" && !st.is_search_focused && st.active_modal_repo.is_none() {
+            event.prevent_default();
+            st.set_search_focused(true);
             st.sound_engine.play_click_sound();
         }
     });
