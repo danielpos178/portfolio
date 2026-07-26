@@ -27,6 +27,7 @@ pub struct LayoutConfig {
 
     // Navigation & Section 1: Hero & About Me
     pub nav_rect: Rect,
+    pub nav_audio_rect: Rect,
     pub nav_github_rect: Rect,
     pub nav_codeberg_rect: Rect,
     pub nav_email_rect: Rect,
@@ -68,6 +69,7 @@ impl LayoutConfig {
         let nav_email_rect = Rect::new(container_x + container_width - 60.0, 28.0, 60.0, 24.0);
         let nav_codeberg_rect = Rect::new(nav_email_rect.x - 90.0, 28.0, 80.0, 24.0);
         let nav_github_rect = Rect::new(nav_codeberg_rect.x - 70.0, 28.0, 60.0, 24.0);
+        let nav_audio_rect = Rect::new(nav_github_rect.x - 80.0, 28.0, 70.0, 24.0);
 
         // Section 1: Hero & About Me Container (Increased Vertical Padding)
         let hero_y = nav_rect.y + nav_rect.height + 40.0;
@@ -107,6 +109,7 @@ impl LayoutConfig {
             gap,
             is_mobile,
             nav_rect,
+            nav_audio_rect,
             nav_github_rect,
             nav_codeberg_rect,
             nav_email_rect,
