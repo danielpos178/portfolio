@@ -49,5 +49,16 @@ pub fn draw_search_and_filter_bar(
         ctx.fill_text(&state.search_query, rect.x + 95.0, rect.y + 22.0).unwrap_or(());
     }
 
+    // 4. Render Blinking Text Cursor when Focused
+    if state.is_search_focused && (state.frame_count / 30) % 2 == 0 {
+        let text_width = ctx
+            .measure_text(&state.search_query)
+            .map(|m| m.width())
+            .unwrap_or(state.search_query.len() as f64 * 8.0);
+        let cursor_x = rect.x + 96.0 + text_width;
+        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.fill_rect(cursor_x, rect.y + 10.0, 2.0, 16.0);
+    }
+
     ctx.restore();
 }
