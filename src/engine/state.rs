@@ -165,4 +165,54 @@ impl AppState {
             SortMode::ForksDesc => "FORKS",
         }
     }
+
+    /// Evaluates platform, language, and search query filters, then applies current sort ordering.
+    pub fn get_filtered_and_sorted_repos(&self) -> Vec<&Repository> {
+        let Some(ref data) = self.data else {
+            return Vec::new();
+        };
+
+        let query = self.search_query.trim().to_lowercase();
+
+        let mut repos: Vec<_> = data
+            .repos
+            .iter()
+            .filter(|r| match self.active_filter {
+                FilterTab::All => true,
+                FilterTab::GitHub => r.platform == crate::data::models::Platform::GitHub,
+                FilterTab::Codeberg => r.platform == crate::data::models::Platform::Codeberg,
+            })
+            .filter(|r| match self.selected_language.as_deref() {
+                Some(lang) => r.language.as_deref() == Some(lang),
+                None => true,
+            })
+            .filter(|r| {
+                if query.is_empty() {
+                    return true;
+                }
+                let name_match = r.name.to_lowercase().contains(&query);
+                let desc_match = r
+                    .description
+                    .as_deref()
+                    .unwrap_or("")
+                    .to_lowercase()
+                    .contains(&query);
+                name_match || desc_match
+            })
+            .collect();
+
+        match self.sort_mode {
+            SortMode::StarsDesc => repos.sort_by(|a, b| b.stars.cmp(&a.stars)),
+            SortMode::UpdatedDesc => repos.sort_by(|a, b| {
+                b.updated_at
+                    .as_deref()
+                    .unwrap_or("")
+                    .cmp(a.updated_at.as_deref().unwrap_or(""))
+            }),
+            SortMode::NameAsc => repos.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase())),
+            SortMode::ForksDesc => repos.sort_by(|a, b| b.forks.cmp(&a.forks)),
+        }
+
+        repos
+    }
 }
