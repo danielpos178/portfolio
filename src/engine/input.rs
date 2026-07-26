@@ -165,6 +165,14 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             event.prevent_default();
             st.set_search_focused(true);
             st.sound_engine.play_click_sound();
+        } else if st.is_search_focused {
+            if key.len() == 1 {
+                if let Some(ch) = key.chars().next() {
+                    if !ch.is_control() {
+                        st.push_search_char(ch);
+                    }
+                }
+            }
         }
     });
 
