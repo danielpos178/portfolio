@@ -89,6 +89,9 @@ pub fn main() -> Result<(), JsValue> {
         let mut st = state_loop.borrow_mut();
         st.update();
 
+        let frame_count = st.frame_count;
+        st.sound_engine.tick_ambient_arpeggio(frame_count);
+
         let ctx_ref = canvas_ctx_loop.borrow();
         ctx_ref.ctx.set_fill_style_str("#000000");
         ctx_ref.ctx.fill_rect(0.0, 0.0, ctx_ref.width, ctx_ref.height);
