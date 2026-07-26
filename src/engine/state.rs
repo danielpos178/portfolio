@@ -117,4 +117,22 @@ impl AppState {
     pub fn is_audio_muted(&self) -> bool {
         self.sound_engine.is_muted()
     }
+
+    pub fn push_search_char(&mut self, ch: char) {
+        if self.search_query.len() < 50 {
+            self.search_query.push(ch);
+        }
+    }
+
+    pub fn pop_search_char(&mut self) {
+        self.search_query.pop();
+    }
+
+    pub fn clear_search_query(&mut self) {
+        self.search_query.clear();
+    }
+
+    pub fn set_search_focused(&mut self, focused: bool) {
+        self.is_search_focused = focused;
+    }
 }
