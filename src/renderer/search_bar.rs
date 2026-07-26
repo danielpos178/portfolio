@@ -29,5 +29,25 @@ pub fn draw_search_and_filter_bar(
     ctx.set_line_width(1.5);
     ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
 
+    // 2. Render Search Prompt Prefix Icon [Q]
+    ctx.set_font("12px 'Silkscreen', monospace");
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.fill_text("SEARCH >", rect.x + 12.0, rect.y + 22.0).unwrap_or(());
+
+    // 3. Render Query Text or Muted Placeholder
+    ctx.set_font("13px 'Fira Code', monospace");
+    if state.search_query.is_empty() {
+        ctx.set_fill_style_str("#6B7280");
+        let placeholder = if state.is_search_focused {
+            "Type keyword to filter..."
+        } else {
+            "Filter projects... (press '/' to focus)"
+        };
+        ctx.fill_text(placeholder, rect.x + 95.0, rect.y + 22.0).unwrap_or(());
+    } else {
+        ctx.set_fill_style_str("#E0E0E0");
+        ctx.fill_text(&state.search_query, rect.x + 95.0, rect.y + 22.0).unwrap_or(());
+    }
+
     ctx.restore();
 }
