@@ -116,5 +116,33 @@ pub fn draw_search_and_filter_bar(
         tag_x += pill_width + 8.0;
     }
 
+    // 7. Render Sort Mode Toggle Button
+    let sort_y = layout.sort_dropdown_rect.y - state.scroll_y;
+    let sort_rect = Rect::new(
+        layout.sort_dropdown_rect.x,
+        sort_y,
+        layout.sort_dropdown_rect.width,
+        layout.sort_dropdown_rect.height,
+    );
+    let is_sort_hovered = sort_rect.contains(state.mouse_x, state.mouse_y);
+
+    ctx.set_fill_style_str("#0D0E15");
+    ctx.fill_rect(sort_rect.x, sort_rect.y, sort_rect.width, sort_rect.height);
+
+    let sort_border = if is_sort_hovered || state.is_sort_menu_open {
+        COLOR_PRIMARY
+    } else {
+        COLOR_BORDER
+    };
+    ctx.set_stroke_style_str(sort_border);
+    ctx.set_line_width(1.2);
+    ctx.stroke_rect(sort_rect.x, sort_rect.y, sort_rect.width, sort_rect.height);
+
+    ctx.set_font("11px 'Silkscreen', monospace");
+    let sort_color = if is_sort_hovered || state.is_sort_menu_open { COLOR_PRIMARY } else { "#D1D5DB" };
+    ctx.set_fill_style_str(sort_color);
+    let sort_label = format!("SORT: {} v", state.sort_mode_label());
+    ctx.fill_text(&sort_label, sort_rect.x + 10.0, sort_rect.y + 22.0).unwrap_or(());
+
     ctx.restore();
 }
