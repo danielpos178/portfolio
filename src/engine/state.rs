@@ -215,4 +215,32 @@ impl AppState {
 
         repos
     }
+
+    /// Collects unique programming languages present in the current dataset with project counts.
+    pub fn get_available_languages(&self) -> Vec<(String, usize)> {
+        let Some(ref data) = self.data else {
+            return Vec::new();
+        };
+
+        use std::collections::BTreeMap;
+        let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+
+        for repo in &data.repos {
+            match self.active_filter {
+                FilterTab::All => {}
+                FilterTab::GitHub if repo.platform != crate::data::models::Platform::GitHub => continue,
+                FilterTab::Codeberg if repo.platform != crate::data::models::Platform::Codeberg => continue,
+                _ => {}
+            }
+            if let Some(ref lang) = repo.language {
+                if !lang.trim().is_empty() {
+                    *counts.entry(lang.trim().to_string()).or_insert(0) += 1;
+                }
+            }
+        }
+
+        let mut list: Vec<(String, usize)> = counts.into_iter().collect();
+        list.sort_by(|a, b| b.1.cmp(&a.1));
+        list
+    }
 }
