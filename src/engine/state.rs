@@ -252,4 +252,52 @@ impl AppState {
         list.sort_by(|a, b| b.1.cmp(&a.1));
         list
     }
+
+    /// Provides core technical skills matrix dataset with categories, proficiency levels, and matching keywords.
+    pub fn get_skills() -> Vec<SkillItem> {
+        vec![
+            SkillItem {
+                name: "Rust",
+                category: "SYSTEMS",
+                level_pct: 95,
+                icon_tag: "RS",
+                keywords: &["rust", "rs", "cargo"],
+            },
+            SkillItem {
+                name: "WebAssembly",
+                category: "WASM & WEB",
+                level_pct: 92,
+                icon_tag: "WA",
+                keywords: &["wasm", "webassembly", "bindgen", "wasm-pack"],
+            },
+            SkillItem {
+                name: "C / C++",
+                category: "SYSTEMS",
+                level_pct: 88,
+                icon_tag: "C++",
+                keywords: &["c++", "cpp", "c", "cmake"],
+            },
+            SkillItem {
+                name: "TypeScript",
+                category: "WASM & WEB",
+                level_pct: 90,
+                icon_tag: "TS",
+                keywords: &["typescript", "ts", "javascript", "js", "node"],
+            },
+            SkillItem {
+                name: "Linux & Tooling",
+                category: "TOOLING",
+                level_pct: 86,
+                icon_tag: "LX",
+                keywords: &["shell", "bash", "linux", "git", "ci/cd"],
+            },
+            SkillItem {
+                name: "Python",
+                category: "TOOLING",
+                level_pct: 84,
+                icon_tag: "PY",
+                keywords: &["python", "py", "pytest", "script"],
+            },
+        ]
+    }
 }
