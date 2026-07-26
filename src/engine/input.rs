@@ -272,6 +272,23 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             st.set_search_focused(false);
         }
 
+        // Check Language Tag Pills Click
+        let lang_y = layout.language_tags_rect.y - st.scroll_y;
+        let available_langs = st.get_available_languages();
+        let mut tag_x = layout.container_x + 55.0;
+        for (lang_name, count) in available_langs.iter().take(6) {
+            let label = format!("{} ({})", lang_name, count);
+            let pill_width = label.len() as f64 * 7.5 + 16.0;
+            let pill_rect = crate::renderer::layout::Rect::new(tag_x, lang_y + 2.0, pill_width, 22.0);
+            if pill_rect.contains(mx, my) {
+                let name = lang_name.clone();
+                st.toggle_language(&name);
+                st.sound_engine.play_tab_switch();
+                return;
+            }
+            tag_x += pill_width + 8.0;
+        }
+
         // Check Project Card Click -> Open Terminal Modal & Fetch Live README!
         let mut clicked_repo = None;
         if let Some(ref data) = st.data {
