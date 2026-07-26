@@ -37,7 +37,11 @@ pub struct LayoutConfig {
     pub hero_right_rect: Rect,
     pub scroll_indicator_rect: Rect,
 
-    // Section 2: Projects Showcase
+    // Section 2: Technical Skills Matrix
+    pub skills_section_rect: Rect,
+    pub skill_item_rects: Vec<Rect>,
+
+    // Section 3: Projects Showcase
     pub projects_section_y: f64,
     pub filter_tabs_rect: Rect,
     pub search_bar_rect: Rect,
