@@ -18,6 +18,7 @@ use renderer::header::{draw_hero_about_section, draw_projects_header, draw_top_n
 use renderer::layout::LayoutConfig;
 use renderer::modal::draw_terminal_modal;
 use renderer::project_card::draw_project_card;
+use renderer::search_bar::{draw_empty_search_state, draw_search_and_filter_bar};
 use renderer::workstation::draw_pixel_workstation;
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
@@ -145,25 +146,22 @@ pub fn main() -> Result<(), JsValue> {
                 cb_count,
             );
 
-            let filter = st.active_filter;
-            let filtered_repos: Vec<_> = data
-                .repos
-                .iter()
-                .filter(|r| match filter {
-                    FilterTab::All => true,
-                    FilterTab::GitHub => r.platform == Platform::GitHub,
-                    FilterTab::Codeberg => r.platform == Platform::Codeberg,
-                })
-                .collect();
+            draw_search_and_filter_bar(&ctx_ref.ctx, &layout, &st);
+
+            let filtered_repos = st.get_filtered_and_sorted_repos();
 
             let total_height = layout.calculate_total_height(filtered_repos.len());
             computed_max_scroll = (total_height - st.viewport_height).max(0.0);
 
-            let hovered_idx = st.hovered_card_index;
-            for (idx, repo) in filtered_repos.iter().enumerate() {
-                let rect = layout.get_card_rect(idx, st.scroll_y);
-                let is_hovered = hovered_idx == Some(idx);
-                draw_project_card(&ctx_ref.ctx, &rect, repo, is_hovered, st.viewport_height);
+            if filtered_repos.is_empty() && (!st.search_query.trim().is_empty() || st.selected_language.is_some()) {
+                draw_empty_search_state(&ctx_ref.ctx, &layout, st.scroll_y, &st.search_query);
+            } else {
+                let hovered_idx = st.hovered_card_index;
+                for (idx, repo) in filtered_repos.iter().enumerate() {
+                    let rect = layout.get_card_rect(idx, st.scroll_y);
+                    let is_hovered = hovered_idx == Some(idx);
+                    draw_project_card(&ctx_ref.ctx, &rect, repo, is_hovered, st.viewport_height);
+                }
             }
         }
 
