@@ -144,5 +144,48 @@ pub fn draw_search_and_filter_bar(
     let sort_label = format!("SORT: {} v", state.sort_mode_label());
     ctx.fill_text(&sort_label, sort_rect.x + 10.0, sort_rect.y + 22.0).unwrap_or(());
 
+    // 8. Render Sort Dropdown Options Menu Overlay when Active
+    if state.is_sort_menu_open {
+        let menu_y = sort_rect.y + sort_rect.height + 4.0;
+        let menu_w = sort_rect.width;
+        let menu_h = 120.0;
+        let menu_rect = Rect::new(sort_rect.x, menu_y, menu_w, menu_h);
+
+        ctx.set_fill_style_str("#0D0E15");
+        ctx.fill_rect(menu_rect.x, menu_rect.y, menu_rect.width, menu_rect.height);
+        ctx.set_stroke_style_str(COLOR_PRIMARY);
+        ctx.set_line_width(1.2);
+        ctx.stroke_rect(menu_rect.x, menu_rect.y, menu_rect.width, menu_rect.height);
+
+        let options = [
+            (crate::engine::state::SortMode::StarsDesc, "⭐ STARS"),
+            (crate::engine::state::SortMode::UpdatedDesc, "🕒 UPDATED"),
+            (crate::engine::state::SortMode::NameAsc, "🔤 NAME"),
+            (crate::engine::state::SortMode::ForksDesc, "🍴 FORKS"),
+        ];
+
+        for (idx, (mode, opt_label)) in options.iter().enumerate() {
+            let item_y = menu_rect.y + idx as f64 * 28.0;
+            let item_rect = Rect::new(menu_rect.x, item_y, menu_rect.width, 28.0);
+            let is_item_hovered = item_rect.contains(state.mouse_x, state.mouse_y);
+            let is_item_active = state.sort_mode == *mode;
+
+            if is_item_active {
+                ctx.set_fill_style_str("#1E1B2E");
+                ctx.fill_rect(item_rect.x, item_rect.y, item_rect.width, item_rect.height);
+                ctx.set_fill_style_str(COLOR_PRIMARY);
+            } else if is_item_hovered {
+                ctx.set_fill_style_str("#151622");
+                ctx.fill_rect(item_rect.x, item_rect.y, item_rect.width, item_rect.height);
+                ctx.set_fill_style_str("#E0E0E0");
+            } else {
+                ctx.set_fill_style_str("#9CA3AF");
+            }
+
+            ctx.set_font("11px 'Fira Code', monospace");
+            ctx.fill_text(opt_label, item_rect.x + 10.0, item_y + 18.0).unwrap_or(());
+        }
+    }
+
     ctx.restore();
 }
