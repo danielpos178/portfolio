@@ -148,7 +148,7 @@ impl LayoutConfig {
         let row = index / self.columns;
         let col = index % self.columns;
 
-        let start_y = self.filter_tabs_rect.y + self.filter_tabs_rect.height + 32.0;
+        let start_y = self.language_tags_rect.y + self.language_tags_rect.height + 24.0;
         let x = self.container_x + col as f64 * (self.card_width + self.gap);
         let y = start_y + row as f64 * (self.card_height + self.gap) - scroll_y;
 
@@ -157,7 +157,7 @@ impl LayoutConfig {
 
     pub fn calculate_total_height(&self, item_count: usize) -> f64 {
         let rows = if item_count == 0 { 1 } else { (item_count + self.columns - 1) / self.columns };
-        let start_y = self.filter_tabs_rect.y + self.filter_tabs_rect.height + 32.0;
+        let start_y = self.language_tags_rect.y + self.language_tags_rect.height + 24.0;
         start_y + rows as f64 * (self.card_height + self.gap) + 100.0
     }
 }
