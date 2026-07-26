@@ -32,6 +32,14 @@ pub enum FilterTab {
     Codeberg,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SortMode {
+    StarsDesc,
+    UpdatedDesc,
+    NameAsc,
+    ForksDesc,
+}
+
 impl AppState {
     pub fn new(width: f64, height: f64) -> Self {
         Self {
