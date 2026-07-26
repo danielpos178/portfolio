@@ -168,6 +168,8 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         } else if st.is_search_focused {
             if key == "Backspace" {
                 st.pop_search_char();
+            } else if key == "Enter" {
+                st.set_search_focused(false);
             } else if key.len() == 1 {
                 if let Some(ch) = key.chars().next() {
                     if !ch.is_control() {
