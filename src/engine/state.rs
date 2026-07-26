@@ -89,4 +89,12 @@ impl AppState {
         self.modal_is_loading = false;
         self.modal_readme_content = None;
     }
+
+    pub fn toggle_audio(&mut self) -> bool {
+        self.sound_engine.toggle_mute()
+    }
+
+    pub fn is_audio_muted(&self) -> bool {
+        self.sound_engine.is_muted()
+    }
 }
