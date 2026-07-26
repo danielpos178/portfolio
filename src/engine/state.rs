@@ -233,6 +233,10 @@ impl AppState {
                 Some(lang) => r.language.as_deref() == Some(lang),
                 None => true,
             })
+            .filter(|r| match self.selected_skill.as_deref() {
+                Some(skill_name) => self.repo_matches_skill(r, skill_name),
+                None => true,
+            })
             .filter(|r| {
                 if query.is_empty() {
                     return true;
