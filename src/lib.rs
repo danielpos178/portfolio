@@ -99,8 +99,17 @@ pub fn main() -> Result<(), JsValue> {
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
         // Top Navigation Bar
-        let nav_hover = NavHover::None;
-        draw_top_nav(&ctx_ref.ctx, &layout, st.scroll_y, nav_hover);
+        let mut nav_hover = NavHover::None;
+        if layout.nav_audio_rect.contains(st.mouse_x, st.mouse_y) {
+            nav_hover = NavHover::Audio;
+        } else if layout.nav_github_rect.contains(st.mouse_x, st.mouse_y) {
+            nav_hover = NavHover::Github;
+        } else if layout.nav_codeberg_rect.contains(st.mouse_x, st.mouse_y) {
+            nav_hover = NavHover::Codeberg;
+        } else if layout.nav_email_rect.contains(st.mouse_x, st.mouse_y) {
+            nav_hover = NavHover::Email;
+        }
+        draw_top_nav(&ctx_ref.ctx, &layout, st.scroll_y, nav_hover, st.is_audio_muted(), st.frame_count);
 
         // Section 1: Hero & About Me (Top Section)
         let stats = st.data.as_ref().map(|d| &d.stats);
