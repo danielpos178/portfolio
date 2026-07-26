@@ -39,6 +39,7 @@ features = [
   "OscillatorNode",
   "OscillatorType",
   "Storage",
+  "TextMetrics",
   "WheelEvent",
   "Window",
   "console",

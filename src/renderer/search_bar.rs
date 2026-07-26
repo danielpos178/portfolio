@@ -1,7 +1,7 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
 use crate::renderer::layout::{LayoutConfig, Rect};
-use crate::renderer::palette::{COLOR_BACKGROUND, COLOR_BORDER, COLOR_PRIMARY};
+use crate::renderer::palette::{COLOR_BORDER, COLOR_PRIMARY};
 
 pub fn draw_search_and_filter_bar(
     ctx: &CanvasRenderingContext2d,
@@ -51,10 +51,7 @@ pub fn draw_search_and_filter_bar(
 
     // 4. Render Blinking Text Cursor when Focused
     if state.is_search_focused && (state.frame_count / 30) % 2 == 0 {
-        let text_width = ctx
-            .measure_text(&state.search_query)
-            .map(|m| m.width())
-            .unwrap_or(state.search_query.len() as f64 * 8.0);
+        let text_width = state.search_query.len() as f64 * 7.8;
         let cursor_x = rect.x + 96.0 + text_width;
         ctx.set_fill_style_str(COLOR_PRIMARY);
         ctx.fill_rect(cursor_x, rect.y + 10.0, 2.0, 16.0);
@@ -82,7 +79,7 @@ pub fn draw_search_and_filter_bar(
     let mut tag_x = layout.container_x + 55.0;
     for (lang_name, count) in available_langs.iter().take(6) {
         let label = format!("{} ({})", lang_name, count);
-        let text_width = ctx.measure_text(&label).map(|m| m.width()).unwrap_or(70.0);
+        let text_width = label.len() as f64 * 7.2;
         let pill_width = text_width + 16.0;
         let pill_rect = Rect::new(tag_x, lang_y + 2.0, pill_width, 22.0);
 

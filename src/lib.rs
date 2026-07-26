@@ -11,7 +11,7 @@ use data::fetcher::fetch_portfolio_data;
 use data::models::Platform;
 use engine::canvas::CanvasContext;
 use engine::input::setup_input_listeners;
-use engine::state::{AppState, FilterTab};
+use engine::state::AppState;
 use renderer::background::{draw_grid, draw_scanlines};
 use renderer::filter_tabs::draw_filter_tabs;
 use renderer::header::{draw_hero_about_section, draw_projects_header, draw_top_nav, NavHover};
