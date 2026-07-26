@@ -9,6 +9,7 @@ use crate::renderer::palette::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NavHover {
     None,
+    Audio,
     Github,
     Codeberg,
     Email,
@@ -19,6 +20,8 @@ pub fn draw_top_nav(
     layout: &LayoutConfig,
     scroll_y: f64,
     hover: NavHover,
+    audio_muted: bool,
+    frame_count: u64,
 ) {
     let y = layout.nav_rect.y - scroll_y;
     if y + layout.nav_rect.height < 0.0 {
@@ -32,8 +35,33 @@ pub fn draw_top_nav(
     ctx.set_fill_style_str(COLOR_PRIMARY);
     ctx.fill_text("~/", layout.nav_rect.x, y + 20.0).unwrap_or(());
 
-    // Far Top-Right Navigation Links (GITHUB / CODEBERG / EMAIL)
+    // Far Top-Right Navigation Links (AUDIO / GITHUB / CODEBERG / EMAIL)
     ctx.set_font("14px 'Fira Code', monospace");
+
+    // AUDIO Equalizer / Mute Toggle Button
+    let audio_color = if hover == NavHover::Audio { COLOR_PRIMARY } else { "#E0E0E0" };
+    ctx.set_fill_style_str(audio_color);
+    if audio_muted {
+        ctx.fill_text("[MUTED]", layout.nav_audio_rect.x, y + 20.0).unwrap_or(());
+    } else {
+        let bar_x = layout.nav_audio_rect.x;
+        let base_y = y + 18.0;
+        let t = frame_count as f64 * 0.15;
+        let heights = [
+            ((t * 1.2).sin() * 4.0 + 6.0).clamp(2.0, 10.0),
+            ((t * 0.8 + 1.0).sin() * 5.0 + 7.0).clamp(2.0, 11.0),
+            ((t * 1.5 + 2.0).sin() * 4.0 + 5.0).clamp(2.0, 9.0),
+            ((t * 1.0 + 3.0).sin() * 4.0 + 6.0).clamp(2.0, 10.0),
+        ];
+        for (i, &h) in heights.iter().enumerate() {
+            ctx.fill_rect(bar_x + i as f64 * 4.0, base_y - h, 2.5, h);
+        }
+        ctx.fill_text("AUDIO", bar_x + 18.0, y + 20.0).unwrap_or(());
+    }
+
+    // Slash Separator 0
+    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+    ctx.fill_text("/", layout.nav_audio_rect.x + 62.0, y + 20.0).unwrap_or(());
 
     // GITHUB Link
     let gh_color = if hover == NavHover::Github { COLOR_PRIMARY } else { "#E0E0E0" };
