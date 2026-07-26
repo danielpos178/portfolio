@@ -129,15 +129,21 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     )?;
     wheel_closure.forget();
 
-    // Keyboard Listener (Escape key to close modal)
+    // Keyboard Listener (Escape key to close modal, 'M' key to toggle audio mute)
     let state_key = state.clone();
     let key_closure = Closure::<dyn FnMut(KeyboardEvent)>::new(move |event: KeyboardEvent| {
-        if event.key() == "Escape" {
+        let key = event.key();
+        if key == "Escape" {
             let mut st = state_key.borrow_mut();
             if st.active_modal_repo.is_some() {
+                st.sound_engine.play_modal_close_sound();
                 st.close_modal();
                 js_close_readme_modal();
             }
+        } else if key == "m" || key == "M" {
+            let mut st = state_key.borrow_mut();
+            st.toggle_audio();
+            st.sound_engine.play_click_sound();
         }
     });
 
