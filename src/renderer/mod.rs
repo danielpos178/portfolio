@@ -6,4 +6,5 @@ pub mod layout;
 pub mod modal;
 pub mod palette;
 pub mod project_card;
+pub mod search_bar;
 pub mod workstation;
