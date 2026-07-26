@@ -21,6 +21,10 @@ pub struct AppState {
     pub sort_mode: SortMode,
     pub is_sort_menu_open: bool,
 
+    // Skill Matrix State
+    pub hovered_skill: Option<String>,
+    pub selected_skill: Option<String>,
+
     // Web Audio Engine State
     pub sound_engine: SoundEngine,
 
@@ -75,6 +79,8 @@ impl AppState {
             selected_language: None,
             sort_mode: SortMode::StarsDesc,
             is_sort_menu_open: false,
+            hovered_skill: None,
+            selected_skill: None,
             sound_engine: SoundEngine::new(),
             active_modal_repo: None,
             modal_scroll_y: 0.0,
