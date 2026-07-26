@@ -96,7 +96,12 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                         break;
                     }
                 }
-                st.hovered_card_index = hovered;
+                if st.hovered_card_index != hovered {
+                    st.hovered_card_index = hovered;
+                    if hovered.is_some() {
+                        st.sound_engine.play_card_hover();
+                    }
+                }
             }
         }
 
