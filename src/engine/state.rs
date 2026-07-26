@@ -135,4 +135,16 @@ impl AppState {
     pub fn set_search_focused(&mut self, focused: bool) {
         self.is_search_focused = focused;
     }
+
+    pub fn select_language(&mut self, lang: Option<String>) {
+        self.selected_language = lang;
+    }
+
+    pub fn toggle_language(&mut self, lang: &str) {
+        if self.selected_language.as_deref() == Some(lang) {
+            self.selected_language = None;
+        } else {
+            self.selected_language = Some(lang.to_string());
+        }
+    }
 }
