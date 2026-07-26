@@ -74,6 +74,17 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                 is_hovering = true;
             }
 
+            // Check Search Input Box
+            let search_rect = crate::renderer::layout::Rect::new(
+                layout.search_bar_rect.x,
+                layout.search_bar_rect.y - st.scroll_y,
+                layout.search_bar_rect.width,
+                layout.search_bar_rect.height,
+            );
+            if search_rect.contains(mx, my) {
+                is_hovering = true;
+            }
+
             // Check Card Hit Testing
             if let Some(ref data) = st.data {
                 let filter = st.active_filter;
@@ -238,6 +249,20 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             st.active_filter = FilterTab::Codeberg;
             st.sound_engine.play_tab_switch();
             return;
+        }
+
+        // Check Search Input Box Click Focus
+        let search_rect = crate::renderer::layout::Rect::new(
+            layout.search_bar_rect.x,
+            layout.search_bar_rect.y - st.scroll_y,
+            layout.search_bar_rect.width,
+            layout.search_bar_rect.height,
+        );
+        if search_rect.contains(mx, my) {
+            st.set_search_focused(true);
+            return;
+        } else {
+            st.set_search_focused(false);
         }
 
         // Check Project Card Click -> Open Terminal Modal & Fetch Live README!
