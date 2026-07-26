@@ -147,4 +147,22 @@ impl AppState {
             self.selected_language = Some(lang.to_string());
         }
     }
+
+    pub fn cycle_sort_mode(&mut self) {
+        self.sort_mode = match self.sort_mode {
+            SortMode::StarsDesc => SortMode::UpdatedDesc,
+            SortMode::UpdatedDesc => SortMode::NameAsc,
+            SortMode::NameAsc => SortMode::ForksDesc,
+            SortMode::ForksDesc => SortMode::StarsDesc,
+        };
+    }
+
+    pub fn sort_mode_label(&self) -> &'static str {
+        match self.sort_mode {
+            SortMode::StarsDesc => "STARS",
+            SortMode::UpdatedDesc => "UPDATED",
+            SortMode::NameAsc => "NAME",
+            SortMode::ForksDesc => "FORKS",
+        }
+    }
 }
