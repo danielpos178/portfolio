@@ -94,6 +94,21 @@ impl SoundEngine {
     pub fn play_tab_switch(&mut self) {
         self.play_tone(880.0, 0.035, OscillatorType::Triangle, 0.09);
     }
+
+    /// Plays a soft periodic synthwave ambient arpeggio note (E minor pentatonic).
+    pub fn tick_ambient_arpeggio(&mut self, frame_count: u64) {
+        if self.muted {
+            return;
+        }
+
+        // Trigger note every 180 frame ticks (~3 seconds at 60 FPS)
+        if frame_count % 180 == 0 {
+            let notes = [329.63, 392.00, 440.00, 493.88, 587.33, 659.25];
+            let index = ((frame_count / 180) as usize) % notes.len();
+            let note_freq = notes[index];
+            self.play_tone(note_freq, 0.25, OscillatorType::Sine, 0.035);
+        }
+    }
 }
 
 impl Default for SoundEngine {
