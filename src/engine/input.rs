@@ -42,7 +42,9 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             // Check Top Nav Bar Links
             let y_nav = layout.nav_rect.y - st.scroll_y;
             if my >= y_nav && my <= y_nav + 30.0 {
-                if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
+                if layout.nav_audio_rect.contains(mx, my) {
+                    is_hovering = true;
+                } else if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
                     is_hovering = true;
                 } else if mx >= layout.nav_codeberg_rect.x && mx <= layout.nav_codeberg_rect.x + 75.0 {
                     is_hovering = true;
@@ -172,7 +174,11 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         // Check Top Nav Links
         let y_nav = layout.nav_rect.y - st.scroll_y;
         if my >= y_nav && my <= y_nav + 30.0 {
-            if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
+            if layout.nav_audio_rect.contains(mx, my) {
+                st.toggle_audio();
+                st.sound_engine.play_click_sound();
+                return;
+            } else if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
                 if let Ok(w) = web_sys::window().ok_or("no window") {
                     let _ = w.open_with_url_and_target("https://github.com/danielpos178", "_blank");
                 }
@@ -210,12 +216,15 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
         if tab_all.contains(mx, my) {
             st.active_filter = FilterTab::All;
+            st.sound_engine.play_tab_switch();
             return;
         } else if tab_gh.contains(mx, my) {
             st.active_filter = FilterTab::GitHub;
+            st.sound_engine.play_tab_switch();
             return;
         } else if tab_cb.contains(mx, my) {
             st.active_filter = FilterTab::Codeberg;
+            st.sound_engine.play_tab_switch();
             return;
         }
 
