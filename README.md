@@ -34,8 +34,9 @@ High-performance portfolio application built in **Rust** compiled to **WebAssemb
 
 - **Render Engine (`src/renderer/`):** Custom 2D Canvas rendering routines with frustum culling, HiDPI screen scaling (`devicePixelRatio`), CRT scanlines, and animated particle grid.
 - **Web Audio API Engine (`src/renderer/audio.rs`):** Zero-dependency procedural Web Audio synthesis in Rust. Generates retro chiptune sound effects for card hovers, clicks, modal transitions, and ambient pentatonic synthwave arpeggios. Toggle mute anytime via top nav or hotkey `M`.
-- **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, and project cards based on viewport size.
-- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, handles smooth scroll wheel inertia, keyboard shortcuts (`M` for audio mute, `Esc` for modal), and routes clicks to project URLs.
+- **Live Search & Filter Engine (`src/renderer/search_bar.rs`):** Native 2D Canvas search input box with blinking cursor, real-time keyword matching across project titles & descriptions, language tag pills (Rust, C++, TypeScript, etc.), and sort options (Stars, Updated, Name, Forks). Press `/` to focus search.
+- **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, search bar, language pills, and project cards based on viewport size.
+- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, search focus, language tag selection, sort dropdown, keyboard shortcuts (`/` for search, `M` for audio mute, `Esc` for modal/unfocus), and routes clicks to project URLs.
 - **Data & Caching (`src/data/`):** Dual-tier data system. Loads client-side `localStorage` cache (1-hour TTL) or fetches static snapshot `./static/data.json`.
 
 ---
@@ -72,14 +73,16 @@ Open `http://localhost:8000` in your browser.
 
 | Key | Action |
 | --- | --- |
+| `/` | Focus real-time Canvas project search bar |
 | `M` / `m` | Mute / Unmute synthwave Web Audio synthesizer |
-| `Esc` | Close interactive README terminal modal |
+| `Esc` | Unfocus search bar / Close interactive README terminal modal |
 
 ---
 
 ## Technical Specifications & Features
 
 - **Performance:** Render loop is optimized for zero heap allocations per frame tick.
+- **Live Search & Sorting:** Real-time search query evaluation and multi-criteria sorting (Stars, Updated, Name, Forks) on Canvas.
 - **Web Audio API:** Real-time waveform sound synthesis (`OscillatorNode`, `GainNode`) without heavy sample assets.
 - **Offline / Rate-Limit Resilience:** Static JSON snapshot pre-bundled during build time ensures the portfolio works even under strict API rate limits.
 - **Responsive Design:** Supports multi-column desktop grids, tablet layouts, and single-column mobile viewports.
