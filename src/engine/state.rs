@@ -47,6 +47,15 @@ pub enum SortMode {
     ForksDesc,
 }
 
+#[derive(Debug, Clone)]
+pub struct SkillItem {
+    pub name: &'static str,
+    pub category: &'static str,
+    pub level_pct: u32,
+    pub icon_tag: &'static str,
+    pub keywords: &'static [&'static str],
+}
+
 impl AppState {
     pub fn new(width: f64, height: f64) -> Self {
         Self {
