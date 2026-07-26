@@ -181,6 +181,18 @@ impl AppState {
         }
     }
 
+    pub fn toggle_skill(&mut self, skill_name: &str) {
+        if self.selected_skill.as_deref() == Some(skill_name) {
+            self.selected_skill = None;
+        } else {
+            self.selected_skill = Some(skill_name.to_string());
+        }
+    }
+
+    pub fn clear_skill_filter(&mut self) {
+        self.selected_skill = None;
+    }
+
     /// Evaluates platform, language, and search query filters, then applies current sort ordering.
     pub fn get_filtered_and_sorted_repos(&self) -> Vec<&Repository> {
         let Some(ref data) = self.data else {
