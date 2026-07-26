@@ -60,5 +60,16 @@ pub fn draw_search_and_filter_bar(
         ctx.fill_rect(cursor_x, rect.y + 10.0, 2.0, 16.0);
     }
 
+    // 5. Render Clear [X] Button when Search Text is Non-Empty
+    if !state.search_query.is_empty() {
+        let clear_x = rect.x + rect.width - 32.0;
+        let clear_rect = Rect::new(clear_x, rect.y + 6.0, 24.0, 24.0);
+        let is_clear_hovered = clear_rect.contains(state.mouse_x, state.mouse_y);
+        ctx.set_font("12px 'Silkscreen', monospace");
+        let clear_color = if is_clear_hovered { COLOR_PRIMARY } else { "#9CA3AF" };
+        ctx.set_fill_style_str(clear_color);
+        ctx.fill_text("[X]", clear_x + 2.0, rect.y + 22.0).unwrap_or(());
+    }
+
     ctx.restore();
 }
