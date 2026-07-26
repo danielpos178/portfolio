@@ -189,3 +189,33 @@ pub fn draw_search_and_filter_bar(
 
     ctx.restore();
 }
+
+pub fn draw_empty_search_state(
+    ctx: &CanvasRenderingContext2d,
+    layout: &LayoutConfig,
+    scroll_y: f64,
+    query: &str,
+) {
+    let y = layout.language_tags_rect.y + layout.language_tags_rect.height + 40.0 - scroll_y;
+
+    ctx.save();
+    let container = Rect::new(layout.container_x, y, layout.container_width, 100.0);
+
+    ctx.set_fill_style_str("#0D0E15");
+    ctx.fill_rect(container.x, container.y, container.width, container.height);
+
+    ctx.set_stroke_style_str(COLOR_BORDER);
+    ctx.set_line_width(1.0);
+    ctx.stroke_rect(container.x, container.y, container.width, container.height);
+
+    ctx.set_font("13px 'Silkscreen', monospace");
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.fill_text("[!] NO MATCHING PROJECTS FOUND", container.x + 24.0, container.y + 42.0).unwrap_or(());
+
+    ctx.set_font("12px 'Fira Code', monospace");
+    ctx.set_fill_style_str("#9CA3AF");
+    let msg = format!("No repositories match query '{}'. Press Esc to clear filter.", query);
+    ctx.fill_text(&msg, container.x + 24.0, container.y + 68.0).unwrap_or(());
+
+    ctx.restore();
+}
