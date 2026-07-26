@@ -95,11 +95,11 @@ pub fn draw_project_card(
     if let Some(ref lang) = repo.language {
         ctx.set_fill_style_str(lang_color);
         ctx.begin_path();
-        ctx.arc(rect.x + 18.0, rect.y + 112.0, 4.0, 0.0, 6.28).unwrap_or(());
+        ctx.arc(rect.x + 18.0, rect.y + 112.0, 4.5, 0.0, 6.28).unwrap_or(());
         ctx.fill();
 
         ctx.set_font("12px 'Fira Code', monospace");
-        ctx.set_fill_style_str("#CCCCCC");
+        ctx.set_fill_style_str("#E0E0E0");
         ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
 
