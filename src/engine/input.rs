@@ -86,32 +86,20 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             }
 
             // Check Card Hit Testing
-            if let Some(ref data) = st.data {
-                let filter = st.active_filter;
-                let filtered_repos: Vec<_> = data
-                    .repos
-                    .iter()
-                    .filter(|r| match filter {
-                        FilterTab::All => true,
-                        FilterTab::GitHub => r.platform == Platform::GitHub,
-                        FilterTab::Codeberg => r.platform == Platform::Codeberg,
-                    })
-                    .collect();
-
-                let mut hovered = None;
-                for (idx, _repo) in filtered_repos.iter().enumerate() {
-                    let rect = layout.get_card_rect(idx, st.scroll_y);
-                    if rect.contains(mx, my) {
-                        hovered = Some(idx);
-                        is_hovering = true;
-                        break;
-                    }
+            let filtered_repos = st.get_filtered_and_sorted_repos();
+            let mut hovered = None;
+            for (idx, _repo) in filtered_repos.iter().enumerate() {
+                let rect = layout.get_card_rect(idx, st.scroll_y);
+                if rect.contains(mx, my) {
+                    hovered = Some(idx);
+                    is_hovering = true;
+                    break;
                 }
-                if st.hovered_card_index != hovered {
-                    st.hovered_card_index = hovered;
-                    if hovered.is_some() {
-                        st.sound_engine.play_card_hover();
-                    }
+            }
+            if st.hovered_card_index != hovered {
+                st.hovered_card_index = hovered;
+                if hovered.is_some() {
+                    st.sound_engine.play_card_hover();
                 }
             }
         }
@@ -346,24 +334,12 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
         // Check Project Card Click -> Open Terminal Modal & Fetch Live README!
         let mut clicked_repo = None;
-        if let Some(ref data) = st.data {
-            let filter = st.active_filter;
-            let filtered_repos: Vec<_> = data
-                .repos
-                .iter()
-                .filter(|r| match filter {
-                    FilterTab::All => true,
-                    FilterTab::GitHub => r.platform == Platform::GitHub,
-                    FilterTab::Codeberg => r.platform == Platform::Codeberg,
-                })
-                .collect();
-
-            for (idx, repo) in filtered_repos.iter().enumerate() {
-                let rect = layout.get_card_rect(idx, st.scroll_y);
-                if rect.contains(mx, my) {
-                    clicked_repo = Some((*repo).clone());
-                    break;
-                }
+        let filtered_repos = st.get_filtered_and_sorted_repos();
+        for (idx, repo) in filtered_repos.iter().enumerate() {
+            let rect = layout.get_card_rect(idx, st.scroll_y);
+            if rect.contains(mx, my) {
+                clicked_repo = Some((*repo).clone());
+                break;
             }
         }
 
