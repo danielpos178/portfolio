@@ -277,6 +277,21 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             return;
         }
 
+        // Check Skill Matrix Cards Click Selection
+        let skills = AppState::get_skills();
+        for (idx, skill) in skills.iter().enumerate() {
+            if idx < layout.skill_item_rects.len() {
+                let base_rect = layout.skill_item_rects[idx];
+                let rect = crate::renderer::layout::Rect::new(base_rect.x, base_rect.y - st.scroll_y, base_rect.width, base_rect.height);
+                if rect.contains(mx, my) {
+                    let s_name = skill.name.to_string();
+                    st.toggle_skill(&s_name);
+                    st.sound_engine.play_tab_switch();
+                    return;
+                }
+            }
+        }
+
         // Check Search Input Box Click Focus
         let search_rect = crate::renderer::layout::Rect::new(
             layout.search_bar_rect.x,
