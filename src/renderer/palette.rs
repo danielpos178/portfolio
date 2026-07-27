@@ -28,6 +28,16 @@ impl ThemePreset {
             ThemePreset::NordicMidnight => "NORDIC",
         }
     }
+
+    pub fn next(&self) -> Self {
+        match self {
+            ThemePreset::SynthwaveOrange => ThemePreset::CyberpunkNeon,
+            ThemePreset::CyberpunkNeon => ThemePreset::MatrixGreen,
+            ThemePreset::MatrixGreen => ThemePreset::SolarizedDark,
+            ThemePreset::SolarizedDark => ThemePreset::NordicMidnight,
+            ThemePreset::NordicMidnight => ThemePreset::SynthwaveOrange,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
