@@ -34,9 +34,9 @@ High-performance portfolio application built in **Rust** compiled to **WebAssemb
 
 - **Render Engine (`src/renderer/`):** Custom 2D Canvas rendering routines with frustum culling, HiDPI screen scaling (`devicePixelRatio`), CRT scanlines, and animated particle grid.
 - **Web Audio API Engine (`src/renderer/audio.rs`):** Zero-dependency procedural Web Audio synthesis in Rust. Generates retro chiptune sound effects for card hovers, clicks, modal transitions, and ambient pentatonic synthwave arpeggios. Toggle mute anytime via top nav or hotkey `M`.
-- **Live Search & Filter Engine (`src/renderer/search_bar.rs`):** Native 2D Canvas search input box with blinking cursor, real-time keyword matching across project titles & descriptions, language tag pills (Rust, C++, TypeScript, etc.), and sort options (Stars, Updated, Name, Forks). Press `/` to focus search.
-- **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, search bar, language pills, and project cards based on viewport size.
-- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, search focus, language tag selection, sort dropdown, keyboard shortcuts (`/` for search, `M` for audio mute, `Esc` for modal/unfocus), and routes clicks to project URLs.
+- **Tech Skill Matrix Visualizer (`src/renderer/skills.rs`):** Canvas proficiency visualizer featuring animated level progress bars, category groupings (Systems, WASM, Tooling), matching project count indicators, and interactive skill card selection that highlights matching repositories in real-time. Press `S` to cycle skills.
+- **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, skill matrix cards, search bar, language pills, and project cards based on viewport size.
+- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, skill cards, search focus, language tag selection, sort dropdown, keyboard shortcuts (`/` for search, `S` for skill filter cycle, `M` for audio mute, `Esc` for modal/unfocus), and routes clicks to project URLs.
 - **Data & Caching (`src/data/`):** Dual-tier data system. Loads client-side `localStorage` cache (1-hour TTL) or fetches static snapshot `./static/data.json`.
 
 ---
@@ -74,6 +74,7 @@ Open `http://localhost:8000` in your browser.
 | Key | Action |
 | --- | --- |
 | `/` | Focus real-time Canvas project search bar |
+| `S` / `s` | Cycle core skill matrix filters / clear skill filter |
 | `M` / `m` | Mute / Unmute synthwave Web Audio synthesizer |
 | `Esc` | Unfocus search bar / Close interactive README terminal modal |
 
@@ -82,6 +83,7 @@ Open `http://localhost:8000` in your browser.
 ## Technical Specifications & Features
 
 - **Performance:** Render loop is optimized for zero heap allocations per frame tick.
+- **Skill Matrix Visualizer:** Real-time tech skill proficiency meters and cross-component project grid highlighting.
 - **Live Search & Sorting:** Real-time search query evaluation and multi-criteria sorting (Stars, Updated, Name, Forks) on Canvas.
 - **Web Audio API:** Real-time waveform sound synthesis (`OscillatorNode`, `GainNode`) without heavy sample assets.
 - **Offline / Rate-Limit Resilience:** Static JSON snapshot pre-bundled during build time ensures the portfolio works even under strict API rate limits.
