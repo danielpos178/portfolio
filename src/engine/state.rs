@@ -148,6 +148,10 @@ impl AppState {
         self.current_theme = theme;
     }
 
+    pub fn toggle_theme_menu(&mut self) {
+        self.is_theme_menu_open = !self.is_theme_menu_open;
+    }
+
     pub fn active_palette(&self) -> crate::renderer::palette::ThemePalette {
         crate::renderer::palette::ThemePalette::get(self.current_theme)
     }
