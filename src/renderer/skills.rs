@@ -131,7 +131,8 @@ pub fn draw_skill_matrix(
         ctx.set_line_width(1.0);
         ctx.stroke_rect(bar_x, bar_y, bar_max_w, bar_h);
 
-        let fill_w = bar_max_w * (skill.level_pct as f64 / 100.0);
+        let anim_factor = ((state.frame_count as f64 * 0.05).sin() * 0.05 + 0.95).clamp(0.0, 1.0);
+        let fill_w = bar_max_w * (skill.level_pct as f64 / 100.0) * anim_factor;
         let bar_fill_color = if is_selected { COLOR_PRIMARY } else if is_hovered { "#FF8533" } else { "#CC5200" };
         ctx.set_fill_style_str(bar_fill_color);
         ctx.fill_rect(bar_x + 1.0, bar_y + 1.0, (fill_w - 2.0).max(0.0), bar_h - 2.0);
