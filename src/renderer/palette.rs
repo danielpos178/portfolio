@@ -108,4 +108,19 @@ impl ThemePalette {
             border_rgb: Rgb::new(88, 110, 117),
         }
     }
+
+    pub fn nordic_midnight() -> Self {
+        Self {
+            name: "NORDIC",
+            primary: "#88C0D0",
+            secondary: "#81A1C1",
+            background: "#2E3440",
+            panel_bg: "#3B4252",
+            border: "#4C566A",
+            text_main: "#ECEFF4",
+            text_muted: "#D8DEE9",
+            primary_rgb: Rgb::new(136, 192, 208),
+            border_rgb: Rgb::new(76, 86, 106),
+        }
+    }
 }
