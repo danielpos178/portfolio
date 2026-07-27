@@ -2,10 +2,35 @@ use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
 use crate::renderer::layout::LayoutConfig;
 
+use crate::renderer::layout::Rect;
+
 pub fn draw_theme_selector(
-    _ctx: &CanvasRenderingContext2d,
-    _layout: &LayoutConfig,
-    _state: &AppState,
+    ctx: &CanvasRenderingContext2d,
+    layout: &LayoutConfig,
+    state: &AppState,
 ) {
-    // Theme selector UI module stub
-}
+    let palette = state.active_palette();
+    let y = layout.nav_theme_rect.y - state.scroll_y;
+    if y + 36.0 < 0.0 || y > state.viewport_height {
+        return;
+    }
+
+    ctx.save();
+    let rect = Rect::new(layout.nav_theme_rect.x, y, layout.nav_theme_rect.width, layout.nav_theme_rect.height);
+    let is_hovered = rect.contains(state.mouse_x, state.mouse_y);
+
+    // Render Top Nav Theme Button Container
+    ctx.set_fill_style_str(palette.panel_bg);
+    ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
+
+    let border_color = if is_hovered || state.is_theme_menu_open { palette.primary } else { palette.border };
+    ctx.set_stroke_style_str(border_color);
+    ctx.set_line_width(1.0);
+    ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
+
+    // Button Label Text
+    ctx.set_font("10px 'Silkscreen', monospace");
+    let text_color = if is_hovered || state.is_theme_menu_open { palette.primary } else { palette.text_main };
+    ctx.set_fill_style_str(text_color);
+    let label = format!("THEME: {} v", state.current_theme.label());
+    ctx.fill_text(&label, rect.x + 8.0, rect.y + 16.0).unwrap_or(());
