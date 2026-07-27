@@ -115,6 +115,16 @@ pub fn draw_project_card(
         ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
 
+    // Matching Skill Tag Badge (e.g., #RUST)
+    if is_skill_matched {
+        if let Some(ref skill_name) = state.hovered_skill {
+            ctx.set_font("10px 'Silkscreen', monospace");
+            ctx.set_fill_style_str("#00F0FF");
+            let tag_str = format!("#{}", skill_name.to_uppercase());
+            ctx.fill_text(&tag_str, rect.x + 110.0, rect.y + 116.0).unwrap_or(());
+        }
+    }
+
     // SECONDARY METADATA GROUP: Subtle Muted Color (#6B7280) for License & Date
     ctx.set_font("10px 'Fira Code', monospace");
     ctx.set_fill_style_str("#6B7280"); // Subtle lower contrast muted color
