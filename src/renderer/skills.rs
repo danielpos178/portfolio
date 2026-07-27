@@ -78,6 +78,23 @@ pub fn draw_skill_matrix(
         ctx.set_fill_style_str(name_color);
         let tag_offset = skill.icon_tag.len() as f64 * 8.0 + 20.0;
         ctx.fill_text(skill.name, rect.x + tag_offset + 4.0, rect.y + 20.0).unwrap_or(());
+
+        // Progress Bar Track & Neon Fill
+        let bar_x = rect.x + 10.0;
+        let bar_y = rect.y + 32.0;
+        let bar_max_w = rect.width - 65.0;
+        let bar_h = 12.0;
+
+        ctx.set_fill_style_str("#161920");
+        ctx.fill_rect(bar_x, bar_y, bar_max_w, bar_h);
+        ctx.set_stroke_style_str("#2A2D3A");
+        ctx.set_line_width(1.0);
+        ctx.stroke_rect(bar_x, bar_y, bar_max_w, bar_h);
+
+        let fill_w = bar_max_w * (skill.level_pct as f64 / 100.0);
+        let bar_fill_color = if is_selected { COLOR_PRIMARY } else if is_hovered { "#FF8533" } else { "#CC5200" };
+        ctx.set_fill_style_str(bar_fill_color);
+        ctx.fill_rect(bar_x + 1.0, bar_y + 1.0, (fill_w - 2.0).max(0.0), bar_h - 2.0);
     }
 
     ctx.restore();
