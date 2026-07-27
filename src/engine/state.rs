@@ -138,6 +138,10 @@ impl AppState {
         self.sound_engine.is_muted()
     }
 
+    pub fn cycle_theme(&mut self) {
+        self.current_theme = self.current_theme.next();
+    }
+
     pub fn push_search_char(&mut self, ch: char) {
         if self.search_query.len() < 50 {
             self.search_query.push(ch);
