@@ -65,6 +65,19 @@ pub fn draw_skill_matrix(
         ctx.set_stroke_style_str(border_color);
         ctx.set_line_width(if is_selected { 1.5 } else { 1.0 });
         ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
+
+        // Icon Badge Tag (e.g., [RS], [WA])
+        ctx.set_font("10px 'Silkscreen', monospace");
+        ctx.set_fill_style_str(COLOR_PRIMARY);
+        let tag_str = format!("[{}]", skill.icon_tag);
+        ctx.fill_text(&tag_str, rect.x + 10.0, rect.y + 20.0).unwrap_or(());
+
+        // Skill Name Title
+        ctx.set_font("12px 'Silkscreen', monospace");
+        let name_color = if is_selected { COLOR_PRIMARY } else if is_hovered { "#E0E0E0" } else { "#D1D5DB" };
+        ctx.set_fill_style_str(name_color);
+        let tag_offset = skill.icon_tag.len() as f64 * 8.0 + 20.0;
+        ctx.fill_text(skill.name, rect.x + tag_offset + 4.0, rect.y + 20.0).unwrap_or(());
     }
 
     ctx.restore();
