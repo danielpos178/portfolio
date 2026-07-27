@@ -2,10 +2,31 @@ use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
 use crate::renderer::layout::LayoutConfig;
 
+use crate::renderer::palette::{COLOR_BORDER, COLOR_PRIMARY};
+
 pub fn draw_skill_matrix(
-    _ctx: &CanvasRenderingContext2d,
-    _layout: &LayoutConfig,
-    _state: &AppState,
+    ctx: &CanvasRenderingContext2d,
+    layout: &LayoutConfig,
+    state: &AppState,
 ) {
-    // Skills matrix renderer stub
-}
+    let y = layout.skills_section_rect.y - state.scroll_y;
+    if y + layout.skills_section_rect.height < 0.0 || y > state.viewport_height {
+        return;
+    }
+
+    ctx.save();
+
+    // 1. Render Section Header Title [TECH MATRIX & CORE PROFICIENCY]
+    ctx.set_font("12px 'Silkscreen', monospace");
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.fill_text("[TECH MATRIX & CORE PROFICIENCY]", layout.container_x, y + 16.0).unwrap_or(());
+
+    // 2. Render Retro Dotted Horizontal Divider
+    ctx.set_stroke_style_str(COLOR_BORDER);
+    ctx.set_line_width(1.0);
+    ctx.begin_path();
+    ctx.set_line_dash(&js_sys::Array::of2(&4.into(), &4.into())).unwrap_or(());
+    ctx.move_to(layout.container_x + 310.0, y + 12.0);
+    ctx.line_to(layout.container_x + layout.container_width, y + 12.0);
+    ctx.stroke();
+    ctx.set_line_dash(&js_sys::Array::new()).unwrap_or(());
