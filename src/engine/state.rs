@@ -78,6 +78,7 @@ impl AppState {
             hovered_card_index: None,
             data: None,
             active_filter: FilterTab::All,
+            current_theme: ThemePreset::SynthwaveOrange,
             search_query: String::new(),
             is_search_focused: false,
             selected_language: None,
