@@ -85,6 +85,27 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                 is_hovering = true;
             }
 
+            // Check Skill Matrix Cards Hover
+            let skills = AppState::get_skills();
+            let mut hovered_skill_name = None;
+            for (idx, skill) in skills.iter().enumerate() {
+                if idx < layout.skill_item_rects.len() {
+                    let base_rect = layout.skill_item_rects[idx];
+                    let rect = crate::renderer::layout::Rect::new(base_rect.x, base_rect.y - st.scroll_y, base_rect.width, base_rect.height);
+                    if rect.contains(mx, my) {
+                        hovered_skill_name = Some(skill.name.to_string());
+                        is_hovering = true;
+                        break;
+                    }
+                }
+            }
+            if st.hovered_skill != hovered_skill_name {
+                st.hovered_skill = hovered_skill_name;
+                if st.hovered_skill.is_some() {
+                    st.sound_engine.play_card_hover();
+                }
+            }
+
             // Check Card Hit Testing
             let filtered_repos = st.get_filtered_and_sorted_repos();
             let mut hovered = None;
