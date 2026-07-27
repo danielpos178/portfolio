@@ -71,6 +71,16 @@ pub fn draw_skill_matrix(
         ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
         ctx.set_shadow_blur(0.0);
 
+        if is_hovered && !is_selected {
+            ctx.set_stroke_style_str(COLOR_PRIMARY);
+            ctx.set_line_width(1.5);
+            ctx.begin_path();
+            ctx.move_to(rect.x, rect.y + 6.0);
+            ctx.line_to(rect.x, rect.y);
+            ctx.line_to(rect.x + 6.0, rect.y);
+            ctx.stroke();
+        }
+
         // Icon Badge Tag (e.g., [RS], [WA])
         ctx.set_font("10px 'Silkscreen', monospace");
         ctx.set_fill_style_str(COLOR_PRIMARY);
