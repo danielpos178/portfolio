@@ -78,4 +78,19 @@ impl ThemePalette {
             border_rgb: Rgb::new(31, 31, 56),
         }
     }
+
+    pub fn matrix_green() -> Self {
+        Self {
+            name: "MATRIX",
+            primary: "#00FF66",
+            secondary: "#00CC44",
+            background: "#0D0208",
+            panel_bg: "#001100",
+            border: "#003300",
+            text_main: "#00FF66",
+            text_muted: "#008833",
+            primary_rgb: Rgb::new(0, 255, 102),
+            border_rgb: Rgb::new(0, 51, 0),
+        }
+    }
 }
