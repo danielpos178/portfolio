@@ -27,6 +27,7 @@ pub struct LayoutConfig {
 
     // Navigation & Section 1: Hero & About Me
     pub nav_rect: Rect,
+    pub nav_theme_rect: Rect,
     pub nav_audio_rect: Rect,
     pub nav_github_rect: Rect,
     pub nav_codeberg_rect: Rect,
