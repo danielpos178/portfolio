@@ -93,4 +93,19 @@ impl ThemePalette {
             border_rgb: Rgb::new(0, 51, 0),
         }
     }
+
+    pub fn solarized_dark() -> Self {
+        Self {
+            name: "SOLARIZED",
+            primary: "#B58900",
+            secondary: "#CB4B16",
+            background: "#002B36",
+            panel_bg: "#073642",
+            border: "#586E75",
+            text_main: "#FDF6E3",
+            text_muted: "#839496",
+            primary_rgb: Rgb::new(181, 137, 0),
+            border_rgb: Rgb::new(88, 110, 117),
+        }
+    }
 }
