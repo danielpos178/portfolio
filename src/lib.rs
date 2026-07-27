@@ -157,7 +157,7 @@ pub fn main() -> Result<(), JsValue> {
             let total_height = layout.calculate_total_height(filtered_repos.len());
             computed_max_scroll = (total_height - st.viewport_height).max(0.0);
 
-            if filtered_repos.is_empty() && (!st.search_query.trim().is_empty() || st.selected_language.is_some()) {
+            if filtered_repos.is_empty() && (!st.search_query.trim().is_empty() || st.selected_language.is_some() || st.selected_skill.is_some()) {
                 draw_empty_search_state(&ctx_ref.ctx, &layout, st.scroll_y, &st.search_query);
             } else {
                 let hovered_idx = st.hovered_card_index;
