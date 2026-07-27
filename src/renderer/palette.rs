@@ -18,6 +18,18 @@ pub enum ThemePreset {
     NordicMidnight,
 }
 
+impl ThemePreset {
+    pub fn label(&self) -> &'static str {
+        match self {
+            ThemePreset::SynthwaveOrange => "SYNTHWAVE",
+            ThemePreset::CyberpunkNeon => "CYBERPUNK",
+            ThemePreset::MatrixGreen => "MATRIX",
+            ThemePreset::SolarizedDark => "SOLARIZED",
+            ThemePreset::NordicMidnight => "NORDIC",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ThemePalette {
     pub name: &'static str,
