@@ -11,6 +11,7 @@ pub fn draw_project_card(
     repo: &Repository,
     is_hovered: bool,
     viewport_height: f64,
+    state: &crate::engine::state::AppState,
 ) {
     if rect.y + rect.height < 0.0 || rect.y > viewport_height {
         return;
@@ -18,16 +19,27 @@ pub fn draw_project_card(
 
     ctx.save();
 
+    let is_skill_matched = state
+        .hovered_skill
+        .as_deref()
+        .map(|s| state.repo_matches_skill(repo, s))
+        .unwrap_or(false);
+
     // Card background panel (Deep Charcoal)
-    ctx.set_fill_style_str(COLOR_PANEL);
+    ctx.set_fill_style_str(if is_skill_matched { "#181B28" } else { COLOR_PANEL });
     ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
-    // Border line & safety orange glow highlight on hover
+    // Border line & safety orange / cyan glow highlight
     if is_hovered {
         ctx.set_stroke_style_str(COLOR_PRIMARY);
         ctx.set_line_width(2.0);
         ctx.set_shadow_color("rgba(255, 102, 0, 0.4)");
         ctx.set_shadow_blur(14.0);
+    } else if is_skill_matched {
+        ctx.set_stroke_style_str("#00F0FF");
+        ctx.set_line_width(1.5);
+        ctx.set_shadow_color("rgba(0, 240, 255, 0.4)");
+        ctx.set_shadow_blur(10.0);
     } else {
         ctx.set_stroke_style_str(COLOR_BORDER);
         ctx.set_line_width(1.0);

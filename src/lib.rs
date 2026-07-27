@@ -164,7 +164,7 @@ pub fn main() -> Result<(), JsValue> {
                 for (idx, repo) in filtered_repos.iter().enumerate() {
                     let rect = layout.get_card_rect(idx, st.scroll_y);
                     let is_hovered = hovered_idx == Some(idx);
-                    draw_project_card(&ctx_ref.ctx, &rect, repo, is_hovered, st.viewport_height);
+                    draw_project_card(&ctx_ref.ctx, &rect, repo, is_hovered, st.viewport_height, &st);
                 }
             }
         }
