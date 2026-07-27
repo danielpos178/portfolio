@@ -142,10 +142,12 @@ impl AppState {
 
     pub fn cycle_theme(&mut self) {
         self.current_theme = self.current_theme.next();
+        crate::data::cache::save_theme_preference(self.current_theme);
     }
 
     pub fn set_theme(&mut self, theme: ThemePreset) {
         self.current_theme = theme;
+        crate::data::cache::save_theme_preference(self.current_theme);
     }
 
     pub fn toggle_theme_menu(&mut self) {
