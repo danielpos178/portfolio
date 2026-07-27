@@ -71,6 +71,16 @@ impl Rgb {
 }
 
 impl ThemePalette {
+    pub fn get(preset: ThemePreset) -> Self {
+        match preset {
+            ThemePreset::SynthwaveOrange => Self::synthwave_orange(),
+            ThemePreset::CyberpunkNeon => Self::cyberpunk_neon(),
+            ThemePreset::MatrixGreen => Self::matrix_green(),
+            ThemePreset::SolarizedDark => Self::solarized_dark(),
+            ThemePreset::NordicMidnight => Self::nordic_midnight(),
+        }
+    }
+
     pub fn synthwave_orange() -> Self {
         Self {
             name: "SYNTHWAVE",
