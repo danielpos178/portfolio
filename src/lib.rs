@@ -19,6 +19,7 @@ use renderer::layout::LayoutConfig;
 use renderer::modal::draw_terminal_modal;
 use renderer::project_card::draw_project_card;
 use renderer::search_bar::{draw_empty_search_state, draw_search_and_filter_bar};
+use renderer::skills::draw_skill_matrix;
 use renderer::workstation::draw_pixel_workstation;
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
@@ -126,7 +127,10 @@ pub fn main() -> Result<(), JsValue> {
         let ws_h = layout.hero_right_rect.height;
         draw_pixel_workstation(&ctx_ref.ctx, &st, ws_x, ws_y, ws_w, ws_h);
 
-        // Section 2: Projects Showcase (Bottom Section)
+        // Section 2: Technical Skills Matrix & Core Proficiency
+        draw_skill_matrix(&ctx_ref.ctx, &layout, &st);
+
+        // Section 3: Projects Showcase (Bottom Section)
         draw_projects_header(&ctx_ref.ctx, &layout, st.scroll_y);
 
         let mut computed_max_scroll = 0.0;
