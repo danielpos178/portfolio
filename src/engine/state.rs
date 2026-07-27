@@ -142,6 +142,10 @@ impl AppState {
         self.current_theme = self.current_theme.next();
     }
 
+    pub fn set_theme(&mut self, theme: ThemePreset) {
+        self.current_theme = theme;
+    }
+
     pub fn push_search_char(&mut self, ch: char) {
         if self.search_query.len() < 50 {
             self.search_query.push(ch);
