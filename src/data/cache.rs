@@ -32,3 +32,24 @@ pub fn save_cache(data: &PortfolioData) -> Result<(), String> {
         .set_item(CACHE_KEY, &serialized)
         .map_err(|e| format!("{:?}", e))
 }
+
+const THEME_CACHE_KEY: &str = "danielpos178_portfolio_theme";
+
+pub fn load_theme_preference() -> Option<crate::renderer::palette::ThemePreset> {
+    let storage = get_storage().ok()?;
+    let theme_str = storage.get_item(THEME_CACHE_KEY).ok()??;
+    match theme_str.as_str() {
+        "SYNTHWAVE" => Some(crate::renderer::palette::ThemePreset::SynthwaveOrange),
+        "CYBERPUNK" => Some(crate::renderer::palette::ThemePreset::CyberpunkNeon),
+        "MATRIX" => Some(crate::renderer::palette::ThemePreset::MatrixGreen),
+        "SOLARIZED" => Some(crate::renderer::palette::ThemePreset::SolarizedDark),
+        "NORDIC" => Some(crate::renderer::palette::ThemePreset::NordicMidnight),
+        _ => None,
+    }
+}
+
+pub fn save_theme_preference(theme: crate::renderer::palette::ThemePreset) {
+    if let Ok(storage) = get_storage() {
+        let _ = storage.set_item(THEME_CACHE_KEY, theme.label());
+    }
+}
