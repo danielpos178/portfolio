@@ -277,6 +277,17 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             return;
         }
 
+        // Check Skill Matrix Header Clear Button Click
+        if st.selected_skill.is_some() {
+            let sy = layout.skills_section_rect.y - st.scroll_y;
+            let clear_skill_rect = crate::renderer::layout::Rect::new(layout.container_x + 320.0, sy, 160.0, 24.0);
+            if clear_skill_rect.contains(mx, my) {
+                st.clear_skill_filter();
+                st.sound_engine.play_click_sound();
+                return;
+            }
+        }
+
         // Check Skill Matrix Cards Click Selection
         let skills = AppState::get_skills();
         for (idx, skill) in skills.iter().enumerate() {
