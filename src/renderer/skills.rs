@@ -94,6 +94,19 @@ pub fn draw_skill_matrix(
         let tag_offset = skill.icon_tag.len() as f64 * 8.0 + 20.0;
         ctx.fill_text(skill.name, rect.x + tag_offset + 4.0, rect.y + 20.0).unwrap_or(());
 
+        // Matching Project Repos Count Badge
+        let match_count = state
+            .data
+            .as_ref()
+            .map(|d| d.repos.iter().filter(|r| state.repo_matches_skill(r, skill.name)).count())
+            .unwrap_or(0);
+        if match_count > 0 {
+            ctx.set_font("10px 'Fira Code', monospace");
+            ctx.set_fill_style_str("#6B7280");
+            let count_str = format!("({} repos)", match_count);
+            ctx.fill_text(&count_str, rect.x + rect.width - 58.0, rect.y + 20.0).unwrap_or(());
+        }
+
         // Progress Bar Track & Neon Fill
         let bar_x = rect.x + 10.0;
         let bar_y = rect.y + 32.0;
