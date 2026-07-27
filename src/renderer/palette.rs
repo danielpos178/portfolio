@@ -63,4 +63,19 @@ impl ThemePalette {
             border_rgb: Rgb::new(42, 45, 58),
         }
     }
+
+    pub fn cyberpunk_neon() -> Self {
+        Self {
+            name: "CYBERPUNK",
+            primary: "#00F0FF",
+            secondary: "#FF0055",
+            background: "#05050A",
+            panel_bg: "#0E0E1A",
+            border: "#1F1F38",
+            text_main: "#FFFFFF",
+            text_muted: "#7F849B",
+            primary_rgb: Rgb::new(0, 240, 255),
+            border_rgb: Rgb::new(31, 31, 56),
+        }
+    }
 }
