@@ -17,6 +17,7 @@ pub struct AppState {
 
     // Dynamic Theme Preset State
     pub current_theme: ThemePreset,
+    pub is_theme_menu_open: bool,
 
     // Live Search, Language Filter & Sort Mode State
     pub search_query: String,
@@ -79,6 +80,7 @@ impl AppState {
             data: None,
             active_filter: FilterTab::All,
             current_theme: ThemePreset::SynthwaveOrange,
+            is_theme_menu_open: false,
             search_query: String::new(),
             is_search_focused: false,
             selected_language: None,
