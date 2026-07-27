@@ -56,15 +56,20 @@ pub fn draw_skill_matrix(
         ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
         let border_color = if is_selected {
+            ctx.set_shadow_color("rgba(255, 102, 0, 0.5)");
+            ctx.set_shadow_blur(12.0);
             COLOR_PRIMARY
         } else if is_hovered {
+            ctx.set_shadow_blur(0.0);
             "#4B5563"
         } else {
+            ctx.set_shadow_blur(0.0);
             COLOR_BORDER
         };
         ctx.set_stroke_style_str(border_color);
         ctx.set_line_width(if is_selected { 1.5 } else { 1.0 });
         ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
+        ctx.set_shadow_blur(0.0);
 
         // Icon Badge Tag (e.g., [RS], [WA])
         ctx.set_font("10px 'Silkscreen', monospace");
