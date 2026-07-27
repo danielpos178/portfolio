@@ -95,6 +95,13 @@ pub fn draw_skill_matrix(
         let bar_fill_color = if is_selected { COLOR_PRIMARY } else if is_hovered { "#FF8533" } else { "#CC5200" };
         ctx.set_fill_style_str(bar_fill_color);
         ctx.fill_rect(bar_x + 1.0, bar_y + 1.0, (fill_w - 2.0).max(0.0), bar_h - 2.0);
+
+        // Level Percentage Indicator Text (e.g. 95%)
+        ctx.set_font("10px 'Silkscreen', monospace");
+        let pct_color = if is_selected { COLOR_PRIMARY } else { "#9CA3AF" };
+        ctx.set_fill_style_str(pct_color);
+        let pct_str = format!("{}%", skill.level_pct);
+        ctx.fill_text(&pct_str, rect.x + rect.width - 48.0, bar_y + 10.0).unwrap_or(());
     }
 
     ctx.restore();
