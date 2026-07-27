@@ -40,9 +40,31 @@ pub fn draw_skill_matrix(
         let base_rect = layout.skill_item_rects[idx];
         let rect = crate::renderer::layout::Rect::new(base_rect.x, base_rect.y - state.scroll_y, base_rect.width, base_rect.height);
 
-        if rect.y + rect.height < 0.0 || rect.y > state.viewport_height {
-            continue;
-        }
+        let is_selected = state.selected_skill.as_deref() == Some(skill.name);
+        let is_hovered = state.hovered_skill.as_deref() == Some(skill.name)
+            || rect.contains(state.mouse_x, state.mouse_y);
+
+        // Fill skill card panel
+        let bg_color = if is_selected {
+            "#1E1B2E"
+        } else if is_hovered {
+            "#151622"
+        } else {
+            "#0D0E15"
+        };
+        ctx.set_fill_style_str(bg_color);
+        ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
+
+        let border_color = if is_selected {
+            COLOR_PRIMARY
+        } else if is_hovered {
+            "#4B5563"
+        } else {
+            COLOR_BORDER
+        };
+        ctx.set_stroke_style_str(border_color);
+        ctx.set_line_width(if is_selected { 1.5 } else { 1.0 });
+        ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
     }
 
     ctx.restore();
