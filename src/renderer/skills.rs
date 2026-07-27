@@ -30,3 +30,20 @@ pub fn draw_skill_matrix(
     ctx.line_to(layout.container_x + layout.container_width, y + 12.0);
     ctx.stroke();
     ctx.set_line_dash(&js_sys::Array::new()).unwrap_or(());
+
+    // 3. Render Skill Cards Matrix
+    let skills = AppState::get_skills();
+    for (idx, skill) in skills.iter().enumerate() {
+        if idx >= layout.skill_item_rects.len() {
+            break;
+        }
+        let base_rect = layout.skill_item_rects[idx];
+        let rect = crate::renderer::layout::Rect::new(base_rect.x, base_rect.y - state.scroll_y, base_rect.width, base_rect.height);
+
+        if rect.y + rect.height < 0.0 || rect.y > state.viewport_height {
+            continue;
+        }
+    }
+
+    ctx.restore();
+}
