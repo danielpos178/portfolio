@@ -9,6 +9,15 @@ pub const COLOR_CHERRY: &str = "#FFA7C4";
 pub const COLOR_TEXT_MAIN: &str = "#D1D5DB"; // Light Gray Monospace
 pub const COLOR_TEXT_MUTED: &str = "#6B7280"; // Muted Steel
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ThemePreset {
+    SynthwaveOrange,
+    CyberpunkNeon,
+    MatrixGreen,
+    SolarizedDark,
+    NordicMidnight,
+}
+
 pub struct Rgb {
     pub r: u8,
     pub g: u8,
