@@ -18,6 +18,20 @@ pub enum ThemePreset {
     NordicMidnight,
 }
 
+#[derive(Debug, Clone)]
+pub struct ThemePalette {
+    pub name: &'static str,
+    pub primary: &'static str,
+    pub secondary: &'static str,
+    pub background: &'static str,
+    pub panel_bg: &'static str,
+    pub border: &'static str,
+    pub text_main: &'static str,
+    pub text_muted: &'static str,
+    pub primary_rgb: Rgb,
+    pub border_rgb: Rgb,
+}
+
 pub struct Rgb {
     pub r: u8,
     pub g: u8,
