@@ -21,6 +21,18 @@ pub fn draw_skill_matrix(
     ctx.set_fill_style_str(COLOR_PRIMARY);
     ctx.fill_text("[TECH MATRIX & CORE PROFICIENCY]", layout.container_x, y + 16.0).unwrap_or(());
 
+    if let Some(ref active_skill) = state.selected_skill {
+        let btn_x = layout.container_x + 320.0;
+        let btn_rect = crate::renderer::layout::Rect::new(btn_x, y + 2.0, 160.0, 20.0);
+        let is_hovered = btn_rect.contains(state.mouse_x, state.mouse_y);
+
+        ctx.set_font("10px 'Silkscreen', monospace");
+        let btn_color = if is_hovered { COLOR_PRIMARY } else { "#9CA3AF" };
+        ctx.set_fill_style_str(btn_color);
+        let btn_label = format!("[CLEAR: {} X]", active_skill.to_uppercase());
+        ctx.fill_text(&btn_label, btn_x, y + 16.0).unwrap_or(());
+    }
+
     // 2. Render Retro Dotted Horizontal Divider
     ctx.set_stroke_style_str(COLOR_BORDER);
     ctx.set_line_width(1.0);
