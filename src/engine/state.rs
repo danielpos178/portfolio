@@ -146,6 +146,10 @@ impl AppState {
         self.current_theme = theme;
     }
 
+    pub fn active_palette(&self) -> crate::renderer::palette::ThemePalette {
+        crate::renderer::palette::ThemePalette::get(self.current_theme)
+    }
+
     pub fn push_search_char(&mut self, ch: char) {
         if self.search_query.len() < 50 {
             self.search_query.push(ch);
