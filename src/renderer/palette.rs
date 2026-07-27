@@ -48,6 +48,19 @@ impl Rgb {
     }
 }
 
-pub const RGB_PRIMARY: Rgb = Rgb::new(255, 102, 0);
-pub const RGB_BORDER: Rgb = Rgb::new(38, 41, 48);
-pub const RGB_CHERRY: Rgb = Rgb::new(255, 167, 196);
+impl ThemePalette {
+    pub fn synthwave_orange() -> Self {
+        Self {
+            name: "SYNTHWAVE",
+            primary: "#FF6600",
+            secondary: "#FF007F",
+            background: "#000000",
+            panel_bg: "#0D0E15",
+            border: "#2A2D3A",
+            text_main: "#E0E0E0",
+            text_muted: "#6B7280",
+            primary_rgb: Rgb::new(255, 102, 0),
+            border_rgb: Rgb::new(42, 45, 58),
+        }
+    }
+}
