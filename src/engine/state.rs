@@ -1,5 +1,6 @@
 use crate::data::models::{PortfolioData, Repository};
 use crate::renderer::audio::SoundEngine;
+use crate::renderer::palette::ThemePreset;
 
 pub struct AppState {
     pub frame_count: u64,
@@ -13,6 +14,9 @@ pub struct AppState {
     pub hovered_card_index: Option<usize>,
     pub data: Option<PortfolioData>,
     pub active_filter: FilterTab,
+
+    // Dynamic Theme Preset State
+    pub current_theme: ThemePreset,
 
     // Live Search, Language Filter & Sort Mode State
     pub search_query: String,
