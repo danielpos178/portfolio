@@ -28,9 +28,14 @@ pub fn draw_theme_selector(
     ctx.set_line_width(1.0);
     ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
 
-    // Button Label Text
+    // Button Label Text & Color Preview Dot
+    ctx.set_fill_style_str(palette.primary);
+    ctx.begin_path();
+    ctx.arc(rect.x + 8.0, rect.y + 12.0, 3.5, 0.0, 6.28).unwrap_or(());
+    ctx.fill();
+
     ctx.set_font("10px 'Silkscreen', monospace");
     let text_color = if is_hovered || state.is_theme_menu_open { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(text_color);
-    let label = format!("THEME: {} v", state.current_theme.label());
-    ctx.fill_text(&label, rect.x + 8.0, rect.y + 16.0).unwrap_or(());
+    let label = format!("{} v", state.current_theme.label());
+    ctx.fill_text(&label, rect.x + 16.0, rect.y + 16.0).unwrap_or(());
