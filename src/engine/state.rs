@@ -79,7 +79,7 @@ impl AppState {
             hovered_card_index: None,
             data: None,
             active_filter: FilterTab::All,
-            current_theme: ThemePreset::SynthwaveOrange,
+            current_theme: crate::data::cache::load_theme_preference().unwrap_or(ThemePreset::SynthwaveOrange),
             is_theme_menu_open: false,
             search_query: String::new(),
             is_search_focused: false,
