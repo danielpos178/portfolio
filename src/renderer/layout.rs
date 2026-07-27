@@ -129,8 +129,8 @@ impl LayoutConfig {
         let skills_height = 40.0 + skills_rows as f64 * (skill_h + skill_gap);
         let skills_section_rect = Rect::new(container_x, skills_y, container_width, skills_height);
 
-        // Section 2: Projects Showcase (Increased Breathing Room)
-        let projects_section_y = hero_y + hero_height + 80.0;
+        // Section 3: Projects Showcase (Positioned cleanly below Skills Matrix)
+        let projects_section_y = skills_y + skills_height + 50.0;
         let filter_tabs_rect = Rect::new(container_x, projects_section_y + 44.0, container_width, 40.0);
 
         let search_y = filter_tabs_rect.y + filter_tabs_rect.height + 16.0;
@@ -166,6 +166,8 @@ impl LayoutConfig {
             hero_left_rect,
             hero_right_rect,
             scroll_indicator_rect,
+            skills_section_rect,
+            skill_item_rects,
             projects_section_y,
             filter_tabs_rect,
             search_bar_rect,
