@@ -1,6 +1,5 @@
 use crate::data::models::{PortfolioData, Repository};
 use crate::renderer::audio::SoundEngine;
-use crate::renderer::palette::ThemePreset;
 
 pub struct AppState {
     pub frame_count: u64,
@@ -14,10 +13,6 @@ pub struct AppState {
     pub hovered_card_index: Option<usize>,
     pub data: Option<PortfolioData>,
     pub active_filter: FilterTab,
-
-    // Dynamic Theme Preset State
-    pub current_theme: ThemePreset,
-    pub is_theme_menu_open: bool,
 
     // Live Search, Language Filter & Sort Mode State
     pub search_query: String,
@@ -56,6 +51,14 @@ pub enum SortMode {
     ForksDesc,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AmbientLightingMode {
+    Day,
+    Dusk,
+    Night,
+    Synthwave,
+}
+
 #[derive(Debug, Clone)]
 pub struct SkillItem {
     pub name: &'static str,
@@ -79,8 +82,6 @@ impl AppState {
             hovered_card_index: None,
             data: None,
             active_filter: FilterTab::All,
-            current_theme: crate::data::cache::load_theme_preference().unwrap_or(ThemePreset::SynthwaveOrange),
-            is_theme_menu_open: false,
             search_query: String::new(),
             is_search_focused: false,
             selected_language: None,
@@ -138,24 +139,6 @@ impl AppState {
 
     pub fn is_audio_muted(&self) -> bool {
         self.sound_engine.is_muted()
-    }
-
-    pub fn cycle_theme(&mut self) {
-        self.current_theme = self.current_theme.next();
-        crate::data::cache::save_theme_preference(self.current_theme);
-    }
-
-    pub fn set_theme(&mut self, theme: ThemePreset) {
-        self.current_theme = theme;
-        crate::data::cache::save_theme_preference(self.current_theme);
-    }
-
-    pub fn toggle_theme_menu(&mut self) {
-        self.is_theme_menu_open = !self.is_theme_menu_open;
-    }
-
-    pub fn active_palette(&self) -> crate::renderer::palette::ThemePalette {
-        crate::renderer::palette::ThemePalette::get(self.current_theme)
     }
 
     pub fn push_search_char(&mut self, ch: char) {
