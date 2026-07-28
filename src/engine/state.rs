@@ -59,6 +59,14 @@ pub enum AmbientLightingMode {
     Synthwave,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MonitorScreenMode {
+    MatrixCode,
+    TerminalBuild,
+    RetroWaveform,
+    GlitchArt,
+}
+
 #[derive(Debug, Clone)]
 pub struct SkillItem {
     pub name: &'static str,
