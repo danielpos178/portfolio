@@ -18,35 +18,35 @@ pub enum NavHover {
 pub fn draw_top_nav(
     ctx: &CanvasRenderingContext2d,
     layout: &LayoutConfig,
-    scroll_y: f64,
     hover: NavHover,
     audio_muted: bool,
-    frame_count: u64,
+    state: &AppState,
 ) {
-    let y = layout.nav_rect.y - scroll_y;
+    let y = layout.nav_rect.y - state.scroll_y;
     if y + layout.nav_rect.height < 0.0 {
         return;
     }
 
+    let palette = state.active_palette();
     ctx.save();
 
     // Far Top-Left ~/ CLI Prompt Tag
     ctx.set_font("14px 'Fira Code', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("~/", layout.nav_rect.x, y + 20.0).unwrap_or(());
 
     // Far Top-Right Navigation Links (AUDIO / GITHUB / CODEBERG / EMAIL)
     ctx.set_font("14px 'Fira Code', monospace");
 
     // AUDIO Equalizer / Mute Toggle Button
-    let audio_color = if hover == NavHover::Audio { COLOR_PRIMARY } else { "#E0E0E0" };
+    let audio_color = if hover == NavHover::Audio { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(audio_color);
     if audio_muted {
         ctx.fill_text("[MUTED]", layout.nav_audio_rect.x, y + 20.0).unwrap_or(());
     } else {
         let bar_x = layout.nav_audio_rect.x;
         let base_y = y + 18.0;
-        let t = frame_count as f64 * 0.15;
+        let t = state.frame_count as f64 * 0.15;
         let heights = [
             ((t * 1.2).sin() * 4.0 + 6.0).clamp(2.0, 10.0),
             ((t * 0.8 + 1.0).sin() * 5.0 + 7.0).clamp(2.0, 11.0),
@@ -60,29 +60,29 @@ pub fn draw_top_nav(
     }
 
     // Slash Separator 0
-    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+    ctx.set_fill_style_str(palette.text_muted);
     ctx.fill_text("/", layout.nav_audio_rect.x + 62.0, y + 20.0).unwrap_or(());
 
     // GITHUB Link
-    let gh_color = if hover == NavHover::Github { COLOR_PRIMARY } else { "#E0E0E0" };
+    let gh_color = if hover == NavHover::Github { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(gh_color);
     ctx.fill_text("GITHUB", layout.nav_github_rect.x, y + 20.0).unwrap_or(());
 
     // Slash Separator 1
-    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+    ctx.set_fill_style_str(palette.text_muted);
     ctx.fill_text("/", layout.nav_github_rect.x + 56.0, y + 20.0).unwrap_or(());
 
     // CODEBERG Link
-    let cb_color = if hover == NavHover::Codeberg { COLOR_PRIMARY } else { "#E0E0E0" };
+    let cb_color = if hover == NavHover::Codeberg { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(cb_color);
     ctx.fill_text("CODEBERG", layout.nav_codeberg_rect.x, y + 20.0).unwrap_or(());
 
     // Slash Separator 2
-    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+    ctx.set_fill_style_str(palette.text_muted);
     ctx.fill_text("/", layout.nav_codeberg_rect.x + 72.0, y + 20.0).unwrap_or(());
 
     // EMAIL Link
-    let email_color = if hover == NavHover::Email { COLOR_PRIMARY } else { "#E0E0E0" };
+    let email_color = if hover == NavHover::Email { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(email_color);
     ctx.fill_text("EMAIL", layout.nav_email_rect.x, y + 20.0).unwrap_or(());
 
@@ -101,24 +101,25 @@ pub fn draw_hero_about_section(
         return;
     }
 
+    let palette = state.active_palette();
     ctx.save();
 
     let left_x = layout.hero_left_rect.x;
     let left_y = layout.hero_left_rect.y - scroll_y;
 
-    // 1. Streamlined Main Header [DANIEL_POS178] directly under top navigation ~/
+    // 1. Streamlined Main Header [DANIEL POSTELNICU] directly under top navigation ~/
     ctx.set_font("20px 'DotGothic16', 'Silkscreen', monospace");
-    ctx.set_fill_style_str("#E0E0E0");
+    ctx.set_fill_style_str(palette.text_main);
     ctx.fill_text("[DANIEL POSTELNICU]", left_x, left_y + 24.0).unwrap_or(());
 
     // 2. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
     ctx.set_font("12px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 48.0).unwrap_or(());
 
     // 3. Bio Paragraphs: Monospace All-Caps with Wide Line-Height (1.6)
     ctx.set_font("12px 'Fira Code', monospace");
-    ctx.set_fill_style_str("#D1D5DB");
+    ctx.set_fill_style_str(palette.text_main);
 
     let about_lines = [
         "PASSIONATE SOFTWARE ENGINEER BUILDING HIGH-PERFORMANCE",
@@ -139,16 +140,16 @@ pub fn draw_hero_about_section(
         ctx.set_font("12px 'Fira Code', monospace");
 
         let col_gap = 100.0;
-        ctx.set_fill_style_str("#E0E0E0");
+        ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(&format!("REPOS: {}", st.total_repos), left_x, stats_y).unwrap_or(());
 
-        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.set_fill_style_str(palette.primary);
         ctx.fill_text(&format!("GITHUB: {}", st.github_repos), left_x + col_gap, stats_y).unwrap_or(());
 
         ctx.set_fill_style_str(COLOR_CODEBERG);
         ctx.fill_text(&format!("CODEBERG: {}", st.codeberg_repos), left_x + col_gap * 2.1, stats_y).unwrap_or(());
 
-        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.set_fill_style_str(palette.primary);
         ctx.fill_text(&format!("STARS: {}", st.total_stars), left_x + col_gap * 3.4, stats_y).unwrap_or(());
     }
 
@@ -157,25 +158,26 @@ pub fn draw_hero_about_section(
     let bounce = ((state.frame_count as f64 * 0.08).sin() * 4.0).abs();
 
     ctx.set_font("11px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("SCROLL v", layout.scroll_indicator_rect.x + 25.0, scroll_y_pos + bounce).unwrap_or(());
 
     ctx.restore();
 }
 
-pub fn draw_projects_header(ctx: &CanvasRenderingContext2d, layout: &LayoutConfig, scroll_y: f64) {
-    let y = layout.projects_section_y - scroll_y;
+pub fn draw_projects_header(ctx: &CanvasRenderingContext2d, layout: &LayoutConfig, state: &AppState) {
+    let y = layout.projects_section_y - state.scroll_y;
     if y + 40.0 < 0.0 {
         return;
     }
 
+    let palette = state.active_palette();
     ctx.save();
 
     ctx.set_font("14px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[PROJECTS SHOWCASE]", layout.container_x, y + 20.0).unwrap_or(());
 
-    ctx.set_fill_style_str(COLOR_BORDER);
+    ctx.set_fill_style_str(palette.border);
     let mut dot_x = layout.container_x + 260.0;
     while dot_x < layout.container_x + layout.container_width {
         ctx.fill_rect(dot_x, y + 14.0, 2.0, 2.0);
