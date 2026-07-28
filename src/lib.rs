@@ -20,6 +20,7 @@ use renderer::modal::draw_terminal_modal;
 use renderer::project_card::draw_project_card;
 use renderer::search_bar::{draw_empty_search_state, draw_search_and_filter_bar};
 use renderer::skills::draw_skill_matrix;
+use renderer::theme_selector::draw_theme_selector;
 use renderer::workstation::draw_pixel_workstation;
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
@@ -115,6 +116,7 @@ pub fn main() -> Result<(), JsValue> {
             nav_hover = NavHover::Email;
         }
         draw_top_nav(&ctx_ref.ctx, &layout, st.scroll_y, nav_hover, st.is_audio_muted(), st.frame_count);
+        draw_theme_selector(&ctx_ref.ctx, &layout, &st);
 
         // Section 1: Hero & About Me (Top Section)
         let stats = st.data.as_ref().map(|d| &d.stats);
