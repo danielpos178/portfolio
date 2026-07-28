@@ -88,6 +88,10 @@ pub fn draw_theme_selector(
             ctx.set_fill_style_str(item_text_color);
             let item_label = theme.label();
             ctx.fill_text(item_label, item_rect.x + 20.0, item_y + 16.0).unwrap_or(());
+
+            if is_item_active {
+                ctx.fill_text("*", item_rect.x + item_rect.width - 12.0, item_y + 16.0).unwrap_or(());
+            }
         }
     }
 
