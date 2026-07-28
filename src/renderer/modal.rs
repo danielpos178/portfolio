@@ -26,6 +26,7 @@ pub fn draw_terminal_modal(
     state: &AppState,
     repo: &Repository,
 ) -> f64 {
+    let palette = state.active_palette();
     let vw = state.viewport_width;
     let vh = state.viewport_height;
 
@@ -42,15 +43,12 @@ pub fn draw_terminal_modal(
     let my = (vh - mh) / 2.0;
 
     // Window Container Panel
-    ctx.set_fill_style_str(COLOR_PANEL);
+    ctx.set_fill_style_str(palette.panel_bg);
     ctx.fill_rect(mx, my, mw, mh);
 
-    ctx.set_stroke_style_str(COLOR_PRIMARY);
+    ctx.set_stroke_style_str(palette.primary);
     ctx.set_line_width(2.0);
-    ctx.set_shadow_color("rgba(255, 102, 0, 0.3)");
-    ctx.set_shadow_blur(16.0);
     ctx.stroke_rect(mx, my, mw, mh);
-    ctx.set_shadow_blur(0.0);
 
     // 3. Terminal Window Header Bar
     ctx.set_fill_style_str("#161A22");
@@ -66,18 +64,18 @@ pub fn draw_terminal_modal(
 
     // CLI Title Path
     ctx.set_font("12px 'Fira Code', monospace");
-    ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+    ctx.set_fill_style_str(palette.text_muted);
     let title_path = format!("~/projects/{}/README.md", repo.name);
     ctx.fill_text(&title_path, mx + 60.0, my + 22.0).unwrap_or(());
 
     // Top Right [X] CLOSE Button
     let close_btn_x = mx + mw - 70.0;
     ctx.set_font("11px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[X] CLOSE", close_btn_x, my + 22.0).unwrap_or(());
 
     // Header Separator Line
-    ctx.set_fill_style_str(COLOR_BORDER);
+    ctx.set_fill_style_str(palette.border);
     ctx.fill_rect(mx, my + 36.0, mw, 1.0);
 
     // Clipping Region inside Modal Body Content
@@ -104,7 +102,7 @@ pub fn draw_terminal_modal(
         let loader_str = format!("> FETCHING README.MD... [{}]", bars);
 
         ctx.set_font("13px 'Fira Code', monospace");
-        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.set_fill_style_str(palette.primary);
         ctx.fill_text(&loader_str, body_x, my + 120.0).unwrap_or(());
         ctx.restore();
         return 100.0;
