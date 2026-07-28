@@ -298,6 +298,11 @@ impl AppState {
         self.is_neon_sign_on = !self.is_neon_sign_on;
     }
 
+    pub fn pet_cat(&mut self) {
+        self.cat_purr_ticks = 90;
+        self.cat_ear_wiggle_ticks = 45;
+    }
+
     /// Checks if a repository matches a skill based on language, name, or description keywords.
     pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
         let skills = Self::get_skills();
