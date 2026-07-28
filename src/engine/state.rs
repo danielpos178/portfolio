@@ -272,6 +272,15 @@ impl AppState {
         };
     }
 
+    pub fn cycle_monitor_screen_mode(&mut self) {
+        self.monitor_screen_mode = match self.monitor_screen_mode {
+            MonitorScreenMode::MatrixCode => MonitorScreenMode::TerminalBuild,
+            MonitorScreenMode::TerminalBuild => MonitorScreenMode::RetroWaveform,
+            MonitorScreenMode::RetroWaveform => MonitorScreenMode::GlitchArt,
+            MonitorScreenMode::GlitchArt => MonitorScreenMode::MatrixCode,
+        };
+    }
+
     /// Checks if a repository matches a skill based on language, name, or description keywords.
     pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
         let skills = Self::get_skills();
