@@ -281,6 +281,15 @@ impl AppState {
         };
     }
 
+    pub fn cycle_vinyl_track(&mut self) {
+        self.vinyl_audio_track = match self.vinyl_audio_track {
+            VinylAudioTrack::Off => VinylAudioTrack::LofiBeats,
+            VinylAudioTrack::LofiBeats => VinylAudioTrack::SynthWaveCycle,
+            VinylAudioTrack::SynthWaveCycle => VinylAudioTrack::ChiptuneRetro,
+            VinylAudioTrack::ChiptuneRetro => VinylAudioTrack::Off,
+        };
+    }
+
     /// Checks if a repository matches a skill based on language, name, or description keywords.
     pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
         let skills = Self::get_skills();
