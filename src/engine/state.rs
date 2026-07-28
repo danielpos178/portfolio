@@ -263,6 +263,15 @@ impl AppState {
         self.selected_skill = None;
     }
 
+    pub fn cycle_ambient_light_mode(&mut self) {
+        self.ambient_light_mode = match self.ambient_light_mode {
+            AmbientLightingMode::Day => AmbientLightingMode::Dusk,
+            AmbientLightingMode::Dusk => AmbientLightingMode::Night,
+            AmbientLightingMode::Night => AmbientLightingMode::Synthwave,
+            AmbientLightingMode::Synthwave => AmbientLightingMode::Day,
+        };
+    }
+
     /// Checks if a repository matches a skill based on language, name, or description keywords.
     pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
         let skills = Self::get_skills();
