@@ -2,7 +2,7 @@ use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
 use crate::renderer::layout::LayoutConfig;
 
-use crate::renderer::palette::{COLOR_BORDER, COLOR_PRIMARY};
+
 
 pub fn draw_skill_matrix(
     ctx: &CanvasRenderingContext2d,

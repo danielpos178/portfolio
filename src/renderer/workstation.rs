@@ -2,7 +2,6 @@ use std::cell::RefCell;
 use wasm_bindgen::JsCast;
 use web_sys::{CanvasRenderingContext2d, HtmlImageElement};
 use crate::engine::state::AppState;
-use crate::renderer::palette::COLOR_PRIMARY;
 
 thread_local! {
     static HERO_SVG_IMAGE: RefCell<Option<HtmlImageElement>> = RefCell::new(None);

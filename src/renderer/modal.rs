@@ -1,7 +1,7 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::data::models::{Platform, Repository};
 use crate::engine::state::AppState;
-use crate::renderer::palette::{COLOR_BORDER, COLOR_PANEL, COLOR_PRIMARY, COLOR_TEXT_MUTED};
+use crate::renderer::palette::{COLOR_PRIMARY, COLOR_TEXT_MUTED};
 
 pub fn resolve_relative_url(repo: &Repository, raw_url: &str) -> String {
     if raw_url.starts_with("http://") || raw_url.starts_with("https://") || raw_url.starts_with("data:") {

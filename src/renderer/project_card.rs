@@ -1,9 +1,6 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::data::models::{Platform, Repository};
 use crate::renderer::layout::Rect;
-use crate::renderer::palette::{
-    COLOR_BORDER, COLOR_CODEBERG, COLOR_GITHUB, COLOR_PANEL, COLOR_PRIMARY, COLOR_TEXT_MUTED,
-};
 
 pub fn draw_project_card(
     ctx: &CanvasRenderingContext2d,

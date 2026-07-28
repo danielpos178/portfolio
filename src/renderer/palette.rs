@@ -54,6 +54,7 @@ pub struct ThemePalette {
     pub border_rgb: Rgb,
 }
 
+#[derive(Debug, Clone, Copy)]
 pub struct Rgb {
     pub r: u8,
     pub g: u8,
