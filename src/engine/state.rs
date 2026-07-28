@@ -88,6 +88,16 @@ pub struct SakuraPetal {
 }
 
 #[derive(Debug, Clone)]
+pub struct SteamParticle {
+    pub x: f64,
+    pub y: f64,
+    pub vy: f64,
+    pub size: f64,
+    pub opacity: f64,
+    pub life: f64,
+}
+
+#[derive(Debug, Clone)]
 pub struct SkillItem {
     pub name: &'static str,
     pub category: &'static str,
