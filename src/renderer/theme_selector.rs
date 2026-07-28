@@ -39,3 +39,21 @@ pub fn draw_theme_selector(
     ctx.set_fill_style_str(text_color);
     let label = format!("{} v", state.current_theme.label());
     ctx.fill_text(&label, rect.x + 16.0, rect.y + 16.0).unwrap_or(());
+
+    // Render Theme Dropdown Selection Menu Overlay
+    if state.is_theme_menu_open {
+        let menu_y = rect.y + rect.height + 4.0;
+        let menu_w = 145.0;
+        let menu_h = 140.0;
+        let menu_rect = Rect::new(rect.x, menu_y, menu_w, menu_h);
+
+        ctx.set_fill_style_str(palette.panel_bg);
+        ctx.fill_rect(menu_rect.x, menu_rect.y, menu_rect.width, menu_rect.height);
+
+        ctx.set_stroke_style_str(palette.primary);
+        ctx.set_line_width(1.2);
+        ctx.stroke_rect(menu_rect.x, menu_rect.y, menu_rect.width, menu_rect.height);
+    }
+
+    ctx.restore();
+}
