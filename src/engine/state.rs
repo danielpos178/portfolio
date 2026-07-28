@@ -290,6 +290,10 @@ impl AppState {
         };
     }
 
+    pub fn toggle_desk_lamp(&mut self) {
+        self.is_desk_lamp_on = !self.is_desk_lamp_on;
+    }
+
     /// Checks if a repository matches a skill based on language, name, or description keywords.
     pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
         let skills = Self::get_skills();
