@@ -238,7 +238,11 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         // Check Top Nav Links
         let y_nav = layout.nav_rect.y - st.scroll_y;
         if my >= y_nav && my <= y_nav + 30.0 {
-            if layout.nav_audio_rect.contains(mx, my) {
+            if layout.nav_theme_rect.contains(mx, my) {
+                st.toggle_theme_menu();
+                st.sound_engine.play_click_sound();
+                return;
+            } else if layout.nav_audio_rect.contains(mx, my) {
                 st.toggle_audio();
                 st.sound_engine.play_click_sound();
                 return;
