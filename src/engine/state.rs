@@ -25,6 +25,19 @@ pub struct AppState {
     pub hovered_skill: Option<String>,
     pub selected_skill: Option<String>,
 
+    // Interactive Pixel Workstation State
+    pub ambient_light_mode: AmbientLightingMode,
+    pub monitor_screen_mode: MonitorScreenMode,
+    pub vinyl_audio_track: VinylAudioTrack,
+    pub is_desk_lamp_on: bool,
+    pub is_neon_sign_on: bool,
+    pub cat_purr_ticks: u32,
+    pub cat_ear_wiggle_ticks: u32,
+    pub sakura_petals: Vec<SakuraPetal>,
+    pub steam_particles: Vec<SteamParticle>,
+    pub hovered_pixel_prop: Option<&'static str>,
+    pub prop_tooltip_pos: (f64, f64),
+
     // Web Audio Engine State
     pub sound_engine: SoundEngine,
 
@@ -127,6 +140,17 @@ impl AppState {
             is_sort_menu_open: false,
             hovered_skill: None,
             selected_skill: None,
+            ambient_light_mode: AmbientLightingMode::Synthwave,
+            monitor_screen_mode: MonitorScreenMode::MatrixCode,
+            vinyl_audio_track: VinylAudioTrack::Off,
+            is_desk_lamp_on: true,
+            is_neon_sign_on: true,
+            cat_purr_ticks: 0,
+            cat_ear_wiggle_ticks: 0,
+            sakura_petals: Vec::new(),
+            steam_particles: Vec::new(),
+            hovered_pixel_prop: None,
+            prop_tooltip_pos: (0.0, 0.0),
             sound_engine: SoundEngine::new(),
             active_modal_repo: None,
             modal_scroll_y: 0.0,
