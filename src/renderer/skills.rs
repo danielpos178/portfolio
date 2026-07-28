@@ -14,11 +14,12 @@ pub fn draw_skill_matrix(
         return;
     }
 
+    let palette = state.active_palette();
     ctx.save();
 
     // 1. Render Section Header Title [TECH MATRIX & CORE PROFICIENCY]
     ctx.set_font("12px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[TECH MATRIX & CORE PROFICIENCY]", layout.container_x, y + 16.0).unwrap_or(());
 
     if let Some(ref active_skill) = state.selected_skill {
@@ -27,14 +28,14 @@ pub fn draw_skill_matrix(
         let is_hovered = btn_rect.contains(state.mouse_x, state.mouse_y);
 
         ctx.set_font("10px 'Silkscreen', monospace");
-        let btn_color = if is_hovered { COLOR_PRIMARY } else { "#9CA3AF" };
+        let btn_color = if is_hovered { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(btn_color);
         let btn_label = format!("[CLEAR: {} X]", active_skill.to_uppercase());
         ctx.fill_text(&btn_label, btn_x, y + 16.0).unwrap_or(());
     }
 
     // 2. Render Retro Dotted Horizontal Divider
-    ctx.set_stroke_style_str(COLOR_BORDER);
+    ctx.set_stroke_style_str(palette.border);
     ctx.set_line_width(1.0);
     ctx.begin_path();
     ctx.set_line_dash(&js_sys::Array::of2(&4.into(), &4.into())).unwrap_or(());
@@ -62,29 +63,24 @@ pub fn draw_skill_matrix(
         } else if is_hovered {
             "#151622"
         } else {
-            "#0D0E15"
+            palette.panel_bg
         };
         ctx.set_fill_style_str(bg_color);
         ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
         let border_color = if is_selected {
-            ctx.set_shadow_color("rgba(255, 102, 0, 0.5)");
-            ctx.set_shadow_blur(12.0);
-            COLOR_PRIMARY
+            palette.primary
         } else if is_hovered {
-            ctx.set_shadow_blur(0.0);
-            "#4B5563"
+            palette.text_muted
         } else {
-            ctx.set_shadow_blur(0.0);
-            COLOR_BORDER
+            palette.border
         };
         ctx.set_stroke_style_str(border_color);
         ctx.set_line_width(if is_selected { 1.5 } else { 1.0 });
         ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
-        ctx.set_shadow_blur(0.0);
 
         if is_hovered && !is_selected {
-            ctx.set_stroke_style_str(COLOR_PRIMARY);
+            ctx.set_stroke_style_str(palette.primary);
             ctx.set_line_width(1.5);
             ctx.begin_path();
             ctx.move_to(rect.x, rect.y + 6.0);
@@ -95,13 +91,13 @@ pub fn draw_skill_matrix(
 
         // Icon Badge Tag (e.g., [RS], [WA])
         ctx.set_font("10px 'Silkscreen', monospace");
-        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.set_fill_style_str(palette.primary);
         let tag_str = format!("[{}]", skill.icon_tag);
         ctx.fill_text(&tag_str, rect.x + 10.0, rect.y + 20.0).unwrap_or(());
 
         // Skill Name Title
         ctx.set_font("12px 'Silkscreen', monospace");
-        let name_color = if is_selected { COLOR_PRIMARY } else if is_hovered { "#E0E0E0" } else { "#D1D5DB" };
+        let name_color = if is_selected { palette.primary } else if is_hovered { palette.text_main } else { palette.text_muted };
         ctx.set_fill_style_str(name_color);
         let tag_offset = skill.icon_tag.len() as f64 * 8.0 + 20.0;
         ctx.fill_text(skill.name, rect.x + tag_offset + 4.0, rect.y + 20.0).unwrap_or(());
@@ -114,7 +110,7 @@ pub fn draw_skill_matrix(
             .unwrap_or(0);
         if match_count > 0 {
             ctx.set_font("10px 'Fira Code', monospace");
-            ctx.set_fill_style_str("#6B7280");
+            ctx.set_fill_style_str(palette.text_muted);
             let count_str = format!("({} repos)", match_count);
             ctx.fill_text(&count_str, rect.x + rect.width - 58.0, rect.y + 20.0).unwrap_or(());
         }
@@ -125,21 +121,21 @@ pub fn draw_skill_matrix(
         let bar_max_w = rect.width - 65.0;
         let bar_h = 12.0;
 
-        ctx.set_fill_style_str("#161920");
+        ctx.set_fill_style_str(palette.background);
         ctx.fill_rect(bar_x, bar_y, bar_max_w, bar_h);
-        ctx.set_stroke_style_str("#2A2D3A");
+        ctx.set_stroke_style_str(palette.border);
         ctx.set_line_width(1.0);
         ctx.stroke_rect(bar_x, bar_y, bar_max_w, bar_h);
 
         let anim_factor = ((state.frame_count as f64 * 0.05).sin() * 0.05 + 0.95).clamp(0.0, 1.0);
         let fill_w = bar_max_w * (skill.level_pct as f64 / 100.0) * anim_factor;
-        let bar_fill_color = if is_selected { COLOR_PRIMARY } else if is_hovered { "#FF8533" } else { "#CC5200" };
+        let bar_fill_color = if is_selected || is_hovered { palette.primary } else { palette.secondary };
         ctx.set_fill_style_str(bar_fill_color);
         ctx.fill_rect(bar_x + 1.0, bar_y + 1.0, (fill_w - 2.0).max(0.0), bar_h - 2.0);
 
         // Level Percentage Indicator Text (e.g. 95%)
         ctx.set_font("10px 'Silkscreen', monospace");
-        let pct_color = if is_selected { COLOR_PRIMARY } else { "#9CA3AF" };
+        let pct_color = if is_selected { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(pct_color);
         let pct_str = format!("{}%", skill.level_pct);
         ctx.fill_text(&pct_str, rect.x + rect.width - 48.0, bar_y + 10.0).unwrap_or(());
