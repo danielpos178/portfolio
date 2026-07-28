@@ -170,6 +170,9 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         } else if (key == "m" || key == "M") && !st.is_search_focused {
             st.toggle_audio();
             st.sound_engine.play_click_sound();
+        } else if (key == "t" || key == "T") && !st.is_search_focused && st.active_modal_repo.is_none() {
+            st.cycle_theme();
+            st.sound_engine.play_tab_switch();
         } else if (key == "s" || key == "S") && !st.is_search_focused && st.active_modal_repo.is_none() {
             let skills = AppState::get_skills();
             let next_skill = match st.selected_skill.as_deref() {
