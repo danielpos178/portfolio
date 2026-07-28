@@ -42,7 +42,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             // Check Top Nav Bar Links
             let y_nav = layout.nav_rect.y - st.scroll_y;
             if my >= y_nav && my <= y_nav + 30.0 {
-                if layout.nav_audio_rect.contains(mx, my) {
+                if layout.nav_theme_rect.contains(mx, my) || layout.nav_audio_rect.contains(mx, my) {
                     is_hovering = true;
                 } else if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
                     is_hovering = true;
