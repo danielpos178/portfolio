@@ -160,7 +160,9 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         let key = event.key();
         let mut st = state_key.borrow_mut();
         if key == "Escape" {
-            if st.is_search_focused {
+            if st.is_theme_menu_open {
+                st.is_theme_menu_open = false;
+            } else if st.is_search_focused {
                 st.set_search_focused(false);
             } else if st.active_modal_repo.is_some() {
                 st.sound_engine.play_modal_close_sound();
