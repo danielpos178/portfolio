@@ -146,7 +146,7 @@ pub fn main() -> Result<(), JsValue> {
                 &ctx_ref.ctx,
                 &layout.filter_tabs_rect,
                 st.active_filter,
-                st.scroll_y,
+                &st,
                 all_count,
                 gh_count,
                 cb_count,
