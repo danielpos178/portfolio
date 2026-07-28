@@ -13,17 +13,18 @@ pub fn draw_search_and_filter_bar(
         return;
     }
 
+    let palette = state.active_palette();
     ctx.save();
     let rect = Rect::new(layout.search_bar_rect.x, y, layout.search_bar_rect.width, layout.search_bar_rect.height);
 
     // 1. Draw Search Input Box Container
-    ctx.set_fill_style_str("#0D0E15");
+    ctx.set_fill_style_str(palette.panel_bg);
     ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
     let border_color = if state.is_search_focused {
-        COLOR_PRIMARY
+        palette.primary
     } else {
-        COLOR_BORDER
+        palette.border
     };
     ctx.set_stroke_style_str(border_color);
     ctx.set_line_width(1.5);
@@ -31,13 +32,13 @@ pub fn draw_search_and_filter_bar(
 
     // 2. Render Search Prompt Prefix Icon [Q]
     ctx.set_font("12px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("SEARCH >", rect.x + 12.0, rect.y + 22.0).unwrap_or(());
 
     // 3. Render Query Text or Muted Placeholder
     ctx.set_font("13px 'Fira Code', monospace");
     if state.search_query.is_empty() {
-        ctx.set_fill_style_str("#6B7280");
+        ctx.set_fill_style_str(palette.text_muted);
         let placeholder = if state.is_search_focused {
             "Type keyword to filter..."
         } else {
@@ -45,7 +46,7 @@ pub fn draw_search_and_filter_bar(
         };
         ctx.fill_text(placeholder, rect.x + 95.0, rect.y + 22.0).unwrap_or(());
     } else {
-        ctx.set_fill_style_str("#E0E0E0");
+        ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(&state.search_query, rect.x + 95.0, rect.y + 22.0).unwrap_or(());
     }
 
@@ -53,7 +54,7 @@ pub fn draw_search_and_filter_bar(
     if state.is_search_focused && (state.frame_count / 30) % 2 == 0 {
         let text_width = state.search_query.len() as f64 * 7.8;
         let cursor_x = rect.x + 96.0 + text_width;
-        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.set_fill_style_str(palette.primary);
         ctx.fill_rect(cursor_x, rect.y + 10.0, 2.0, 16.0);
     }
 
@@ -63,7 +64,7 @@ pub fn draw_search_and_filter_bar(
         let clear_rect = Rect::new(clear_x, rect.y + 6.0, 24.0, 24.0);
         let is_clear_hovered = clear_rect.contains(state.mouse_x, state.mouse_y);
         ctx.set_font("12px 'Silkscreen', monospace");
-        let clear_color = if is_clear_hovered { COLOR_PRIMARY } else { "#9CA3AF" };
+        let clear_color = if is_clear_hovered { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(clear_color);
         ctx.fill_text("[X]", clear_x + 2.0, rect.y + 22.0).unwrap_or(());
     }
@@ -73,7 +74,7 @@ pub fn draw_search_and_filter_bar(
     let available_langs = state.get_available_languages();
 
     ctx.set_font("11px 'Fira Code', monospace");
-    ctx.set_fill_style_str("#9CA3AF");
+    ctx.set_fill_style_str(palette.text_muted);
     ctx.fill_text("LANGS:", layout.container_x, lang_y + 18.0).unwrap_or(());
 
     let mut tag_x = layout.container_x + 55.0;
@@ -89,24 +90,24 @@ pub fn draw_search_and_filter_bar(
         if is_selected {
             ctx.set_fill_style_str("#1E1B2E");
             ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
-            ctx.set_stroke_style_str(COLOR_PRIMARY);
+            ctx.set_stroke_style_str(palette.primary);
             ctx.set_line_width(1.2);
             ctx.stroke_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
-            ctx.set_fill_style_str(COLOR_PRIMARY);
+            ctx.set_fill_style_str(palette.primary);
         } else if is_hovered {
             ctx.set_fill_style_str("#151622");
             ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
-            ctx.set_stroke_style_str("#4B5563");
+            ctx.set_stroke_style_str(palette.text_muted);
             ctx.set_line_width(1.0);
             ctx.stroke_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
-            ctx.set_fill_style_str("#E0E0E0");
+            ctx.set_fill_style_str(palette.text_main);
         } else {
-            ctx.set_fill_style_str("#0D0E15");
+            ctx.set_fill_style_str(palette.panel_bg);
             ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
-            ctx.set_stroke_style_str(COLOR_BORDER);
+            ctx.set_stroke_style_str(palette.border);
             ctx.set_line_width(1.0);
             ctx.stroke_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
-            ctx.set_fill_style_str("#9CA3AF");
+            ctx.set_fill_style_str(palette.text_muted);
         }
 
         ctx.fill_text(&label, pill_rect.x + 8.0, lang_y + 17.0).unwrap_or(());
@@ -123,20 +124,20 @@ pub fn draw_search_and_filter_bar(
     );
     let is_sort_hovered = sort_rect.contains(state.mouse_x, state.mouse_y);
 
-    ctx.set_fill_style_str("#0D0E15");
+    ctx.set_fill_style_str(palette.panel_bg);
     ctx.fill_rect(sort_rect.x, sort_rect.y, sort_rect.width, sort_rect.height);
 
     let sort_border = if is_sort_hovered || state.is_sort_menu_open {
-        COLOR_PRIMARY
+        palette.primary
     } else {
-        COLOR_BORDER
+        palette.border
     };
     ctx.set_stroke_style_str(sort_border);
     ctx.set_line_width(1.2);
     ctx.stroke_rect(sort_rect.x, sort_rect.y, sort_rect.width, sort_rect.height);
 
     ctx.set_font("11px 'Silkscreen', monospace");
-    let sort_color = if is_sort_hovered || state.is_sort_menu_open { COLOR_PRIMARY } else { "#D1D5DB" };
+    let sort_color = if is_sort_hovered || state.is_sort_menu_open { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(sort_color);
     let sort_label = format!("SORT: {} v", state.sort_mode_label());
     ctx.fill_text(&sort_label, sort_rect.x + 10.0, sort_rect.y + 22.0).unwrap_or(());
@@ -148,9 +149,9 @@ pub fn draw_search_and_filter_bar(
         let menu_h = 120.0;
         let menu_rect = Rect::new(sort_rect.x, menu_y, menu_w, menu_h);
 
-        ctx.set_fill_style_str("#0D0E15");
+        ctx.set_fill_style_str(palette.panel_bg);
         ctx.fill_rect(menu_rect.x, menu_rect.y, menu_rect.width, menu_rect.height);
-        ctx.set_stroke_style_str(COLOR_PRIMARY);
+        ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(1.2);
         ctx.stroke_rect(menu_rect.x, menu_rect.y, menu_rect.width, menu_rect.height);
 
@@ -170,13 +171,13 @@ pub fn draw_search_and_filter_bar(
             if is_item_active {
                 ctx.set_fill_style_str("#1E1B2E");
                 ctx.fill_rect(item_rect.x, item_rect.y, item_rect.width, item_rect.height);
-                ctx.set_fill_style_str(COLOR_PRIMARY);
+                ctx.set_fill_style_str(palette.primary);
             } else if is_item_hovered {
                 ctx.set_fill_style_str("#151622");
                 ctx.fill_rect(item_rect.x, item_rect.y, item_rect.width, item_rect.height);
-                ctx.set_fill_style_str("#E0E0E0");
+                ctx.set_fill_style_str(palette.text_main);
             } else {
-                ctx.set_fill_style_str("#9CA3AF");
+                ctx.set_fill_style_str(palette.text_muted);
             }
 
             ctx.set_font("11px 'Fira Code', monospace");
