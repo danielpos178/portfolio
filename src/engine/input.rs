@@ -264,6 +264,30 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             }
         }
 
+        // Check Theme Dropdown Menu Items Click
+        if st.is_theme_menu_open {
+            let menu_y = y_nav + 30.0 + 4.0;
+            let menu_rect = crate::renderer::layout::Rect::new(layout.nav_theme_rect.x, menu_y, 145.0, 140.0);
+            if menu_rect.contains(mx, my) {
+                let themes = [
+                    crate::renderer::palette::ThemePreset::SynthwaveOrange,
+                    crate::renderer::palette::ThemePreset::CyberpunkNeon,
+                    crate::renderer::palette::ThemePreset::MatrixGreen,
+                    crate::renderer::palette::ThemePreset::SolarizedDark,
+                    crate::renderer::palette::ThemePreset::NordicMidnight,
+                ];
+                let idx = ((my - (menu_y + 4.0)) / 26.0) as usize;
+                if idx < themes.len() {
+                    st.set_theme(themes[idx]);
+                    st.sound_engine.play_tab_switch();
+                }
+                st.is_theme_menu_open = false;
+                return;
+            } else {
+                st.is_theme_menu_open = false;
+            }
+        }
+
         // Check Scroll Indicator Click
         let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
         if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
