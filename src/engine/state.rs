@@ -67,6 +67,14 @@ pub enum MonitorScreenMode {
     GlitchArt,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VinylAudioTrack {
+    Off,
+    LofiBeats,
+    SynthWaveCycle,
+    ChiptuneRetro,
+}
+
 #[derive(Debug, Clone)]
 pub struct SkillItem {
     pub name: &'static str,
