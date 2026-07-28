@@ -76,6 +76,13 @@ pub fn draw_theme_selector(
                 ctx.fill_rect(item_rect.x, item_rect.y, item_rect.width, item_rect.height);
             }
 
+            // Theme Item Color Swatch Dot
+            let item_palette = crate::renderer::palette::ThemePalette::get(*theme);
+            ctx.set_fill_style_str(item_palette.primary);
+            ctx.begin_path();
+            ctx.arc(item_rect.x + 10.0, item_y + 12.0, 3.5, 0.0, 6.28).unwrap_or(());
+            ctx.fill();
+
             ctx.set_font("10px 'Silkscreen', monospace");
             let item_text_color = if is_item_active { palette.primary } else if is_item_hovered { palette.text_main } else { palette.text_muted };
             ctx.set_fill_style_str(item_text_color);
