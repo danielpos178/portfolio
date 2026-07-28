@@ -70,20 +70,21 @@ pub fn draw_pixel_workstation(
     }
 
     if !drawn {
+        let palette = _state.active_palette();
         // High-contrast retro procedural fallback while SVG initializes
         let monitor_w = (width * 0.85).min(320.0);
         let monitor_h = 220.0;
         let mon_x = x + (width - monitor_w) / 2.0;
         let mon_y = y + (height - monitor_h) / 2.0;
 
-        ctx.set_fill_style_str("#161920");
+        ctx.set_fill_style_str(palette.panel_bg);
         ctx.fill_rect(mon_x, mon_y, monitor_w, monitor_h);
-        ctx.set_stroke_style_str(COLOR_PRIMARY);
+        ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(2.0);
         ctx.stroke_rect(mon_x, mon_y, monitor_w, monitor_h);
 
         ctx.set_font("12px 'Fira Code', monospace");
-        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.set_fill_style_str(palette.primary);
         ctx.fill_text("> LOADING HERO.SVG...", mon_x + 20.0, mon_y + monitor_h / 2.0).unwrap_or(());
     }
 
