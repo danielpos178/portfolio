@@ -76,6 +76,18 @@ pub enum VinylAudioTrack {
 }
 
 #[derive(Debug, Clone)]
+pub struct SakuraPetal {
+    pub x: f64,
+    pub y: f64,
+    pub vx: f64,
+    pub vy: f64,
+    pub size: f64,
+    pub rotation: f64,
+    pub rot_speed: f64,
+    pub opacity: f64,
+}
+
+#[derive(Debug, Clone)]
 pub struct SkillItem {
     pub name: &'static str,
     pub category: &'static str,
