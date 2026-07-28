@@ -294,6 +294,10 @@ impl AppState {
         self.is_desk_lamp_on = !self.is_desk_lamp_on;
     }
 
+    pub fn toggle_neon_sign(&mut self) {
+        self.is_neon_sign_on = !self.is_neon_sign_on;
+    }
+
     /// Checks if a repository matches a skill based on language, name, or description keywords.
     pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
         let skills = Self::get_skills();
