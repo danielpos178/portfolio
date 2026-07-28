@@ -17,6 +17,7 @@ pub fn draw_project_card(
         return;
     }
 
+    let palette = state.active_palette();
     ctx.save();
 
     let is_skill_matched = state
@@ -26,22 +27,22 @@ pub fn draw_project_card(
         .unwrap_or(false);
 
     // Card background panel (Deep Charcoal)
-    ctx.set_fill_style_str(if is_skill_matched { "#181B28" } else { COLOR_PANEL });
+    ctx.set_fill_style_str(if is_skill_matched { "#181B28" } else { palette.panel_bg });
     ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
     // Border line & safety orange / cyan glow highlight
     if is_hovered {
-        ctx.set_stroke_style_str(COLOR_PRIMARY);
+        ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(2.0);
         ctx.set_shadow_color("rgba(255, 102, 0, 0.4)");
         ctx.set_shadow_blur(14.0);
     } else if is_skill_matched {
-        ctx.set_stroke_style_str("#00F0FF");
+        ctx.set_stroke_style_str(palette.secondary);
         ctx.set_line_width(1.5);
         ctx.set_shadow_color("rgba(0, 240, 255, 0.4)");
         ctx.set_shadow_blur(10.0);
     } else {
-        ctx.set_stroke_style_str(COLOR_BORDER);
+        ctx.set_stroke_style_str(palette.border);
         ctx.set_line_width(1.0);
         ctx.set_shadow_blur(0.0);
     }
@@ -50,8 +51,8 @@ pub fn draw_project_card(
 
     // Platform Badge Tag (Top Right Pixel Tag)
     let (badge_text, badge_color) = match repo.platform {
-        Platform::GitHub => ("GH", COLOR_GITHUB),
-        Platform::Codeberg => ("CB", COLOR_CODEBERG),
+        Platform::GitHub => ("GH", palette.primary),
+        Platform::Codeberg => ("CB", "#3A90FF"),
     };
 
     let badge_width = 32.0;
@@ -65,9 +66,9 @@ pub fn draw_project_card(
     ctx.set_fill_style_str("#000000");
     ctx.fill_text(badge_text, badge_x + 6.0, badge_y + 13.0).unwrap_or(());
 
-    // PRIMARY VISUAL ELEMENT 1: Project Name Title in Safety Orange Dot-Matrix Font
+    // PRIMARY VISUAL ELEMENT 1: Project Name Title in Dynamic Palette Dot-Matrix Font
     ctx.set_font("11px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.set_fill_style_str(palette.primary);
     let raw_name = if repo.name.len() > 15 {
         format!("{}...", &repo.name[..13])
     } else {
@@ -78,7 +79,7 @@ pub fn draw_project_card(
 
     // PRIMARY VISUAL ELEMENT 2: High Contrast Description Copy
     ctx.set_font("12px 'Fira Code', monospace");
-    ctx.set_fill_style_str("#E0E0E0");
+    ctx.set_fill_style_str(palette.text_main);
     if let Some(ref desc) = repo.description {
         let max_len = (rect.width / 8.5) as usize;
         let line1 = desc.as_str();
@@ -98,7 +99,7 @@ pub fn draw_project_card(
             ctx.fill_text(line1, rect.x + 14.0, rect.y + 58.0).unwrap_or(());
         }
     } else {
-        ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+        ctx.set_fill_style_str(palette.text_muted);
         ctx.fill_text("// no description provided", rect.x + 14.0, rect.y + 58.0).unwrap_or(());
     }
 
@@ -111,7 +112,7 @@ pub fn draw_project_card(
         ctx.fill();
 
         ctx.set_font("12px 'Fira Code', monospace");
-        ctx.set_fill_style_str("#E0E0E0");
+        ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
 
@@ -119,15 +120,15 @@ pub fn draw_project_card(
     if is_skill_matched {
         if let Some(ref skill_name) = state.hovered_skill {
             ctx.set_font("10px 'Silkscreen', monospace");
-            ctx.set_fill_style_str("#00F0FF");
+            ctx.set_fill_style_str(palette.secondary);
             let tag_str = format!("#{}", skill_name.to_uppercase());
             ctx.fill_text(&tag_str, rect.x + 110.0, rect.y + 116.0).unwrap_or(());
         }
     }
 
-    // SECONDARY METADATA GROUP: Subtle Muted Color (#6B7280) for License & Date
+    // SECONDARY METADATA GROUP: Muted Color for License & Date
     ctx.set_font("10px 'Fira Code', monospace");
-    ctx.set_fill_style_str("#6B7280"); // Subtle lower contrast muted color
+    ctx.set_fill_style_str(palette.text_muted);
 
     let license_badge = repo.formatted_license();
     ctx.fill_text(&license_badge, rect.x + 14.0, rect.y + rect.height - 15.0).unwrap_or(());
@@ -150,18 +151,18 @@ pub fn draw_project_card(
     if is_hovered {
         ctx.set_fill_style_str("rgba(255, 102, 0, 0.15)");
         ctx.fill_rect(btn_x, btn_y, btn_w, btn_h);
-        ctx.set_stroke_style_str(COLOR_PRIMARY);
+        ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(1.5);
     } else {
-        ctx.set_fill_style_str("#161920");
+        ctx.set_fill_style_str(palette.panel_bg);
         ctx.fill_rect(btn_x, btn_y, btn_w, btn_h);
-        ctx.set_stroke_style_str(COLOR_BORDER);
+        ctx.set_stroke_style_str(palette.border);
         ctx.set_line_width(1.0);
     }
     ctx.stroke_rect(btn_x, btn_y, btn_w, btn_h);
 
     ctx.set_font("10px 'Silkscreen', monospace");
-    ctx.set_fill_style_str(if is_hovered { COLOR_PRIMARY } else { "#E0E0E0" });
+    ctx.set_fill_style_str(if is_hovered { palette.primary } else { palette.text_main });
     ctx.fill_text("[ VIEW README ]", btn_x + 8.0, btn_y + 16.0).unwrap_or(());
 
     ctx.restore();
