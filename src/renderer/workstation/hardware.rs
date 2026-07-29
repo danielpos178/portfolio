@@ -78,5 +78,26 @@ pub fn draw_pixel_hardware_setup(
         }
     }
 
+    // Studio Monitor Speakers (Left & Right of CRT Monitor)
+    let spk_w = 22.0;
+    let spk_h = 44.0;
+    let spk_y = mon_y + mon_h - spk_h;
+
+    // Left Speaker
+    ctx.set_fill_style_str("#141622");
+    ctx.fill_rect(mon_x - 30.0, spk_y, spk_w, spk_h);
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.begin_path();
+    ctx.arc(mon_x - 19.0, spk_y + 28.0, 6.0, 0.0, 6.28).unwrap_or(());
+    ctx.fill();
+
+    // Right Speaker
+    ctx.set_fill_style_str("#141622");
+    ctx.fill_rect(mon_x + mon_w + 8.0, spk_y, spk_w, spk_h);
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.begin_path();
+    ctx.arc(mon_x + mon_w + 19.0, spk_y + 28.0, 6.0, 0.0, 6.28).unwrap_or(());
+    ctx.fill();
+
     ctx.restore();
 }
