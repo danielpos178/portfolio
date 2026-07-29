@@ -38,6 +38,20 @@ pub fn draw_ambient_lighting_sky(
     ctx.set_fill_style(&grad.into());
     ctx.fill_rect(x, y, width, height);
 
+    // Render Twinkling Pixel Stars in Night/Synthwave Mode
+    if state.ambient_light_mode == AmbientLightingMode::Night || state.ambient_light_mode == AmbientLightingMode::Synthwave {
+        ctx.set_fill_style_str("#FFFFFF");
+        let t = state.frame_count;
+        for i in 0..12 {
+            let sx = x + 25.0 + ((i * 37) % (width as usize - 50)) as f64;
+            let sy = y + 25.0 + ((i * 23) % (height as usize * 4 / 10)) as f64;
+            let alpha = (((t + i * 15) % 40) as f64 / 40.0 * 0.8 + 0.2).clamp(0.2, 1.0);
+            ctx.set_global_alpha(alpha);
+            ctx.fill_rect(sx, sy, 2.0, 2.0);
+        }
+        ctx.set_global_alpha(1.0);
+    }
+
     // 2. Render Retro Pixel Window Frame
     let win_x = x + 16.0;
     let win_y = y + 16.0;
