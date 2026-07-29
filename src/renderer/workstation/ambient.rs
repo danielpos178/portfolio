@@ -12,10 +12,7 @@ pub fn draw_ambient_lighting_sky(
     ctx.save();
 
     // 1. Draw Ambient Sky Gradient Layer
-    let grad = match ctx.create_linear_gradient(x, y, x, y + height) {
-        Ok(g) => g,
-        Err(_) => return,
-    };
+    let grad = ctx.create_linear_gradient(x, y, x, y + height);
 
     match state.ambient_light_mode {
         AmbientLightingMode::Day => {
@@ -38,7 +35,7 @@ pub fn draw_ambient_lighting_sky(
         }
     }
 
-    ctx.set_fill_style(&grad);
+    ctx.set_fill_style(&grad.into());
     ctx.fill_rect(x, y, width, height);
 
     // 2. Render Retro Pixel Window Frame
