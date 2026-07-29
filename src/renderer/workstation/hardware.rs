@@ -99,5 +99,22 @@ pub fn draw_pixel_hardware_setup(
     ctx.arc(mon_x + mon_w + 19.0, spk_y + 28.0, 6.0, 0.0, 6.28).unwrap_or(());
     ctx.fill();
 
+    // Mechanical Keyboard & RGB Mousepad on Desk
+    let kbd_x = mon_x + (mon_w - 90.0) / 2.0;
+    let kbd_y = mon_y + mon_h + 12.0;
+
+    // RGB Mousepad
+    ctx.set_fill_style_str("#0A0B10");
+    ctx.fill_rect(kbd_x - 20.0, kbd_y - 4.0, 160.0, 32.0);
+    ctx.set_stroke_style_str(if (state.frame_count / 20) % 2 == 0 { "#00F0FF" } else { "#FF007F" });
+    ctx.set_line_width(1.0);
+    ctx.stroke_rect(kbd_x - 20.0, kbd_y - 4.0, 160.0, 32.0);
+
+    // Mechanical Keyboard Body & Keycaps
+    ctx.set_fill_style_str("#1F2430");
+    ctx.fill_rect(kbd_x, kbd_y, 90.0, 22.0);
+    ctx.set_fill_style_str(COLOR_PRIMARY);
+    ctx.fill_rect(kbd_x + 4.0, kbd_y + 4.0, 82.0, 14.0);
+
     ctx.restore();
 }
