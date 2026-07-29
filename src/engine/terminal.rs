@@ -301,4 +301,47 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("Logout - closing terminal session...", OutputType::Warning));
         true
     }
+
+    pub fn execute_current_command(&mut self, frame_count: u64, repos: &[crate::data::models::Repository]) -> bool {
+        let input = self.input_buffer.trim().to_string();
+        let prompt_line = format!("{}{}", self.prompt_prefix(), input);
+        self.output_history.push(ShellOutputLine::new(prompt_line, OutputType::Command));
+
+        self.push_history(input.clone());
+        self.input_buffer.clear();
+
+        if input.is_empty() {
+            return false;
+        }
+
+        let parts: Vec<&str> = input.split_whitespace().collect();
+        let cmd = parts[0].to_lowercase();
+        let args = if parts.len() > 1 { parts[1..].join(" ") } else { String::new() };
+
+        match cmd.as_str() {
+            "help" | "?" => self.exec_help(),
+            "ls" | "dir" => self.exec_ls(repos),
+            "cat" => self.exec_cat(&args, repos),
+            "whoami" => self.exec_whoami(),
+            "neofetch" | "fetch" => self.exec_neofetch(),
+            "skills" => self.exec_skills(),
+            "clear" | "cls" => self.exec_clear(),
+            "date" | "uptime" => self.exec_date(frame_count),
+            "echo" => self.exec_echo(&args),
+            "ping" => self.exec_ping(&args),
+            "sudo" => self.exec_sudo(&args),
+            "history" => self.exec_history(),
+            "matrix" => {
+                self.is_matrix_active = true;
+                self.output_history.push(ShellOutputLine::new("Starting Matrix digital rain stream...", OutputType::Success));
+            }
+            "exit" | "quit" => return self.exec_exit(),
+            _ => {
+                let err_msg = format!("bash: {}: command not found. Type 'help' for available commands.", cmd);
+                self.output_history.push(ShellOutputLine::new(err_msg, OutputType::Error));
+                self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            }
+        }
+        false
+    }
 }
