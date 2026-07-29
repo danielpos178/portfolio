@@ -152,4 +152,14 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("  exit / quit  - Close CLI terminal modal", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_whoami(&mut self) {
+        self.output_history.push(ShellOutputLine::new("USER IDENTITY:", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("  User:       danielpos178", OutputType::Success));
+        self.output_history.push(ShellOutputLine::new("  Role:       Systems & WebAssembly Engineer", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  Platforms:  GitHub (danielpos178) | Codeberg (danielpos178)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  Focus:      Rust, WASM Engine Design, High-Performance Canvas Rendering", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  Location:   Cyberspace / Terminal Shell", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
