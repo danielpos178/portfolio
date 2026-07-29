@@ -106,4 +106,30 @@ impl TerminalShell {
         self.input_buffer.clear();
         self.history_index = None;
     }
+
+    pub fn auto_complete(&mut self) {
+        let trimmed = self.input_buffer.trim_start();
+        let commands = [
+            "help", "ls", "cat", "whoami", "neofetch", "skills", "theme",
+            "matrix", "clear", "date", "echo", "ping", "sudo", "history", "exit",
+        ];
+        let files = ["skills.txt", "about.txt", "contact.txt", "readme.md", "projects/"];
+
+        if trimmed.starts_with("cat ") {
+            let arg = &trimmed[4..];
+            for f in files {
+                if f.starts_with(arg) {
+                    self.input_buffer = format!("cat {}", f);
+                    return;
+                }
+            }
+        } else {
+            for c in commands {
+                if c.starts_with(trimmed) {
+                    self.input_buffer = c.to_string();
+                    return;
+                }
+            }
+        }
+    }
 }
