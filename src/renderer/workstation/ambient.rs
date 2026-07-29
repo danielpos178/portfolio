@@ -52,6 +52,22 @@ pub fn draw_ambient_lighting_sky(
         ctx.set_global_alpha(1.0);
     }
 
+    // Render Retro Synthwave Sun in Synthwave Mode
+    if state.ambient_light_mode == AmbientLightingMode::Synthwave {
+        let sun_cx = x + width * 0.70;
+        let sun_cy = y + height * 0.35;
+        ctx.set_fill_style_str("#FF007F");
+        ctx.begin_path();
+        ctx.arc(sun_cx, sun_cy, 24.0, 0.0, 6.28).unwrap_or(());
+        ctx.fill();
+
+        // Horizontal Slice Cut lines
+        ctx.set_fill_style_str("#170B28");
+        ctx.fill_rect(sun_cx - 24.0, sun_cy + 4.0, 48.0, 2.0);
+        ctx.fill_rect(sun_cx - 24.0, sun_cy + 10.0, 48.0, 3.0);
+        ctx.fill_rect(sun_cx - 24.0, sun_cy + 17.0, 48.0, 4.0);
+    }
+
     // 2. Render Retro Pixel Window Frame
     let win_x = x + 16.0;
     let win_y = y + 16.0;
