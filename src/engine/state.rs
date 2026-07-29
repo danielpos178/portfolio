@@ -27,6 +27,9 @@ pub struct AppState {
 
     // Interactive CLI Terminal Shell State
     pub terminal_shell: crate::engine::terminal::TerminalShell,
+    pub is_cli_modal_open: bool,
+    pub cli_modal_scroll_y: f64,
+    pub cli_modal_max_scroll_y: f64,
 
     // Web Audio Engine State
     pub sound_engine: SoundEngine,
@@ -85,6 +88,9 @@ impl AppState {
             hovered_skill: None,
             selected_skill: None,
             terminal_shell: crate::engine::terminal::TerminalShell::new(),
+            is_cli_modal_open: false,
+            cli_modal_scroll_y: 0.0,
+            cli_modal_max_scroll_y: 0.0,
             sound_engine: SoundEngine::new(),
             active_modal_repo: None,
             modal_scroll_y: 0.0,
