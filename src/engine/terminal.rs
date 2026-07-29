@@ -175,4 +175,26 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("                      Memory: 0 Allocations / Frame Tick", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_ls(&mut self, repos: &[crate::data::models::Repository]) {
+        self.output_history.push(ShellOutputLine::new("DIRECTORY LISTING (~/):", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("  drwxr-xr-x  projects/   (All portfolio repositories)", OutputType::Success));
+        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  about.txt   (Developer identity & bio)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  skills.txt  (Technical proficiency table)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  contact.txt (Social links & contact info)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  readme.md   (System architecture spec)", OutputType::Info));
+
+        if !repos.is_empty() {
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("REPOSITORIES (projects/):", OutputType::Banner));
+            for r in repos.iter().take(8) {
+                let line = format!("  - [{}] {} ({})", r.formatted_platform(), r.name, r.language.as_deref().unwrap_or("General"));
+                self.output_history.push(ShellOutputLine::new(line, OutputType::Info));
+            }
+            if repos.len() > 8 {
+                self.output_history.push(ShellOutputLine::new(format!("  ... and {} more projects.", repos.len() - 8), OutputType::Warning));
+            }
+        }
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
