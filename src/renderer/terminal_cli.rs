@@ -38,13 +38,29 @@ pub fn draw_cli_terminal_modal(
     ctx.set_fill_style_str("#00F0FF");
     ctx.fill_text("🐚 DANIEL@PORTFOLIO:~ (BASH)", modal_rect.x + 12.0, modal_rect.y + 21.0).unwrap_or(());
 
-    // Window Close Button [CLOSE X]
-    let close_rect = Rect::new(modal_rect.x + modal_rect.width - 70.0, modal_rect.y + 4.0, 62.0, 24.0);
-    let is_close_hovered = close_rect.contains(state.mouse_x, state.mouse_y);
-    ctx.set_font("10px 'Silkscreen', monospace");
-    let close_color = if is_close_hovered { COLOR_PRIMARY } else { "#9CA3AF" };
-    ctx.set_fill_style_str(close_color);
-    ctx.fill_text("[CLOSE X]", close_rect.x + 2.0, modal_rect.y + 20.0).unwrap_or(());
+    // 4. Render Scrollable CLI Terminal Output Area
+    let content_y = modal_rect.y + 44.0;
+    let line_height = 18.0;
+    let mut curr_y = content_y - state.cli_modal_scroll_y;
+
+    ctx.set_font("12px 'Fira Code', monospace");
+
+    for line in &state.terminal_shell.output_history {
+        if curr_y + line_height >= modal_rect.y + 36.0 && curr_y <= modal_rect.y + modal_rect.height - 30.0 {
+            let color = match line.line_type {
+                crate::engine::terminal::OutputType::Banner => COLOR_PRIMARY,
+                crate::engine::terminal::OutputType::Command => "#00F0FF",
+                crate::engine::terminal::OutputType::Info => "#D1D5DB",
+                crate::engine::terminal::OutputType::Success => "#00FF66",
+                crate::engine::terminal::OutputType::Warning => "#FFB000",
+                crate::engine::terminal::OutputType::Error => "#FF3366",
+                crate::engine::terminal::OutputType::Prompt => "#A78BFA",
+            };
+            ctx.set_fill_style_str(color);
+            ctx.fill_text(&line.text, modal_rect.x + 16.0, curr_y).unwrap_or(());
+        }
+        curr_y += line_height;
+    }
 
     // Cyberpunk border stroke & neon cyan shadow blur
     ctx.set_stroke_style_str("#00F0FF");
