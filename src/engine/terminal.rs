@@ -253,4 +253,9 @@ impl TerminalShell {
         }
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_clear(&mut self) {
+        self.output_history.clear();
+        self.is_matrix_active = false;
+    }
 }
