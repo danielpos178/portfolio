@@ -270,4 +270,14 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new(text, OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_ping(&mut self, host: &str) {
+        let target = if host.trim().is_empty() { "github.com" } else { host.trim() };
+        self.output_history.push(ShellOutputLine::new(format!("PING {} (127.0.0.1) 56(84) bytes of data.", target), OutputType::Info));
+        self.output_history.push(ShellOutputLine::new(format!("64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=1.42 ms"), OutputType::Success));
+        self.output_history.push(ShellOutputLine::new(format!("64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.98 ms"), OutputType::Success));
+        self.output_history.push(ShellOutputLine::new(format!("64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=1.15 ms"), OutputType::Success));
+        self.output_history.push(ShellOutputLine::new(format!("--- {} ping statistics --- 3 packets transmitted, 0% packet loss", target), OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
