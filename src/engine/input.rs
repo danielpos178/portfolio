@@ -106,6 +106,17 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                 }
             }
 
+            // Check Workstation Monitor Screen
+            let mon_rect = crate::renderer::layout::Rect::new(
+                layout.monitor_rect.x,
+                layout.monitor_rect.y - st.scroll_y,
+                layout.monitor_rect.width,
+                layout.monitor_rect.height,
+            );
+            if mon_rect.contains(mx, my) {
+                is_hovering = true;
+            }
+
             // Check Card Hit Testing
             let filtered_repos = st.get_filtered_and_sorted_repos();
             let mut hovered = None;
@@ -169,12 +180,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             }
         } else if (key == "m" || key == "M") && !st.is_search_focused {
             st.toggle_audio();
-            st.sound_engine.play_click_sound();
-        } else if (key == "l" || key == "L") && !st.is_search_focused && st.active_modal_repo.is_none() {
-            st.cycle_ambient_light_mode();
-            st.sound_engine.play_click_sound();
-        } else if (key == "c" || key == "C") && !st.is_search_focused && st.active_modal_repo.is_none() {
-            st.pet_cat();
             st.sound_engine.play_click_sound();
         } else if (key == "s" || key == "S") && !st.is_search_focused && st.active_modal_repo.is_none() {
             let skills = AppState::get_skills();
