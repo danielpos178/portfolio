@@ -91,4 +91,19 @@ impl TerminalShell {
             }
         }
     }
+
+    pub fn push_char(&mut self, ch: char) {
+        if self.input_buffer.len() < 120 {
+            self.input_buffer.push(ch);
+        }
+    }
+
+    pub fn pop_char(&mut self) {
+        self.input_buffer.pop();
+    }
+
+    pub fn clear_input(&mut self) {
+        self.input_buffer.clear();
+        self.history_index = None;
+    }
 }
