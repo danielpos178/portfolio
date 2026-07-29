@@ -112,11 +112,25 @@ impl AppState {
     }
 
     pub fn scroll_by(&mut self, delta_y: f64) {
-        if self.active_modal_repo.is_some() {
+        if self.is_cli_modal_open {
+            self.cli_modal_scroll_y = (self.cli_modal_scroll_y + delta_y).clamp(0.0, self.cli_modal_max_scroll_y);
+        } else if self.active_modal_repo.is_some() {
             self.modal_scroll_y = (self.modal_scroll_y + delta_y).clamp(0.0, self.modal_max_scroll_y);
         } else {
             self.target_scroll_y = (self.target_scroll_y + delta_y).clamp(0.0, self.max_scroll_y);
         }
+    }
+
+    pub fn open_cli_terminal(&mut self) {
+        self.is_cli_modal_open = true;
+        self.cli_modal_scroll_y = 0.0;
+        self.cli_modal_max_scroll_y = 0.0;
+    }
+
+    pub fn close_cli_terminal(&mut self) {
+        self.is_cli_modal_open = false;
+        self.cli_modal_scroll_y = 0.0;
+        self.cli_modal_max_scroll_y = 0.0;
     }
 
     pub fn open_modal(&mut self, repo: Repository) {
