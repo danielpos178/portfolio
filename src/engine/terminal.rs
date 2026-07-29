@@ -58,4 +58,37 @@ impl TerminalShell {
     pub fn prompt_prefix(&self) -> &'static str {
         "daniel@portfolio:~$ "
     }
+
+    pub fn push_history(&mut self, cmd: String) {
+        if !cmd.trim().is_empty() {
+            self.command_history.push(cmd);
+        }
+        self.history_index = None;
+    }
+
+    pub fn history_prev(&mut self) {
+        if self.command_history.is_empty() {
+            return;
+        }
+        let next_idx = match self.history_index {
+            None => self.command_history.len().saturating_sub(1),
+            Some(idx) => idx.saturating_sub(1),
+        };
+        self.history_index = Some(next_idx);
+        if let Some(cmd) = self.command_history.get(next_idx) {
+            self.input_buffer = cmd.clone();
+        }
+    }
+
+    pub fn history_next(&mut self) {
+        if let Some(idx) = self.history_index {
+            if idx + 1 < self.command_history.len() {
+                self.history_index = Some(idx + 1);
+                self.input_buffer = self.command_history[idx + 1].clone();
+            } else {
+                self.history_index = None;
+                self.input_buffer.clear();
+            }
+        }
+    }
 }
