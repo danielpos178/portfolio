@@ -296,4 +296,9 @@ impl TerminalShell {
         }
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_exit(&mut self) -> bool {
+        self.output_history.push(ShellOutputLine::new("Logout - closing terminal session...", OutputType::Warning));
+        true
+    }
 }
