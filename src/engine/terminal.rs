@@ -242,4 +242,15 @@ impl TerminalShell {
         }
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_skills(&mut self) {
+        self.output_history.push(ShellOutputLine::new("TECHNICAL SKILLS MATRIX:", OutputType::Banner));
+        for s in crate::engine::state::AppState::get_skills() {
+            let bar_len = (s.level_pct as usize) / 5;
+            let bar = "█".repeat(bar_len) + &"░".repeat(20 - bar_len);
+            let line = format!("  {:<16} [{}] {}%", s.name, bar, s.level_pct);
+            self.output_history.push(ShellOutputLine::new(line, OutputType::Success));
+        }
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
