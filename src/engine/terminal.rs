@@ -132,4 +132,24 @@ impl TerminalShell {
             }
         }
     }
+
+    pub fn exec_help(&mut self) {
+        self.output_history.push(ShellOutputLine::new("AVAILABLE SYSTEM COMMANDS:", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("  help         - Display this command reference table", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  ls / dir     - List virtual filesystem contents & projects", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  cat <file>   - Read file content or project README in shell", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  whoami       - Display developer bio & role identity", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  neofetch     - Display retro ASCII system hardware stats", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  skills       - Display technical proficiency breakdown table", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  theme [name] - Switch visual color theme preset", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  matrix       - Trigger falling digital rain code effect", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  clear        - Clear terminal screen buffer", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  date         - Print current system date and uptime", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  echo <text>  - Echo text string to console", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  ping <host>  - Simulate ICMP network ping test", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  sudo <cmd>   - Execute command with root privileges", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  history      - View recent command history list", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  exit / quit  - Close CLI terminal modal", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
