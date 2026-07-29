@@ -169,6 +169,13 @@ impl AppState {
         } else {
             self.scroll_y = self.target_scroll_y;
         }
+
+        if self.cat_purr_ticks > 0 {
+            self.cat_purr_ticks -= 1;
+        }
+        if self.cat_ear_wiggle_ticks > 0 {
+            self.cat_ear_wiggle_ticks -= 1;
+        }
     }
 
     pub fn scroll_by(&mut self, delta_y: f64) {
