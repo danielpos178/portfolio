@@ -265,4 +265,9 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new(line, OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_echo(&mut self, text: &str) {
+        self.output_history.push(ShellOutputLine::new(text, OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
