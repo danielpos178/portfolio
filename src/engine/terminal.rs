@@ -280,4 +280,12 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new(format!("--- {} ping statistics --- 3 packets transmitted, 0% packet loss", target), OutputType::Banner));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_sudo(&mut self, cmd: &str) {
+        let action = if cmd.trim().is_empty() { "su" } else { cmd.trim() };
+        self.output_history.push(ShellOutputLine::new(format!("[sudo] password for daniel: *********"), OutputType::Prompt));
+        self.output_history.push(ShellOutputLine::new(format!("User daniel is not in the sudoers file. This incident will be reported."), OutputType::Error));
+        self.output_history.push(ShellOutputLine::new(format!("Denied execution of '{}'. Permission 0400.", action), OutputType::Warning));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
