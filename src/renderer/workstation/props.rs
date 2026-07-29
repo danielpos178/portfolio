@@ -73,4 +73,35 @@ pub fn draw_interactive_workstation_props(
     ctx.fill_rect(cup_x + 2.0, cup_y + 2.0, 10.0, 4.0);
 
     ctx.restore();
+
+    draw_neon_wall_sign(ctx, state, x, y, width, height);
+}
+
+pub fn draw_neon_wall_sign(
+    ctx: &CanvasRenderingContext2d,
+    state: &AppState,
+    x: f64,
+    y: f64,
+    width: f64,
+    _height: f64,
+) {
+    if !state.is_neon_sign_on {
+        return;
+    }
+
+    ctx.save();
+    let sign_x = x + width * 0.15;
+    let sign_y = y + 25.0;
+
+    let flicker = if (state.frame_count / 12) % 7 == 0 { 0.5 } else { 1.0 };
+    ctx.set_global_alpha(flicker);
+
+    ctx.set_shadow_color("rgba(255, 0, 127, 0.7)");
+    ctx.set_shadow_blur(14.0);
+
+    ctx.set_font("11px 'Silkscreen', monospace");
+    ctx.set_fill_style_str("#FF007F");
+    ctx.fill_text("[ PORTFOLIO.WASM ]", sign_x, sign_y).unwrap_or(());
+
+    ctx.restore();
 }
