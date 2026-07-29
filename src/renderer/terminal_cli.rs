@@ -72,6 +72,13 @@ pub fn draw_cli_terminal_modal(
         let prefix_w = prefix.len() as f64 * 7.2;
         ctx.set_fill_style_str("#FFFFFF");
         ctx.fill_text(&state.terminal_shell.input_buffer, modal_rect.x + 16.0 + prefix_w, prompt_y).unwrap_or(());
+
+        // Blinking Text Cursor Block
+        if (state.frame_count / 30) % 2 == 0 {
+            let cursor_x = modal_rect.x + 16.0 + prefix_w + state.terminal_shell.input_buffer.len() as f64 * 7.2;
+            ctx.set_fill_style_str("#00F0FF");
+            ctx.fill_rect(cursor_x + 1.0, prompt_y - 12.0, 7.0, 14.0);
+        }
     }
 
     // Cyberpunk border stroke & neon cyan shadow blur
