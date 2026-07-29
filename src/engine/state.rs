@@ -25,18 +25,8 @@ pub struct AppState {
     pub hovered_skill: Option<String>,
     pub selected_skill: Option<String>,
 
-    // Interactive Pixel Workstation State
-    pub ambient_light_mode: AmbientLightingMode,
-    pub monitor_screen_mode: MonitorScreenMode,
-    pub vinyl_audio_track: VinylAudioTrack,
-    pub is_desk_lamp_on: bool,
-    pub is_neon_sign_on: bool,
-    pub cat_purr_ticks: u32,
-    pub cat_ear_wiggle_ticks: u32,
-    pub sakura_petals: Vec<SakuraPetal>,
-    pub steam_particles: Vec<SteamParticle>,
-    pub hovered_pixel_prop: Option<&'static str>,
-    pub prop_tooltip_pos: (f64, f64),
+    // Interactive CLI Terminal Shell State
+    pub terminal_shell: crate::engine::terminal::TerminalShell,
 
     // Web Audio Engine State
     pub sound_engine: SoundEngine,
@@ -62,52 +52,6 @@ pub enum SortMode {
     UpdatedDesc,
     NameAsc,
     ForksDesc,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AmbientLightingMode {
-    Day,
-    Dusk,
-    Night,
-    Synthwave,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MonitorScreenMode {
-    MatrixCode,
-    TerminalBuild,
-    RetroWaveform,
-    GlitchArt,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum VinylAudioTrack {
-    Off,
-    LofiBeats,
-    SynthWaveCycle,
-    ChiptuneRetro,
-}
-
-#[derive(Debug, Clone)]
-pub struct SakuraPetal {
-    pub x: f64,
-    pub y: f64,
-    pub vx: f64,
-    pub vy: f64,
-    pub size: f64,
-    pub rotation: f64,
-    pub rot_speed: f64,
-    pub opacity: f64,
-}
-
-#[derive(Debug, Clone)]
-pub struct SteamParticle {
-    pub x: f64,
-    pub y: f64,
-    pub vy: f64,
-    pub size: f64,
-    pub opacity: f64,
-    pub life: f64,
 }
 
 #[derive(Debug, Clone)]
@@ -140,17 +84,7 @@ impl AppState {
             is_sort_menu_open: false,
             hovered_skill: None,
             selected_skill: None,
-            ambient_light_mode: AmbientLightingMode::Synthwave,
-            monitor_screen_mode: MonitorScreenMode::MatrixCode,
-            vinyl_audio_track: VinylAudioTrack::Off,
-            is_desk_lamp_on: true,
-            is_neon_sign_on: true,
-            cat_purr_ticks: 0,
-            cat_ear_wiggle_ticks: 0,
-            sakura_petals: Vec::new(),
-            steam_particles: Vec::new(),
-            hovered_pixel_prop: None,
-            prop_tooltip_pos: (0.0, 0.0),
+            terminal_shell: crate::engine::terminal::TerminalShell::new(),
             sound_engine: SoundEngine::new(),
             active_modal_repo: None,
             modal_scroll_y: 0.0,
@@ -168,13 +102,6 @@ impl AppState {
             self.scroll_y += delta * 0.15;
         } else {
             self.scroll_y = self.target_scroll_y;
-        }
-
-        if self.cat_purr_ticks > 0 {
-            self.cat_purr_ticks -= 1;
-        }
-        if self.cat_ear_wiggle_ticks > 0 {
-            self.cat_ear_wiggle_ticks -= 1;
         }
     }
 
@@ -268,46 +195,6 @@ impl AppState {
 
     pub fn clear_skill_filter(&mut self) {
         self.selected_skill = None;
-    }
-
-    pub fn cycle_ambient_light_mode(&mut self) {
-        self.ambient_light_mode = match self.ambient_light_mode {
-            AmbientLightingMode::Day => AmbientLightingMode::Dusk,
-            AmbientLightingMode::Dusk => AmbientLightingMode::Night,
-            AmbientLightingMode::Night => AmbientLightingMode::Synthwave,
-            AmbientLightingMode::Synthwave => AmbientLightingMode::Day,
-        };
-    }
-
-    pub fn cycle_monitor_screen_mode(&mut self) {
-        self.monitor_screen_mode = match self.monitor_screen_mode {
-            MonitorScreenMode::MatrixCode => MonitorScreenMode::TerminalBuild,
-            MonitorScreenMode::TerminalBuild => MonitorScreenMode::RetroWaveform,
-            MonitorScreenMode::RetroWaveform => MonitorScreenMode::GlitchArt,
-            MonitorScreenMode::GlitchArt => MonitorScreenMode::MatrixCode,
-        };
-    }
-
-    pub fn cycle_vinyl_track(&mut self) {
-        self.vinyl_audio_track = match self.vinyl_audio_track {
-            VinylAudioTrack::Off => VinylAudioTrack::LofiBeats,
-            VinylAudioTrack::LofiBeats => VinylAudioTrack::SynthWaveCycle,
-            VinylAudioTrack::SynthWaveCycle => VinylAudioTrack::ChiptuneRetro,
-            VinylAudioTrack::ChiptuneRetro => VinylAudioTrack::Off,
-        };
-    }
-
-    pub fn toggle_desk_lamp(&mut self) {
-        self.is_desk_lamp_on = !self.is_desk_lamp_on;
-    }
-
-    pub fn toggle_neon_sign(&mut self) {
-        self.is_neon_sign_on = !self.is_neon_sign_on;
-    }
-
-    pub fn pet_cat(&mut self) {
-        self.cat_purr_ticks = 90;
-        self.cat_ear_wiggle_ticks = 45;
     }
 
     /// Checks if a repository matches a skill based on language, name, or description keywords.
