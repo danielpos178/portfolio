@@ -62,6 +62,18 @@ pub fn draw_cli_terminal_modal(
         curr_y += line_height;
     }
 
+    // 5. Render Active Input Prompt Line
+    let prompt_y = (curr_y).min(modal_rect.y + modal_rect.height - 12.0);
+    if prompt_y >= modal_rect.y + 36.0 && prompt_y <= modal_rect.y + modal_rect.height - 10.0 {
+        let prefix = state.terminal_shell.prompt_prefix();
+        ctx.set_fill_style_str("#00F0FF");
+        ctx.fill_text(prefix, modal_rect.x + 16.0, prompt_y).unwrap_or(());
+
+        let prefix_w = prefix.len() as f64 * 7.2;
+        ctx.set_fill_style_str("#FFFFFF");
+        ctx.fill_text(&state.terminal_shell.input_buffer, modal_rect.x + 16.0 + prefix_w, prompt_y).unwrap_or(());
+    }
+
     // Cyberpunk border stroke & neon cyan shadow blur
     ctx.set_stroke_style_str("#00F0FF");
     ctx.set_line_width(1.5);
