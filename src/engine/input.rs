@@ -170,6 +170,38 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     let key_closure = Closure::<dyn FnMut(KeyboardEvent)>::new(move |event: KeyboardEvent| {
         let key = event.key();
         let mut st = state_key.borrow_mut();
+
+        if st.is_cli_modal_open {
+            if key == "Escape" {
+                st.sound_engine.play_modal_close_sound();
+                st.close_cli_terminal();
+            } else if key == "ArrowUp" {
+                st.terminal_shell.history_prev();
+            } else if key == "ArrowDown" {
+                st.terminal_shell.history_next();
+            } else if key == "Tab" {
+                event.prevent_default();
+                st.terminal_shell.auto_complete();
+            } else if key == "Backspace" {
+                st.terminal_shell.pop_char();
+            } else if key == "Enter" {
+                let frame_count = st.frame_count;
+                let repos: Vec<_> = st.data.as_ref().map(|d| d.repos.clone()).unwrap_or_default();
+                st.sound_engine.play_click_sound();
+                let should_exit = st.terminal_shell.execute_current_command(frame_count, &repos);
+                if should_exit {
+                    st.sound_engine.play_modal_close_sound();
+                    st.close_cli_terminal();
+                }
+            } else if key.len() == 1 {
+                if let Some(ch) = key.chars().next() {
+                    if !ch.is_control() {
+                        st.terminal_shell.push_char(ch);
+                    }
+                }
+            }
+            return;
+        }
         if key == "Escape" {
             if st.is_search_focused {
                 st.set_search_focused(false);
