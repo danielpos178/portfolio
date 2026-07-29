@@ -23,3 +23,12 @@ impl ShellOutputLine {
         }
     }
 }
+
+#[derive(Debug, Clone)]
+pub struct TerminalShell {
+    pub output_history: Vec<ShellOutputLine>,
+    pub input_buffer: String,
+    pub command_history: Vec<String>,
+    pub history_index: Option<usize>,
+    pub is_matrix_active: bool,
+}
