@@ -288,4 +288,12 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new(format!("Denied execution of '{}'. Permission 0400.", action), OutputType::Warning));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_history(&mut self) {
+        self.output_history.push(ShellOutputLine::new("COMMAND HISTORY:", OutputType::Banner));
+        for (i, h) in self.command_history.iter().enumerate() {
+            self.output_history.push(ShellOutputLine::new(format!("  {:3}  {}", i + 1, h), OutputType::Info));
+        }
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
