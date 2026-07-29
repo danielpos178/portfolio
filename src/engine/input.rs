@@ -228,6 +228,20 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         let mx = event.client_x() as f64;
         let my = event.client_y() as f64;
 
+        if st.is_cli_modal_open {
+            let mw = (st.viewport_width * 0.85).min(780.0).max(320.0);
+            let mh = (st.viewport_height * 0.80).min(580.0).max(360.0);
+            let mx_pos = (st.viewport_width - mw) / 2.0;
+            let my_pos = (st.viewport_height - mh) / 2.0;
+            let close_rect = crate::renderer::layout::Rect::new(mx_pos + mw - 70.0, my_pos + 4.0, 62.0, 24.0);
+
+            if close_rect.contains(mx, my) || mx < mx_pos || mx > mx_pos + mw || my < my_pos || my > my_pos + mh {
+                st.sound_engine.play_modal_close_sound();
+                st.close_cli_terminal();
+            }
+            return;
+        }
+
         if st.active_modal_repo.is_some() {
             let mw = (st.viewport_width * 0.85).min(760.0);
             let mh = (st.viewport_height * 0.80).min(560.0);
@@ -245,6 +259,19 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         }
 
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
+
+        // Check Workstation Monitor Click -> Open Interactive CLI Shell Modal!
+        let mon_rect = crate::renderer::layout::Rect::new(
+            layout.monitor_rect.x,
+            layout.monitor_rect.y - st.scroll_y,
+            layout.monitor_rect.width,
+            layout.monitor_rect.height,
+        );
+        if mon_rect.contains(mx, my) {
+            st.sound_engine.play_modal_open_sound();
+            st.open_cli_terminal();
+            return;
+        }
 
         // Check Top Nav Links
         let y_nav = layout.nav_rect.y - st.scroll_y;
