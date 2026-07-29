@@ -197,4 +197,49 @@ impl TerminalShell {
         }
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_cat(&mut self, filename: &str, repos: &[crate::data::models::Repository]) {
+        let name_clean = filename.trim().to_lowercase();
+        if name_clean.is_empty() {
+            self.output_history.push(ShellOutputLine::new("cat: missing file operand. Usage: cat <file>", OutputType::Error));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            return;
+        }
+
+        match name_clean.as_str() {
+            "about.txt" | "about" => {
+                self.output_history.push(ShellOutputLine::new("=== ABOUT.TXT ===", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("High-performance software engineer building low-level systems & WASM web tools.", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("Dedicated to clean architecture, zero-cost abstractions, and 60 FPS rendering.", OutputType::Info));
+            }
+            "contact.txt" | "contact" => {
+                self.output_history.push(ShellOutputLine::new("=== CONTACT.TXT ===", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("GitHub:   https://github.com/danielpos178", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("Codeberg: https://codeberg.org/danielpos178", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("Email:    danielpos178@gmail.com", OutputType::Info));
+            }
+            "skills.txt" | "skills" => {
+                self.exec_skills();
+                return;
+            }
+            "readme.md" | "readme" => {
+                self.output_history.push(ShellOutputLine::new("=== README.MD ===", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("WASM 2D Canvas Portfolio built in Rust. Compiled with wasm-bindgen.", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("Features procedural Web Audio API chiptunes, live search, and interactive terminal.", OutputType::Info));
+            }
+            other => {
+                if let Some(r) = repos.iter().find(|r| r.name.to_lowercase() == other || format!("projects/{}", r.name.to_lowercase()) == other) {
+                    self.output_history.push(ShellOutputLine::new(format!("=== PROJECT: {} ===", r.name), OutputType::Banner));
+                    self.output_history.push(ShellOutputLine::new(format!("Platform: {}", r.formatted_platform()), OutputType::Info));
+                    self.output_history.push(ShellOutputLine::new(format!("Stars: {} | Forks: {}", r.stars, r.forks), OutputType::Info));
+                    if let Some(ref d) = r.description {
+                        self.output_history.push(ShellOutputLine::new(format!("Description: {}", d), OutputType::Info));
+                    }
+                } else {
+                    self.output_history.push(ShellOutputLine::new(format!("cat: {}: No such file or directory", filename), OutputType::Error));
+                }
+            }
+        }
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
