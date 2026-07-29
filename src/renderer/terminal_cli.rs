@@ -25,9 +25,26 @@ pub fn draw_cli_terminal_modal(
     let my = (state.viewport_height - mh) / 2.0;
     let modal_rect = Rect::new(mx, my, mw, mh);
 
-    // Fill main terminal modal background panel
-    ctx.set_fill_style_str("#0A0B10");
-    ctx.fill_rect(modal_rect.x, modal_rect.y, modal_rect.width, modal_rect.height);
+    // 3. Render Terminal Header Title Bar
+    let header_h = 32.0;
+    ctx.set_fill_style_str("#141620");
+    ctx.fill_rect(modal_rect.x, modal_rect.y, modal_rect.width, header_h);
+    ctx.set_stroke_style_str(COLOR_BORDER);
+    ctx.set_line_width(1.0);
+    ctx.stroke_rect(modal_rect.x, modal_rect.y, modal_rect.width, header_h);
+
+    // Title Bar Icon & Text
+    ctx.set_font("11px 'Silkscreen', monospace");
+    ctx.set_fill_style_str("#00F0FF");
+    ctx.fill_text("🐚 DANIEL@PORTFOLIO:~ (BASH)", modal_rect.x + 12.0, modal_rect.y + 21.0).unwrap_or(());
+
+    // Window Close Button [CLOSE X]
+    let close_rect = Rect::new(modal_rect.x + modal_rect.width - 70.0, modal_rect.y + 4.0, 62.0, 24.0);
+    let is_close_hovered = close_rect.contains(state.mouse_x, state.mouse_y);
+    ctx.set_font("10px 'Silkscreen', monospace");
+    let close_color = if is_close_hovered { COLOR_PRIMARY } else { "#9CA3AF" };
+    ctx.set_fill_style_str(close_color);
+    ctx.fill_text("[CLOSE X]", close_rect.x + 2.0, modal_rect.y + 20.0).unwrap_or(());
 
     // Cyberpunk border stroke & neon cyan shadow blur
     ctx.set_stroke_style_str("#00F0FF");
