@@ -1,16 +1,17 @@
-pub mod ambient;
-pub mod desk;
-pub mod hardware;
-pub mod interactive;
-pub mod particles;
-pub mod props;
-
-use web_sys::CanvasRenderingContext2d;
+use std::cell::RefCell;
+use wasm_bindgen::JsCast;
+use web_sys::{CanvasRenderingContext2d, HtmlImageElement};
 use crate::engine::state::AppState;
+use crate::renderer::palette::COLOR_PRIMARY;
+
+thread_local! {
+    static HERO_SVG_IMAGE: RefCell<Option<HtmlImageElement>> = RefCell::new(None);
+    static HERO_SVG_LOADED: RefCell<bool> = RefCell::new(false);
+}
 
 pub fn draw_pixel_workstation(
     ctx: &CanvasRenderingContext2d,
-    state: &AppState,
+    _state: &AppState,
     x: f64,
     y: f64,
     width: f64,
@@ -21,11 +22,82 @@ pub fn draw_pixel_workstation(
     }
 
     ctx.save();
-    ambient::draw_ambient_lighting_sky(ctx, state, x, y, width, height);
-    desk::draw_pixel_desk_environment(ctx, state, x, y, width, height);
-    hardware::draw_pixel_hardware_setup(ctx, state, x, y, width, height);
-    props::draw_interactive_workstation_props(ctx, state, x, y, width, height);
-    particles::draw_and_update_workstation_particles(ctx, state, x, y, width, height);
-    interactive::draw_workstation_prop_tooltips(ctx, state, x, y, width, height);
+
+    // Enable vector crisp rendering for hero CRT SVG artwork
+    ctx.set_image_smoothing_enabled(true);
+
+    let is_loaded = HERO_SVG_LOADED.with(|l| *l.borrow());
+
+    if !is_loaded {
+        HERO_SVG_IMAGE.with(|img_slot| {
+            if img_slot.borrow().is_none() {
+                if let Ok(img) = HtmlImageElement::new() {
+                    let onload = wasm_bindgen::closure::Closure::<dyn FnMut()>::new(move || {
+                        HERO_SVG_LOADED.with(|l| *l.borrow_mut() = true);
+                    });
+                    img.set_onload(Some(onload.as_ref().unchecked_ref()));
+                    onload.forget();
+                    img.set_src("./static/hero.svg");
+                    *img_slot.borrow_mut() = Some(img);
+                }
+            }
+        });
+    }
+
+    let mut drawn = false;
+
+    if is_loaded {
+        HERO_SVG_IMAGE.with(|img_slot| {
+            if let Some(ref img) = *img_slot.borrow() {
+                let img_w = (img.natural_width() as f64).max(400.0);
+                let img_h = (img.natural_height() as f64).max(320.0);
+
+                let scale = (width / img_w).min(height / img_h).min(1.15);
+                let draw_w = img_w * scale;
+                let draw_h = img_h * scale;
+
+                let draw_x = x + (width - draw_w) / 2.0;
+                let draw_y = y + (height - draw_h) / 2.0;
+
+                if ctx
+                    .draw_image_with_html_image_element_and_dw_and_dh(img, draw_x, draw_y, draw_w, draw_h)
+                    .is_ok()
+                {
+                    drawn = true;
+                }
+            }
+        });
+    }
+
+    if !drawn {
+        // High-contrast retro procedural fallback while SVG initializes
+        let monitor_w = (width * 0.85).min(320.0);
+        let monitor_h = 220.0;
+        let mon_x = x + (width - monitor_w) / 2.0;
+        let mon_y = y + (height - monitor_h) / 2.0;
+
+        ctx.set_fill_style_str("#161920");
+        ctx.fill_rect(mon_x, mon_y, monitor_w, monitor_h);
+        ctx.set_stroke_style_str(COLOR_PRIMARY);
+        ctx.set_line_width(2.0);
+        ctx.stroke_rect(mon_x, mon_y, monitor_w, monitor_h);
+
+        ctx.set_font("12px 'Fira Code', monospace");
+        ctx.set_fill_style_str(COLOR_PRIMARY);
+        ctx.fill_text("> LOADING HERO.SVG...", mon_x + 20.0, mon_y + monitor_h / 2.0).unwrap_or(());
+    }
+
+    // Monitor Screen Hover Glow Overlay
+    let layout = crate::renderer::layout::LayoutConfig::calculate(_state.viewport_width, _state.viewport_height);
+    let mon_rect = crate::renderer::layout::Rect::new(layout.monitor_rect.x, layout.monitor_rect.y - _state.scroll_y, layout.monitor_rect.width, layout.monitor_rect.height);
+    if mon_rect.contains(_state.mouse_x, _state.mouse_y) {
+        ctx.set_stroke_style_str("#00F0FF");
+        ctx.set_line_width(2.0);
+        ctx.set_shadow_color("rgba(0, 240, 255, 0.6)");
+        ctx.set_shadow_blur(16.0);
+        ctx.stroke_rect(mon_rect.x, mon_rect.y, mon_rect.width, mon_rect.height);
+        ctx.set_shadow_blur(0.0);
+    }
+
     ctx.restore();
 }
