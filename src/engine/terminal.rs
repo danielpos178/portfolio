@@ -162,4 +162,17 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("  Location:   Cyberspace / Terminal Shell", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
+
+    pub fn exec_neofetch(&mut self) {
+        self.output_history.push(ShellOutputLine::new("         .---.        daniel@portfolio-wasm", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("        /     \\       ---------------------", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("       |  RUST |      OS: Portfolio Synthwave OS (WASM)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("       |  WASM |      Kernel: rustc 1.80+ (wasm32-unknown-unknown)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("        \\     /       Uptime: 60 FPS Render Tick Loop", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("         `---'        Shell: Portfolio WASM CLI (v2.4)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("                      Display: HTML5 2D Canvas Context", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("                      Audio: Web Audio API (Chiptune Synth)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("                      Memory: 0 Allocations / Frame Tick", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
