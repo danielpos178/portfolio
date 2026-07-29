@@ -258,4 +258,11 @@ impl TerminalShell {
         self.output_history.clear();
         self.is_matrix_active = false;
     }
+
+    pub fn exec_date(&mut self, frame_count: u64) {
+        let uptime_sec = frame_count / 60;
+        let line = format!("UTC Timestamp: 2026-07-31T16:35:00Z | Uptime: {}s ({} frames)", uptime_sec, frame_count);
+        self.output_history.push(ShellOutputLine::new(line, OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
 }
