@@ -68,9 +68,26 @@ pub fn draw_ambient_lighting_sky(
         ctx.fill_rect(sun_cx - 24.0, sun_cy + 17.0, 48.0, 4.0);
     }
 
-    // 2. Render Retro Pixel Window Frame
+    // Render Cherry Blossom Tree Silhouette Branch
     let win_x = x + 16.0;
     let win_y = y + 16.0;
+    ctx.set_stroke_style_str("#1B121E");
+    ctx.set_line_width(4.0);
+    ctx.begin_path();
+    ctx.move_to(win_x + 10.0, win_y + 10.0);
+    ctx.bezier_curve_to(win_x + 40.0, win_y + 35.0, win_x + 80.0, win_y + 20.0, win_x + 120.0, win_y + 45.0);
+    ctx.stroke();
+
+    // Pink Blossom Petal Clusters
+    ctx.set_fill_style_str("#FFB7C5");
+    let clusters = [(30.0, 25.0), (50.0, 32.0), (85.0, 24.0), (110.0, 42.0), (125.0, 48.0)];
+    for (cx, cy) in clusters {
+        ctx.begin_path();
+        ctx.arc(win_x + cx, win_y + cy, 5.0, 0.0, 6.28).unwrap_or(());
+        ctx.fill();
+    }
+
+    // 2. Render Retro Pixel Window Frame
     let win_w = width - 32.0;
     let win_h = height * 0.65;
 
