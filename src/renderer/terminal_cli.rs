@@ -26,6 +26,22 @@ pub fn draw_cli_terminal_modal(
     let modal_rect = Rect::new(mx, my, mw, mh);
 
     // 3. Render Terminal Header Title Bar
+    // Fill main terminal modal background panel
+    ctx.set_fill_style_str("#0A0B10");
+    ctx.fill_rect(modal_rect.x, modal_rect.y, modal_rect.width, modal_rect.height);
+
+    // Matrix Digital Rain Stream Overlay Effect when 'matrix' command is triggered
+    if state.terminal_shell.is_matrix_active {
+        ctx.set_font("11px monospace");
+        ctx.set_fill_style_str("rgba(0, 255, 102, 0.25)");
+        let glyphs = ["0", "1", "RUST", "WASM", "0101", "1010", "SYSTEMS", "CANVAS"];
+        for col in 0..12 {
+            let cx = modal_rect.x + 20.0 + col as f64 * (modal_rect.width / 12.0);
+            let drop_y = modal_rect.y + 40.0 + ((state.frame_count * ((col % 3) as u64 + 2) + col as u64 * 30) % (modal_rect.height as u64 - 50)) as f64;
+            let glyph = glyphs[(state.frame_count as usize + col) % glyphs.len()];
+            ctx.fill_text(glyph, cx, drop_y).unwrap_or(());
+        }
+    }
     let header_h = 32.0;
     ctx.set_fill_style_str("#141620");
     ctx.fill_rect(modal_rect.x, modal_rect.y, modal_rect.width, header_h);
