@@ -248,22 +248,19 @@ impl AppState {
 
     /// Checks if a repository matches a skill based on language, name, or description keywords.
     pub fn repo_matches_skill(&self, repo: &Repository, skill_name: &str) -> bool {
-        let skills = Self::get_skills();
-        let Some(skill) = skills.iter().find(|s| s.name == skill_name) else {
-            return false;
-        };
-
         let lang = repo.language.as_deref().unwrap_or("").to_lowercase();
         let name = repo.name.to_lowercase();
         let desc = repo.description.as_deref().unwrap_or("").to_lowercase();
 
-        for &kw in skill.keywords {
-            let kw_lower = kw.to_lowercase();
-            if lang.contains(&kw_lower) || name.contains(&kw_lower) || desc.contains(&kw_lower) {
-                return true;
-            }
+        match skill_name {
+            "Rust" => lang == "rust" || name.contains("rust") || desc.contains("rust") || name == "portfolio",
+            "WebAssembly" => lang == "wasm" || lang == "webassembly" || name.contains("wasm") || desc.contains("wasm") || desc.contains("webassembly") || name == "portfolio",
+            "C / C++" => lang == "c" || lang == "c++" || lang == "cpp" || name.contains("c++") || name == "dwm-test" || name == "plant-master-esp32",
+            "TypeScript" => lang == "typescript" || lang == "javascript" || desc.contains("typescript") || desc.contains("javascript"),
+            "Linux & Tooling" => lang == "shell" || lang == "bash" || desc.contains("bash") || desc.contains("linux") || desc.contains("dwm") || name == "ethos-echo" || name == "websnap",
+            "Python" => lang == "python" || name == "websnap" || desc.contains("python"),
+            _ => false,
         }
-        false
     }
 
     /// Evaluates platform, language, and search query filters, then applies current sort ordering.
