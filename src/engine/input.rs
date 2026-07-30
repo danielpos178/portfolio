@@ -308,7 +308,39 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
         // Check Top Nav Links
         let y_nav = layout.nav_rect.y - st.scroll_y;
         if my >= y_nav && my <= y_nav + 30.0 {
-            if layout.nav_audio_rect.contains(mx, my) {
+            let theme_badge_rect = crate::renderer::layout::Rect::new(layout.nav_theme_rect.x, y_nav, layout.nav_theme_rect.width, layout.nav_theme_rect.height);
+
+            if st.is_theme_menu_open {
+                let menu_y = y_nav + layout.nav_theme_rect.height + 4.0;
+                let menu_w = 175.0;
+                let item_h = 28.0;
+                let presets = [
+                    crate::renderer::palette::ThemePreset::SynthwaveSunset,
+                    crate::renderer::palette::ThemePreset::TokyoNight,
+                    crate::renderer::palette::ThemePreset::DraculaDusk,
+                    crate::renderer::palette::ThemePreset::AmberTerminal,
+                    crate::renderer::palette::ThemePreset::MatrixStream,
+                ];
+                let menu_h = presets.len() as f64 * item_h + 8.0;
+                let menu_rect = crate::renderer::layout::Rect::new(layout.nav_theme_rect.x, menu_y, menu_w, menu_h);
+
+                if menu_rect.contains(mx, my) {
+                    let idx = ((my - (menu_y + 4.0)) / item_h) as usize;
+                    if idx < presets.len() {
+                        st.set_theme(presets[idx]);
+                        st.sound_engine.play_tab_switch();
+                    }
+                    return;
+                } else if !theme_badge_rect.contains(mx, my) {
+                    st.is_theme_menu_open = false;
+                }
+            }
+
+            if theme_badge_rect.contains(mx, my) {
+                st.toggle_theme_menu();
+                st.sound_engine.play_click_sound();
+                return;
+            } else if layout.nav_audio_rect.contains(mx, my) {
                 st.toggle_audio();
                 st.sound_engine.play_click_sound();
                 return;
