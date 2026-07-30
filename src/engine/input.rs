@@ -315,7 +315,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
             if st.is_theme_menu_open {
                 let menu_y = y_nav + layout.nav_theme_rect.height + 4.0;
-                let menu_w = 175.0;
+                let menu_w = 165.0;
                 let item_h = 28.0;
                 let presets = [
                     crate::renderer::palette::ThemePreset::SynthwaveSunset,

@@ -58,7 +58,7 @@ pub fn draw_theme_dropdown_menu(
     let rect = &layout.nav_theme_rect;
     let menu_x = rect.x;
     let menu_y = y + rect.height + 4.0;
-    let menu_w = 175.0;
+    let menu_w = 165.0;
     let item_h = 28.0;
     let presets = [
         ThemePreset::SynthwaveSunset,
