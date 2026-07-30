@@ -35,9 +35,9 @@ High-performance portfolio application built in **Rust** compiled to **WebAssemb
 - **Render Engine (`src/renderer/`):** Custom 2D Canvas rendering routines with frustum culling, HiDPI screen scaling (`devicePixelRatio`), CRT scanlines, and animated particle grid.
 - **Web Audio API Engine (`src/renderer/audio.rs`):** Zero-dependency procedural Web Audio synthesis in Rust. Generates retro chiptune sound effects for card hovers, clicks, modal transitions, and ambient pentatonic synthwave arpeggios. Toggle mute anytime via top nav or hotkey `M`.
 - **Tech Skill Matrix Visualizer (`src/renderer/skills.rs`):** Canvas proficiency visualizer featuring animated level progress bars, category groupings (Systems, WASM, Tooling), matching project count indicators, and interactive skill card selection that highlights matching repositories in real-time. Press `S` to cycle skills.
-- **Dynamic Theme Preset System (`src/renderer/palette.rs` & `theme_selector.rs`):** Dynamic theme switcher supporting **Synthwave** (Safety Orange), **Cyberpunk** (Neon Magenta & Cyan), **Matrix** (Phosphor Green), **Solarized Dark** (Retro Blue), and **Nordic Midnight** (Ice Blue). Persists preference in `localStorage`. Press `T` to cycle presets.
-- **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, skill matrix cards, search bar, language pills, theme switcher, and project cards based on viewport size.
-- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, skill cards, search focus, language tag selection, sort dropdown, theme picker, keyboard shortcuts (`/` for search, `S` for skill cycle, `T` for theme cycle, `M` for audio mute, `Esc` for modal/unfocus), and routes clicks to project URLs.
+- **Interactive Pixel Workstation & Linux CLI Shell (`src/engine/terminal.rs`, `src/renderer/terminal_cli.rs`):** Clicking the pixel workstation computer monitor in the hero section opens a full interactive pop-up terminal shell (`daniel@portfolio:~$`). Supports Unix commands (`help`, `ls`, `cat`, `whoami`, `neofetch`, `skills`, `theme`, `matrix`, `clear`, `date`, `echo`, `ping`, `sudo`, `history`, `exit`), command history (`Up`/`Down`), tab completion, and chiptune sound feedback.
+- **Layout System (`src/renderer/layout.rs`):** Computes responsive multi-column bounds for profile statistics, filter tabs, skill matrix cards, search bar, language pills, workstation monitor screen, and project cards based on viewport size.
+- **Input & Hit-Testing (`src/engine/input.rs`):** Tracks pointer coordinates, calculates bounding-box hit tests for hovered cards, skill cards, workstation monitor, search focus, language tag selection, sort dropdown, keyboard shortcuts (`/` for search, `S` for skill filter cycle, `M` for audio mute, `Esc` for modal/unfocus), and routes clicks to project URLs.
 - **Data & Caching (`src/data/`):** Dual-tier data system. Loads client-side `localStorage` cache (1-hour TTL) or fetches static snapshot `./static/data.json`.
 
 ---
@@ -76,9 +76,8 @@ Open `http://localhost:8000` in your browser.
 | --- | --- |
 | `/` | Focus real-time Canvas project search bar |
 | `S` / `s` | Cycle core skill matrix filters / clear skill filter |
-| `T` / `t` | Cycle dynamic color theme presets |
 | `M` / `m` | Mute / Unmute synthwave Web Audio synthesizer |
-| `Esc` | Unfocus search bar / Close theme menu / Close terminal modal |
+| `Esc` | Unfocus search bar / Close interactive README terminal modal |
 
 ---
 
