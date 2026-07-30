@@ -20,7 +20,7 @@ use renderer::modal::draw_terminal_modal;
 use renderer::project_card::draw_project_card;
 use renderer::search_bar::{draw_empty_search_state, draw_search_and_filter_bar};
 use renderer::skills::draw_skill_matrix;
-use renderer::theme_selector::draw_theme_selector;
+use renderer::terminal_cli::draw_cli_terminal_modal;
 use renderer::workstation::draw_pixel_workstation;
 
 fn request_animation_frame(f: &Closure<dyn FnMut()>) {
@@ -115,8 +115,7 @@ pub fn main() -> Result<(), JsValue> {
         } else if layout.nav_email_rect.contains(st.mouse_x, st.mouse_y) {
             nav_hover = NavHover::Email;
         }
-        draw_top_nav(&ctx_ref.ctx, &layout, nav_hover, st.is_audio_muted(), &st);
-        draw_theme_selector(&ctx_ref.ctx, &layout, &st);
+        draw_top_nav(&ctx_ref.ctx, &layout, st.scroll_y, nav_hover, st.is_audio_muted(), st.frame_count);
 
         // Section 1: Hero & About Me (Top Section)
         let stats = st.data.as_ref().map(|d| &d.stats);
@@ -133,7 +132,7 @@ pub fn main() -> Result<(), JsValue> {
         draw_skill_matrix(&ctx_ref.ctx, &layout, &st);
 
         // Section 3: Projects Showcase (Bottom Section)
-        draw_projects_header(&ctx_ref.ctx, &layout, &st);
+        draw_projects_header(&ctx_ref.ctx, &layout, st.scroll_y);
 
         let mut computed_max_scroll = 0.0;
 
@@ -146,7 +145,7 @@ pub fn main() -> Result<(), JsValue> {
                 &ctx_ref.ctx,
                 &layout.filter_tabs_rect,
                 st.active_filter,
-                &st,
+                st.scroll_y,
                 all_count,
                 gh_count,
                 cb_count,
@@ -172,6 +171,13 @@ pub fn main() -> Result<(), JsValue> {
         }
 
         st.max_scroll_y = computed_max_scroll;
+
+        // Render Interactive CLI Terminal Shell Modal Pop-Up Overlay if active
+        if st.is_cli_modal_open {
+            let content_height = draw_cli_terminal_modal(&ctx_ref.ctx, &st);
+            let modal_body_height = (st.viewport_height * 0.80).min(580.0) - 60.0;
+            st.cli_modal_max_scroll_y = (content_height - modal_body_height).max(0.0);
+        }
 
         // Render Interactive Terminal README Modal Pop-Up Overlay if active
         if let Some(ref active_repo) = st.active_modal_repo.clone() {
