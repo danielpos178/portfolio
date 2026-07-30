@@ -85,18 +85,21 @@ impl ThemePalette {
         }
     }
 
-    pub fn synthwave_orange() -> Self {
+    pub fn synthwave_sunset() -> Self {
         Self {
-            name: "SYNTHWAVE",
+            name: "SYNTHWAVE SUNSET",
             primary: "#FF6600",
             secondary: "#FF007F",
-            background: "#000000",
-            panel_bg: "#0D0E15",
-            border: "#2A2D3A",
-            text_main: "#E0E0E0",
-            text_muted: "#6B7280",
+            accent: "#00F0FF",
+            background: "#05060A",
+            panel_bg: "#0F111A",
+            border: "#282C3D",
+            text_main: "#E2E8F0",
+            text_muted: "#64748B",
+            scanline: "rgba(255, 102, 0, 0.04)",
+            grid_line: "rgba(255, 0, 127, 0.08)",
             primary_rgb: Rgb::new(255, 102, 0),
-            border_rgb: Rgb::new(42, 45, 58),
+            border_rgb: Rgb::new(40, 44, 61),
         }
     }
 
