@@ -77,11 +77,11 @@ impl Rgb {
 impl ThemePalette {
     pub fn get(preset: ThemePreset) -> Self {
         match preset {
-            ThemePreset::SynthwaveOrange => Self::synthwave_orange(),
-            ThemePreset::CyberpunkNeon => Self::cyberpunk_neon(),
-            ThemePreset::MatrixGreen => Self::matrix_green(),
-            ThemePreset::SolarizedDark => Self::solarized_dark(),
-            ThemePreset::NordicMidnight => Self::nordic_midnight(),
+            ThemePreset::SynthwaveSunset => Self::synthwave_sunset(),
+            ThemePreset::TokyoNight => Self::tokyo_night(),
+            ThemePreset::DraculaDusk => Self::dracula_dusk(),
+            ThemePreset::AmberTerminal => Self::amber_terminal(),
+            ThemePreset::MatrixStream => Self::matrix_stream(),
         }
     }
 
