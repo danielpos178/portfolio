@@ -103,18 +103,21 @@ impl ThemePalette {
         }
     }
 
-    pub fn cyberpunk_neon() -> Self {
+    pub fn tokyo_night() -> Self {
         Self {
-            name: "CYBERPUNK",
+            name: "TOKYO NIGHT",
             primary: "#00F0FF",
-            secondary: "#FF0055",
-            background: "#05050A",
-            panel_bg: "#0E0E1A",
-            border: "#1F1F38",
-            text_main: "#FFFFFF",
-            text_muted: "#7F849B",
+            secondary: "#7AA2F7",
+            accent: "#BB9AF7",
+            background: "#16161E",
+            panel_bg: "#1A1B26",
+            border: "#2F3549",
+            text_main: "#C0CAF5",
+            text_muted: "#565F89",
+            scanline: "rgba(0, 240, 255, 0.03)",
+            grid_line: "rgba(122, 162, 247, 0.07)",
             primary_rgb: Rgb::new(0, 240, 255),
-            border_rgb: Rgb::new(31, 31, 56),
+            border_rgb: Rgb::new(47, 53, 73),
         }
     }
 
