@@ -157,18 +157,21 @@ impl ThemePalette {
         }
     }
 
-    pub fn nordic_midnight() -> Self {
+    pub fn matrix_stream() -> Self {
         Self {
-            name: "NORDIC",
-            primary: "#88C0D0",
-            secondary: "#81A1C1",
-            background: "#2E3440",
-            panel_bg: "#3B4252",
-            border: "#4C566A",
-            text_main: "#ECEFF4",
-            text_muted: "#D8DEE9",
-            primary_rgb: Rgb::new(136, 192, 208),
-            border_rgb: Rgb::new(76, 86, 106),
+            name: "MATRIX STREAM",
+            primary: "#00FF66",
+            secondary: "#00FFAD",
+            accent: "#00CC44",
+            background: "#05100A",
+            panel_bg: "#0A1A10",
+            border: "#103820",
+            text_main: "#00FF66",
+            text_muted: "#00993D",
+            scanline: "rgba(0, 255, 102, 0.04)",
+            grid_line: "rgba(0, 255, 173, 0.07)",
+            primary_rgb: Rgb::new(0, 255, 102),
+            border_rgb: Rgb::new(16, 56, 32),
         }
     }
 }
