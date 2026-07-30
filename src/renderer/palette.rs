@@ -11,31 +11,31 @@ pub const COLOR_TEXT_MUTED: &str = "#6B7280"; // Muted Steel
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThemePreset {
-    SynthwaveOrange,
-    CyberpunkNeon,
-    MatrixGreen,
-    SolarizedDark,
-    NordicMidnight,
+    SynthwaveSunset,
+    TokyoNight,
+    DraculaDusk,
+    AmberTerminal,
+    MatrixStream,
 }
 
 impl ThemePreset {
     pub fn label(&self) -> &'static str {
         match self {
-            ThemePreset::SynthwaveOrange => "SYNTHWAVE",
-            ThemePreset::CyberpunkNeon => "CYBERPUNK",
-            ThemePreset::MatrixGreen => "MATRIX",
-            ThemePreset::SolarizedDark => "SOLARIZED",
-            ThemePreset::NordicMidnight => "NORDIC",
+            ThemePreset::SynthwaveSunset => "SYNTHWAVE SUNSET",
+            ThemePreset::TokyoNight => "TOKYO NIGHT",
+            ThemePreset::DraculaDusk => "DRACULA DUSK",
+            ThemePreset::AmberTerminal => "AMBER CRT",
+            ThemePreset::MatrixStream => "MATRIX STREAM",
         }
     }
 
     pub fn next(&self) -> Self {
         match self {
-            ThemePreset::SynthwaveOrange => ThemePreset::CyberpunkNeon,
-            ThemePreset::CyberpunkNeon => ThemePreset::MatrixGreen,
-            ThemePreset::MatrixGreen => ThemePreset::SolarizedDark,
-            ThemePreset::SolarizedDark => ThemePreset::NordicMidnight,
-            ThemePreset::NordicMidnight => ThemePreset::SynthwaveOrange,
+            ThemePreset::SynthwaveSunset => ThemePreset::TokyoNight,
+            ThemePreset::TokyoNight => ThemePreset::DraculaDusk,
+            ThemePreset::DraculaDusk => ThemePreset::AmberTerminal,
+            ThemePreset::AmberTerminal => ThemePreset::MatrixStream,
+            ThemePreset::MatrixStream => ThemePreset::SynthwaveSunset,
         }
     }
 }

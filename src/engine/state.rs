@@ -91,7 +91,7 @@ impl AppState {
             is_sort_menu_open: false,
             hovered_skill: None,
             selected_skill: None,
-            current_theme: crate::renderer::palette::ThemePreset::SynthwaveOrange,
+            current_theme: crate::renderer::palette::ThemePreset::SynthwaveSunset,
             is_theme_menu_open: false,
             terminal_shell: crate::engine::terminal::TerminalShell::new(),
             is_cli_modal_open: false,
