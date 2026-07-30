@@ -105,17 +105,17 @@ pub fn draw_hero_about_section(
     let left_y = layout.hero_left_rect.y - scroll_y;
 
     // 1. Streamlined Main Header [DANIEL POSTELNICU] directly under top navigation ~/
-    ctx.set_font("20px 'DotGothic16', 'Silkscreen', monospace");
+    ctx.set_font("24px 'DotGothic16', 'Silkscreen', monospace");
     ctx.set_fill_style_str(palette.text_main);
-    ctx.fill_text("[DANIEL POSTELNICU]", left_x, left_y + 24.0).unwrap_or(());
+    ctx.fill_text("[DANIEL POSTELNICU]", left_x, left_y + 26.0).unwrap_or(());
 
     // 2. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
-    ctx.set_font("12px 'Silkscreen', monospace");
+    ctx.set_font("13px 'Silkscreen', monospace");
     ctx.set_fill_style_str(palette.primary);
-    ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 48.0).unwrap_or(());
+    ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 54.0).unwrap_or(());
 
     // 3. Bio Paragraphs: Monospace All-Caps with Wide Line-Height (1.6)
-    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_font("14px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.text_main);
 
     let about_lines = [
@@ -125,18 +125,18 @@ pub fn draw_hero_about_section(
         "CODE, RETRO DIGITAL AESTHETICS, AND FAST UX.",
     ];
 
-    let line_height = 22.0;
+    let line_height = 24.0;
     for (idx, line) in about_lines.iter().enumerate() {
-        ctx.fill_text(line, left_x, left_y + 90.0 + idx as f64 * line_height)
+        ctx.fill_text(line, left_x, left_y + 94.0 + idx as f64 * line_height)
             .unwrap_or(());
     }
 
     // 4. Horizontal Stats Row
     if let Some(st) = stats {
-        let stats_y = left_y + 90.0 + about_lines.len() as f64 * line_height + 24.0;
-        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
+        let stats_y = left_y + 94.0 + about_lines.len() as f64 * line_height + 24.0;
+        ctx.set_font("13px 'Share Tech Mono', 'Fira Code', monospace");
 
-        let col_gap = 100.0;
+        let col_gap = 105.0;
         ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(&format!("REPOS: {}", st.total_repos), left_x, stats_y).unwrap_or(());
 
@@ -154,9 +154,9 @@ pub fn draw_hero_about_section(
     let scroll_y_pos = layout.scroll_indicator_rect.y - scroll_y;
     let bounce = ((state.frame_count as f64 * 0.08).sin() * 4.0).abs();
 
-    ctx.set_font("11px 'Silkscreen', monospace");
+    ctx.set_font("12px 'Silkscreen', monospace");
     ctx.set_fill_style_str(palette.primary);
-    ctx.fill_text("SCROLL v", layout.scroll_indicator_rect.x + 25.0, scroll_y_pos + bounce).unwrap_or(());
+    ctx.fill_text("SCROLL v", layout.scroll_indicator_rect.x + 20.0, scroll_y_pos + bounce).unwrap_or(());
 
     ctx.restore();
 }
@@ -170,7 +170,7 @@ pub fn draw_projects_header(ctx: &CanvasRenderingContext2d, layout: &LayoutConfi
     let palette = state.active_palette();
     ctx.save();
 
-    ctx.set_font("14px 'Silkscreen', monospace");
+    ctx.set_font("16px 'Silkscreen', monospace");
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[PROJECTS SHOWCASE]", layout.container_x, y + 20.0).unwrap_or(());
 

@@ -36,7 +36,7 @@ pub fn draw_theme_selector_badge(
     ctx.fill_rect(rect.x + 18.0, y + 8.0, 8.0, 8.0);
 
     // Active Theme Label
-    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
     let text_color = if is_hovered || state.is_theme_menu_open { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(text_color);
     let label = state.current_theme.label();
@@ -105,7 +105,7 @@ pub fn draw_theme_dropdown_menu(
         ctx.fill_rect(item_rect.x + 16.0, item_rect.y + 10.0, 6.0, 6.0);
 
         // Preset Name Text
-        ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         let text_color = if is_selected {
             palette.primary
         } else if is_hovered {

@@ -61,12 +61,12 @@ pub fn draw_project_card(
     ctx.set_fill_style_str(badge_color);
     ctx.fill_rect(badge_x, badge_y, badge_width, 18.0);
 
-    ctx.set_font("10px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.background);
     ctx.fill_text(badge_text, badge_x + 6.0, badge_y + 13.0).unwrap_or(());
 
     // PRIMARY VISUAL ELEMENT 1: Project Name Title in Dynamic Palette Monospace Font
-    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_font("14px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.primary);
     let raw_name = if repo.name.len() > 15 {
         format!("{}...", &repo.name[..13])
@@ -77,10 +77,10 @@ pub fn draw_project_card(
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
     // PRIMARY VISUAL ELEMENT 2: High Contrast Description Copy
-    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_font("13px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.text_main);
     if let Some(ref desc) = repo.description {
-        let max_len = (rect.width / 8.5) as usize;
+        let max_len = (rect.width / 9.0) as usize;
         let line1 = desc.as_str();
         if line1.len() > max_len {
             let space_idx = line1[..max_len].rfind(' ').unwrap_or(max_len);
@@ -110,7 +110,7 @@ pub fn draw_project_card(
         ctx.arc(rect.x + 18.0, rect.y + 112.0, 4.5, 0.0, 6.28).unwrap_or(());
         ctx.fill();
 
-        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
+        ctx.set_font("13px 'Share Tech Mono', 'Fira Code', monospace");
         ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
@@ -118,7 +118,7 @@ pub fn draw_project_card(
     // Matching Skill Tag Badge (e.g., #RUST)
     if is_skill_matched {
         if let Some(ref skill_name) = state.hovered_skill {
-            ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+            ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
             ctx.set_fill_style_str(palette.secondary);
             let tag_str = format!("#{}", skill_name.to_uppercase());
             ctx.fill_text(&tag_str, rect.x + 110.0, rect.y + 116.0).unwrap_or(());
@@ -126,7 +126,7 @@ pub fn draw_project_card(
     }
 
     // SECONDARY METADATA GROUP: Muted Color for License & Date
-    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.text_muted);
 
     let license_badge = repo.formatted_license();
@@ -142,8 +142,8 @@ pub fn draw_project_card(
     ctx.fill_text(&meta, rect.x + rect.width - 165.0, rect.y + 116.0).unwrap_or(());
 
     // [ VIEW README ] Retro Button (Bottom Right)
-    let btn_w = 115.0;
-    let btn_h = 24.0;
+    let btn_w = 125.0;
+    let btn_h = 26.0;
     let btn_x = rect.x + rect.width - btn_w - 12.0;
     let btn_y = rect.y + rect.height - btn_h - 10.0;
 
@@ -161,9 +161,9 @@ pub fn draw_project_card(
     }
     ctx.stroke_rect(btn_x, btn_y, btn_w, btn_h);
 
-    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(if is_hovered { palette.primary } else { palette.text_main });
-    ctx.fill_text("[ VIEW README ]", btn_x + 8.0, btn_y + 16.0).unwrap_or(());
+    ctx.fill_text("[ VIEW README ]", btn_x + 8.0, btn_y + 17.0).unwrap_or(());
 
     ctx.restore();
 }

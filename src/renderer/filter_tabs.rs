@@ -45,7 +45,7 @@ pub fn draw_filter_tabs(
         }
         ctx.stroke_rect(tab_rect.x, tab_rect.y, tab_rect.width, tab_rect.height);
 
-        ctx.set_font(if is_active { "bold 13px 'Fira Code', monospace" } else { "13px 'Fira Code', monospace" });
+        ctx.set_font(if is_active { "bold 14px 'Share Tech Mono', 'Fira Code', monospace" } else { "14px 'Share Tech Mono', 'Fira Code', monospace" });
         ctx.set_fill_style_str(if is_active { accent_color } else { palette.text_muted });
         ctx.fill_text(&label, tab_rect.x + 12.0, tab_rect.y + 21.0).unwrap_or(());
     }

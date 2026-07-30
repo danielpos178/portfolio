@@ -118,7 +118,6 @@ pub fn main() -> Result<(), JsValue> {
         }
         draw_top_nav(&ctx_ref.ctx, &layout, nav_hover, st.is_audio_muted(), &st);
         draw_theme_selector_badge(&ctx_ref.ctx, &layout, &st);
-        draw_theme_dropdown_menu(&ctx_ref.ctx, &layout, &st);
 
         // Section 1: Hero & About Me (Top Section)
         let stats = st.data.as_ref().map(|d| &d.stats);
@@ -174,6 +173,9 @@ pub fn main() -> Result<(), JsValue> {
         }
 
         st.max_scroll_y = computed_max_scroll;
+
+        // Render Theme Dropdown Menu Overlay if active
+        draw_theme_dropdown_menu(&ctx_ref.ctx, &layout, &st);
 
         // Render Interactive CLI Terminal Shell Modal Pop-Up Overlay if active
         if st.is_cli_modal_open {

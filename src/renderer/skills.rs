@@ -18,16 +18,16 @@ pub fn draw_skill_matrix(
     ctx.save();
 
     // 1. Render Section Header Title [TECH MATRIX & CORE PROFICIENCY]
-    ctx.set_font("12px 'Silkscreen', monospace");
+    ctx.set_font("15px 'Silkscreen', monospace");
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[TECH MATRIX & CORE PROFICIENCY]", layout.container_x, y + 16.0).unwrap_or(());
 
     if let Some(ref active_skill) = state.selected_skill {
-        let btn_x = layout.container_x + 320.0;
+        let btn_x = layout.container_x + 340.0;
         let btn_rect = crate::renderer::layout::Rect::new(btn_x, y + 2.0, 160.0, 20.0);
         let is_hovered = btn_rect.contains(state.mouse_x, state.mouse_y);
 
-        ctx.set_font("10px 'Silkscreen', monospace");
+        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         let btn_color = if is_hovered { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(btn_color);
         let btn_label = format!("[CLEAR: {} X]", active_skill.to_uppercase());
@@ -39,7 +39,7 @@ pub fn draw_skill_matrix(
     ctx.set_line_width(1.0);
     ctx.begin_path();
     ctx.set_line_dash(&js_sys::Array::of2(&4.into(), &4.into())).unwrap_or(());
-    ctx.move_to(layout.container_x + 310.0, y + 12.0);
+    ctx.move_to(layout.container_x + 330.0, y + 12.0);
     ctx.line_to(layout.container_x + layout.container_width, y + 12.0);
     ctx.stroke();
     ctx.set_line_dash(&js_sys::Array::new()).unwrap_or(());
@@ -90,16 +90,16 @@ pub fn draw_skill_matrix(
         }
 
         // Icon Badge Tag (e.g., [RS], [WA])
-        ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         ctx.set_fill_style_str(palette.primary);
         let tag_str = format!("[{}]", skill.icon_tag);
         ctx.fill_text(&tag_str, rect.x + 10.0, rect.y + 20.0).unwrap_or(());
 
         // Skill Name Title
-        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
+        ctx.set_font("14px 'Share Tech Mono', 'Fira Code', monospace");
         let name_color = if is_selected { palette.primary } else if is_hovered { palette.text_main } else { palette.text_muted };
         ctx.set_fill_style_str(name_color);
-        let tag_offset = skill.icon_tag.len() as f64 * 8.0 + 20.0;
+        let tag_offset = skill.icon_tag.len() as f64 * 8.5 + 22.0;
         ctx.fill_text(skill.name, rect.x + tag_offset + 4.0, rect.y + 20.0).unwrap_or(());
 
         // Matching Project Repos Count Badge
@@ -109,10 +109,10 @@ pub fn draw_skill_matrix(
             .map(|d| d.repos.iter().filter(|r| state.repo_matches_skill(r, skill.name)).count())
             .unwrap_or(0);
         if match_count > 0 {
-            ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+            ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
             ctx.set_fill_style_str(palette.text_muted);
             let count_str = format!("({} repos)", match_count);
-            ctx.fill_text(&count_str, rect.x + rect.width - 58.0, rect.y + 20.0).unwrap_or(());
+            ctx.fill_text(&count_str, rect.x + rect.width - 64.0, rect.y + 20.0).unwrap_or(());
         }
 
         // Progress Bar Track & Neon Fill
@@ -134,7 +134,7 @@ pub fn draw_skill_matrix(
         ctx.fill_rect(bar_x + 1.0, bar_y + 1.0, (fill_w - 2.0).max(0.0), bar_h - 2.0);
 
         // Level Percentage Indicator Text (e.g. 95%)
-        ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
+        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         let pct_color = if is_selected { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(pct_color);
         let pct_str = format!("{}%", skill.level_pct);
