@@ -20,6 +20,13 @@ pub struct Repository {
 }
 
 impl Repository {
+    pub fn formatted_platform(&self) -> &'static str {
+        match self.platform {
+            Platform::GitHub => "GitHub",
+            Platform::Codeberg => "Codeberg",
+        }
+    }
+
     pub fn get_language_color(&self) -> &'static str {
         match self.language.as_deref().unwrap_or("").to_lowercase().as_str() {
             "typescript" => "#3178C6",
