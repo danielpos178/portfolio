@@ -139,18 +139,21 @@ impl ThemePalette {
         }
     }
 
-    pub fn solarized_dark() -> Self {
+    pub fn amber_terminal() -> Self {
         Self {
-            name: "SOLARIZED",
-            primary: "#B58900",
-            secondary: "#CB4B16",
-            background: "#002B36",
-            panel_bg: "#073642",
-            border: "#586E75",
-            text_main: "#FDF6E3",
-            text_muted: "#839496",
-            primary_rgb: Rgb::new(181, 137, 0),
-            border_rgb: Rgb::new(88, 110, 117),
+            name: "AMBER CRT",
+            primary: "#FFB000",
+            secondary: "#FFCC00",
+            accent: "#FFA000",
+            background: "#070707",
+            panel_bg: "#121212",
+            border: "#332400",
+            text_main: "#FFB000",
+            text_muted: "#996A00",
+            scanline: "rgba(255, 176, 0, 0.05)",
+            grid_line: "rgba(255, 176, 0, 0.08)",
+            primary_rgb: Rgb::new(255, 176, 0),
+            border_rgb: Rgb::new(51, 36, 0),
         }
     }
 
