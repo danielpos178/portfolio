@@ -96,7 +96,12 @@ pub fn draw_pixel_workstation(
     // Monitor Screen Hover Glow Overlay
     let layout = crate::renderer::layout::LayoutConfig::calculate(_state.viewport_width, _state.viewport_height);
     let mon_rect = crate::renderer::layout::Rect::new(layout.monitor_rect.x, layout.monitor_rect.y - _state.scroll_y, layout.monitor_rect.width, layout.monitor_rect.height);
-    if mon_rect.contains(_state.mouse_x, _state.mouse_y) {
+    let y_nav = layout.nav_rect.y - _state.scroll_y;
+    let menu_y = y_nav + layout.nav_theme_rect.height + 4.0;
+    let menu_rect = crate::renderer::layout::Rect::new(layout.nav_theme_rect.x, menu_y, 165.0, 5.0 * 28.0 + 8.0);
+    let is_menu_hovered = _state.is_theme_menu_open && menu_rect.contains(_state.mouse_x, _state.mouse_y);
+
+    if !is_menu_hovered && mon_rect.contains(_state.mouse_x, _state.mouse_y) {
         let palette = _state.active_palette();
         ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(2.0);
