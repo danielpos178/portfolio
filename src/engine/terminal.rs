@@ -448,13 +448,26 @@ impl TerminalShell {
         self.is_matrix_active = false;
     }
 
-    pub fn exec_date(&mut self, _frame_count: u64) {
-        #[cfg(target_arch = "wasm32")]
-        let date_str = String::from(js_sys::Date::new_0().to_utc_string());
-        #[cfg(not(target_arch = "wasm32"))]
-        let date_str = "Fri Jul 31 17:48:23 UTC 2026".to_string();
+    pub fn exec_date(&mut self, args: &str, _frame_count: u64) {
+        let utc = args.contains("-u") || args.contains("--utc");
 
-        self.output_history.push(ShellOutputLine::new(date_str, OutputType::Info));
+        #[cfg(target_arch = "wasm32")]
+        let raw = if utc {
+            String::from(js_sys::Date::new_0().to_utc_string())
+        } else {
+            String::from(js_sys::Date::new_0().to_string())
+        };
+
+        #[cfg(not(target_arch = "wasm32"))]
+        let raw = if utc {
+            "Fri, 31 Jul 2026 18:04:43 GMT".to_string()
+        } else {
+            "Fri Jul 31 2026 18:04:43 GMT+0300 (Eastern European Summer Time)".to_string()
+        };
+
+        let formatted = raw.replace(',', "").replace("GMT", "UTC");
+
+        self.output_history.push(ShellOutputLine::new(formatted, OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
@@ -613,7 +626,7 @@ impl TerminalShell {
                 TerminalAction::None
             }
             "date" => {
-                self.exec_date(frame_count);
+                self.exec_date(&args, frame_count);
                 TerminalAction::None
             }
             "uptime" => {
