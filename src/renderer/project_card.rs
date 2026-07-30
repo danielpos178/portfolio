@@ -17,9 +17,8 @@ pub fn draw_project_card(
     let palette = state.active_palette();
     ctx.save();
 
-    let is_skill_matched = state
-        .hovered_skill
-        .as_deref()
+    let active_skill = state.hovered_skill.as_deref().or(state.selected_skill.as_deref());
+    let is_skill_matched = active_skill
         .map(|s| state.repo_matches_skill(repo, s))
         .unwrap_or(false);
 
@@ -117,7 +116,7 @@ pub fn draw_project_card(
 
     // Matching Skill Tag Badge (e.g., #RUST)
     if is_skill_matched {
-        if let Some(ref skill_name) = state.hovered_skill {
+        if let Some(skill_name) = active_skill {
             ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
             ctx.set_fill_style_str(palette.secondary);
             let tag_str = format!("#{}", skill_name.to_uppercase());
