@@ -167,6 +167,19 @@ impl AppState {
         crate::renderer::palette::ThemePalette::get(self.current_theme)
     }
 
+    pub fn cycle_theme(&mut self) {
+        self.current_theme = self.current_theme.next();
+    }
+
+    pub fn set_theme(&mut self, theme: crate::renderer::palette::ThemePreset) {
+        self.current_theme = theme;
+        self.is_theme_menu_open = false;
+    }
+
+    pub fn toggle_theme_menu(&mut self) {
+        self.is_theme_menu_open = !self.is_theme_menu_open;
+    }
+
     pub fn push_search_char(&mut self, ch: char) {
         if self.search_query.len() < 50 {
             self.search_query.push(ch);
