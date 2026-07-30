@@ -115,7 +115,7 @@ pub fn draw_cli_terminal_modal(
     ctx.stroke_rect(modal_rect.x, modal_rect.y, modal_rect.width, modal_rect.height);
     ctx.set_shadow_blur(0.0);
 
-    let total_content_height = (state.terminal_shell.output_history.len() + 2) as f64 * 18.0;
+    let total_content_height = (state.terminal_shell.output_history.len() + 1) as f64 * 18.0 + 24.0;
 
     ctx.restore();
     total_content_height
