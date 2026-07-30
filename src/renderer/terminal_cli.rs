@@ -62,8 +62,14 @@ pub fn draw_cli_terminal_modal(
 
     ctx.set_font("12px 'Fira Code', monospace");
 
+    // Clip output rendering to the terminal content region below the title bar
+    ctx.save();
+    ctx.begin_path();
+    ctx.rect(modal_rect.x + 2.0, modal_rect.y + 34.0, modal_rect.width - 4.0, modal_rect.height - 38.0);
+    ctx.clip();
+
     for line in &state.terminal_shell.output_history {
-        if curr_y + line_height >= modal_rect.y + 36.0 && curr_y <= modal_rect.y + modal_rect.height - 30.0 {
+        if curr_y + line_height >= modal_rect.y + 30.0 && curr_y <= modal_rect.y + modal_rect.height - 10.0 {
             let color = match line.line_type {
                 crate::engine::terminal::OutputType::Banner => palette.primary,
                 crate::engine::terminal::OutputType::Command => palette.secondary,
@@ -80,8 +86,8 @@ pub fn draw_cli_terminal_modal(
     }
 
     // 5. Render Active Input Prompt Line
-    let prompt_y = (curr_y).min(modal_rect.y + modal_rect.height - 12.0);
-    if prompt_y >= modal_rect.y + 36.0 && prompt_y <= modal_rect.y + modal_rect.height - 10.0 {
+    let prompt_y = curr_y;
+    if prompt_y >= modal_rect.y + 30.0 && prompt_y <= modal_rect.y + modal_rect.height - 10.0 {
         let prefix = state.terminal_shell.prompt_prefix();
         ctx.set_fill_style_str(palette.primary);
         ctx.fill_text(&prefix, modal_rect.x + 16.0, prompt_y).unwrap_or(());
@@ -97,6 +103,8 @@ pub fn draw_cli_terminal_modal(
             ctx.fill_rect(cursor_x + 1.0, prompt_y - 12.0, 7.0, 14.0);
         }
     }
+
+    ctx.restore();
 
     // Cyberpunk border stroke & neon shadow blur
     ctx.set_stroke_style_str(palette.primary);
