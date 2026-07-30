@@ -210,6 +210,9 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                 st.close_modal();
                 js_close_readme_modal();
             }
+        } else if (key == "t" || key == "T") && !st.is_search_focused && st.active_modal_repo.is_none() {
+            st.cycle_theme();
+            st.sound_engine.play_tab_switch();
         } else if (key == "m" || key == "M") && !st.is_search_focused {
             st.toggle_audio();
             st.sound_engine.play_click_sound();
