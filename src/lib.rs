@@ -115,7 +115,7 @@ pub fn main() -> Result<(), JsValue> {
         } else if layout.nav_email_rect.contains(st.mouse_x, st.mouse_y) {
             nav_hover = NavHover::Email;
         }
-        draw_top_nav(&ctx_ref.ctx, &layout, st.scroll_y, nav_hover, st.is_audio_muted(), st.frame_count);
+        draw_top_nav(&ctx_ref.ctx, &layout, nav_hover, st.is_audio_muted(), &st);
 
         // Section 1: Hero & About Me (Top Section)
         let stats = st.data.as_ref().map(|d| &d.stats);
@@ -132,7 +132,7 @@ pub fn main() -> Result<(), JsValue> {
         draw_skill_matrix(&ctx_ref.ctx, &layout, &st);
 
         // Section 3: Projects Showcase (Bottom Section)
-        draw_projects_header(&ctx_ref.ctx, &layout, st.scroll_y);
+        draw_projects_header(&ctx_ref.ctx, &layout, &st);
 
         let mut computed_max_scroll = 0.0;
 
@@ -145,7 +145,7 @@ pub fn main() -> Result<(), JsValue> {
                 &ctx_ref.ctx,
                 &layout.filter_tabs_rect,
                 st.active_filter,
-                st.scroll_y,
+                &st,
                 all_count,
                 gh_count,
                 cb_count,

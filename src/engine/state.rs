@@ -25,6 +25,10 @@ pub struct AppState {
     pub hovered_skill: Option<String>,
     pub selected_skill: Option<String>,
 
+    // Dynamic Theme Preset State
+    pub current_theme: crate::renderer::palette::ThemePreset,
+    pub is_theme_menu_open: bool,
+
     // Interactive CLI Terminal Shell State
     pub terminal_shell: crate::engine::terminal::TerminalShell,
     pub is_cli_modal_open: bool,
@@ -87,6 +91,8 @@ impl AppState {
             is_sort_menu_open: false,
             hovered_skill: None,
             selected_skill: None,
+            current_theme: crate::renderer::palette::ThemePreset::SynthwaveOrange,
+            is_theme_menu_open: false,
             terminal_shell: crate::engine::terminal::TerminalShell::new(),
             is_cli_modal_open: false,
             cli_modal_scroll_y: 0.0,
@@ -155,6 +161,10 @@ impl AppState {
 
     pub fn is_audio_muted(&self) -> bool {
         self.sound_engine.is_muted()
+    }
+
+    pub fn active_palette(&self) -> crate::renderer::palette::ThemePalette {
+        crate::renderer::palette::ThemePalette::get(self.current_theme)
     }
 
     pub fn push_search_char(&mut self, ch: char) {
