@@ -346,16 +346,24 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
-    pub fn exec_neofetch(&mut self) {
+    pub fn exec_neofetch(&mut self, frame_count: u64, repo_count: usize) {
+        let total_sec = frame_count / 60;
+        let hours = total_sec / 3600;
+        let mins = (total_sec % 3600) / 60;
+        let secs = total_sec % 60;
+        let uptime_formatted = format!("{:02}h {:02}m {:02}s", hours, mins, secs);
+
         self.output_history.push(ShellOutputLine::new("         .---.        daniel@portfolio-wasm", OutputType::Banner));
         self.output_history.push(ShellOutputLine::new("        /     \\       ---------------------", OutputType::Banner));
-        self.output_history.push(ShellOutputLine::new("       |  RUST |      OS: Portfolio Synthwave OS (WASM)", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("       |  WASM |      Kernel: rustc 1.80+ (wasm32-unknown-unknown)", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("        \\     /       Uptime: 60 FPS Render Tick Loop", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("         `---'        Shell: Portfolio WASM CLI (v2.4)", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("                      Display: HTML5 2D Canvas Context", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("                      Audio: Web Audio API (Chiptune Synth)", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("                      Memory: 0 Allocations / Frame Tick", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("       |  RUST |      OS: Portfolio Synthwave OS (v2.4-WASM)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("       |  WASM |      Host: HTML5 2D Canvas Context", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("        \\     /       Kernel: Rust 1.80+ (wasm32-unknown-unknown)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new(format!("         `---'        Uptime: {}", uptime_formatted), OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("                      Shell: WASM Interactive Shell", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("                      Terminal: xterm-256color (WASM Modal)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new(format!("                      Packages: 5 Files, {} Repositories", repo_count), OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("                      Memory: Zero-Allocation Render Loop", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("                      Palette: ███ ███ ███ ███ ███ ███", OutputType::Success));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
@@ -491,26 +499,50 @@ impl TerminalShell {
 
     pub fn exec_ping(&mut self, host: &str) {
         let target = if host.trim().is_empty() { "github.com" } else { host.trim() };
-        self.output_history.push(ShellOutputLine::new(format!("PING {} (127.0.0.1) 56(84) bytes of data.", target), OutputType::Info));
-        self.output_history.push(ShellOutputLine::new(format!("64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=1.42 ms"), OutputType::Success));
-        self.output_history.push(ShellOutputLine::new(format!("64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.98 ms"), OutputType::Success));
-        self.output_history.push(ShellOutputLine::new(format!("64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=1.15 ms"), OutputType::Success));
-        self.output_history.push(ShellOutputLine::new(format!("--- {} ping statistics --- 3 packets transmitted, 0% packet loss", target), OutputType::Banner));
+        let ip = match target.to_lowercase().as_str() {
+            "github.com" | "www.github.com" => "140.82.121.4",
+            "codeberg.org" | "www.codeberg.org" => "217.197.91.145",
+            "localhost" | "127.0.0.1" => "127.0.0.1",
+            "google.com" | "www.google.com" => "142.250.190.46",
+            "rust-lang.org" | "www.rust-lang.org" => "13.225.103.111",
+            _ => "192.168.1.104",
+        };
+
+        self.output_history.push(ShellOutputLine::new(format!("PING {} ({}) 56(84) bytes of data.", target, ip), OutputType::Info));
+        self.output_history.push(ShellOutputLine::new(format!("64 bytes from {}: icmp_seq=1 ttl=64 time=1.42 ms", ip), OutputType::Success));
+        self.output_history.push(ShellOutputLine::new(format!("64 bytes from {}: icmp_seq=2 ttl=64 time=0.98 ms", ip), OutputType::Success));
+        self.output_history.push(ShellOutputLine::new(format!("64 bytes from {}: icmp_seq=3 ttl=64 time=1.15 ms", ip), OutputType::Success));
+        self.output_history.push(ShellOutputLine::new(format!("--- {} ping statistics ---", target), OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("3 packets transmitted, 3 received, 0% packet loss, time 2003ms", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("rtt min/avg/max/mdev = 0.980/1.183/1.420/0.181 ms", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
     pub fn exec_sudo(&mut self, cmd: &str) {
         let action = if cmd.trim().is_empty() { "su" } else { cmd.trim() };
-        self.output_history.push(ShellOutputLine::new(format!("[sudo] password for daniel: *********"), OutputType::Prompt));
-        self.output_history.push(ShellOutputLine::new(format!("User daniel is not in the sudoers file. This incident will be reported."), OutputType::Error));
-        self.output_history.push(ShellOutputLine::new(format!("Denied execution of '{}'. Permission 0400.", action), OutputType::Warning));
+        self.output_history.push(ShellOutputLine::new("[sudo] password for daniel: *********", OutputType::Prompt));
+        self.output_history.push(ShellOutputLine::new("User daniel is not in the sudoers file. This incident will be reported.", OutputType::Error));
+        self.output_history.push(ShellOutputLine::new(format!("Access denied: root privilege required for '{}'.", action), OutputType::Warning));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
-    pub fn exec_history(&mut self) {
+    pub fn exec_history(&mut self, args: &str) {
+        let trimmed = args.trim();
+        if trimmed == "-c" || trimmed == "--clear" {
+            self.command_history.clear();
+            self.history_index = None;
+            self.output_history.push(ShellOutputLine::new("Cleared command history buffer.", OutputType::Success));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            return;
+        }
+
         self.output_history.push(ShellOutputLine::new("COMMAND HISTORY:", OutputType::Banner));
-        for (i, h) in self.command_history.iter().enumerate() {
-            self.output_history.push(ShellOutputLine::new(format!("  {:3}  {}", i + 1, h), OutputType::Info));
+        if self.command_history.is_empty() {
+            self.output_history.push(ShellOutputLine::new("  (history is empty)", OutputType::Info));
+        } else {
+            for (i, h) in self.command_history.iter().enumerate() {
+                self.output_history.push(ShellOutputLine::new(format!("  {:3}  {}", i + 1, h), OutputType::Info));
+            }
         }
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
@@ -569,7 +601,7 @@ impl TerminalShell {
                 TerminalAction::None
             }
             "neofetch" | "fetch" => {
-                self.exec_neofetch();
+                self.exec_neofetch(frame_count, repos.len());
                 TerminalAction::None
             }
             "skills" => {
@@ -601,7 +633,7 @@ impl TerminalShell {
                 TerminalAction::None
             }
             "history" => {
-                self.exec_history();
+                self.exec_history(&args);
                 TerminalAction::None
             }
             "matrix" => {
