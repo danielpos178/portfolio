@@ -297,6 +297,7 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
                 let repos: Vec<_> = st.data.as_ref().map(|d| d.repos.clone()).unwrap_or_default();
                 let current_theme = st.current_theme;
                 st.sound_engine.play_click_sound();
+                st.cli_modal_should_scroll_to_bottom = true;
                 let action = st.terminal_shell.execute_current_command(frame_count, &repos, current_theme);
                 match action {
                     crate::engine::terminal::TerminalAction::Exit => {

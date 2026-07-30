@@ -34,6 +34,7 @@ pub struct AppState {
     pub is_cli_modal_open: bool,
     pub cli_modal_scroll_y: f64,
     pub cli_modal_max_scroll_y: f64,
+    pub cli_modal_should_scroll_to_bottom: bool,
 
     // Hover & Interaction State
     pub is_hovering: bool,
@@ -100,6 +101,7 @@ impl AppState {
             is_cli_modal_open: false,
             cli_modal_scroll_y: 0.0,
             cli_modal_max_scroll_y: 0.0,
+            cli_modal_should_scroll_to_bottom: true,
             is_hovering: false,
             sound_engine: SoundEngine::new(),
             active_modal_repo: None,
@@ -135,6 +137,7 @@ impl AppState {
         self.is_cli_modal_open = true;
         self.cli_modal_scroll_y = 0.0;
         self.cli_modal_max_scroll_y = 0.0;
+        self.cli_modal_should_scroll_to_bottom = true;
     }
 
     pub fn close_cli_terminal(&mut self) {
