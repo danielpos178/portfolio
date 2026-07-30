@@ -39,6 +39,7 @@ pub struct TerminalShell {
     pub command_history: Vec<String>,
     pub history_index: Option<usize>,
     pub is_matrix_active: bool,
+    pub current_dir: String,
 }
 
 impl TerminalShell {
@@ -49,6 +50,7 @@ impl TerminalShell {
             command_history: Vec::new(),
             history_index: None,
             is_matrix_active: false,
+            current_dir: "~".to_string(),
         };
 
         shell.add_welcome_banner();
@@ -63,8 +65,8 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
-    pub fn prompt_prefix(&self) -> &'static str {
-        "daniel@portfolio:~$ "
+    pub fn prompt_prefix(&self) -> String {
+        format!("daniel@portfolio:{}$ ", self.current_dir)
     }
 
     pub fn push_history(&mut self, cmd: String) {
@@ -118,7 +120,7 @@ impl TerminalShell {
     pub fn auto_complete(&mut self) {
         let trimmed = self.input_buffer.trim_start();
         let commands = [
-            "help", "ls", "cat", "open", "view", "whoami", "neofetch", "skills", "theme",
+            "help", "ls", "dir", "cd", "pwd", "cat", "open", "view", "whoami", "neofetch", "skills", "theme",
             "matrix", "clear", "date", "echo", "ping", "sudo", "history", "exit",
         ];
         let files = ["skills.txt", "about.txt", "contact.txt", "readme.md", "projects/"];
@@ -128,6 +130,14 @@ impl TerminalShell {
             for f in files {
                 if f.starts_with(arg) {
                     self.input_buffer = format!("cat {}", f);
+                    return;
+                }
+            }
+        } else if trimmed.starts_with("cd ") {
+            let arg = &trimmed[3..];
+            for d in ["projects/", "..", "~", "/"] {
+                if d.starts_with(arg) {
+                    self.input_buffer = format!("cd {}", d);
                     return;
                 }
             }
@@ -154,6 +164,8 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("AVAILABLE SYSTEM COMMANDS:", OutputType::Banner));
         self.output_history.push(ShellOutputLine::new("  help         - Display this command reference table", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  ls / dir     - List virtual filesystem contents & projects", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  cd <dir>     - Change current virtual directory (~, projects, ..)", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  pwd          - Print absolute working directory path", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  cat <file>   - Read file content or project README in shell", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  open <repo>  - Open project modal preview in workspace UI", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  whoami       - Display developer bio & role identity", OutputType::Info));
@@ -168,6 +180,102 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("  sudo <cmd>   - Execute command with root privileges", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  history      - View recent command history list", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  exit / quit  - Close CLI terminal modal", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
+
+    pub fn exec_pwd(&mut self) {
+        let abs_path = if self.current_dir == "~" {
+            "/home/daniel"
+        } else {
+            "/home/daniel/projects"
+        };
+        self.output_history.push(ShellOutputLine::new(abs_path, OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
+
+    pub fn exec_cd(&mut self, target: &str) {
+        let path = target.trim();
+        if path.is_empty() || path == "~" || path == "/" || path == "/home/daniel" {
+            self.current_dir = "~".to_string();
+            return;
+        }
+
+        let clean_path = path.trim_end_matches('/');
+        match clean_path {
+            "projects" | "./projects" | "~/projects" | "/home/daniel/projects" => {
+                self.current_dir = "~/projects".to_string();
+            }
+            ".." => {
+                if self.current_dir == "~/projects" {
+                    self.current_dir = "~".to_string();
+                }
+            }
+            "." => {}
+            "about.txt" | "skills.txt" | "contact.txt" | "readme.md" => {
+                self.output_history.push(ShellOutputLine::new(format!("bash: cd: {}: Not a directory", path), OutputType::Error));
+                self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            }
+            other => {
+                self.output_history.push(ShellOutputLine::new(format!("bash: cd: {}: No such file or directory", other), OutputType::Error));
+                self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            }
+        }
+    }
+
+    pub fn exec_ls(&mut self, args: &str, repos: &[crate::data::models::Repository]) {
+        let parts: Vec<&str> = args.split_whitespace().collect();
+        let long_format = parts.iter().any(|&p| p == "-l" || p == "-la" || p == "-al" || p == "-ll");
+        let non_flag_target = parts.iter().find(|&&p| !p.starts_with('-')).copied().unwrap_or("");
+
+        let target_dir = if non_flag_target.is_empty() {
+            self.current_dir.as_str()
+        } else if non_flag_target == "projects" || non_flag_target == "projects/" || non_flag_target == "./projects" {
+            "~/projects"
+        } else if non_flag_target == "." {
+            self.current_dir.as_str()
+        } else if non_flag_target == ".." {
+            "~"
+        } else if ["about.txt", "skills.txt", "contact.txt", "readme.md"].contains(&non_flag_target) {
+            if long_format {
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  1 daniel daniel 1024 Jul 31 17:48 ".to_string() + non_flag_target, OutputType::Info));
+            } else {
+                self.output_history.push(ShellOutputLine::new(non_flag_target, OutputType::Info));
+            }
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            return;
+        } else {
+            self.output_history.push(ShellOutputLine::new(format!("ls: cannot access '{}': No such file or directory", non_flag_target), OutputType::Error));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            return;
+        };
+
+        if target_dir == "~" {
+            self.output_history.push(ShellOutputLine::new("DIRECTORY LISTING (~/):", OutputType::Banner));
+            if long_format {
+                self.output_history.push(ShellOutputLine::new("  drwxr-xr-x  2 daniel daniel 4096 Jul 31 17:48  projects/", OutputType::Success));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  1 daniel daniel 1024 Jul 31 17:48  about.txt", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  1 daniel daniel 2048 Jul 31 17:48  skills.txt", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  1 daniel daniel  512 Jul 31 17:48  contact.txt", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  1 daniel daniel 4096 Jul 31 17:48  readme.md", OutputType::Info));
+            } else {
+                self.output_history.push(ShellOutputLine::new("  drwxr-xr-x  projects/   (All portfolio repositories)", OutputType::Success));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  about.txt   (Developer identity & bio)", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  skills.txt  (Technical proficiency table)", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  contact.txt (Social links & contact info)", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("  -rw-r--r--  readme.md   (System architecture spec)", OutputType::Info));
+            }
+        } else if target_dir == "~/projects" {
+            self.output_history.push(ShellOutputLine::new("REPOSITORIES CATALOG (~/projects/):", OutputType::Banner));
+            for r in repos.iter() {
+                let lang = r.language.as_deref().unwrap_or("General");
+                let line = if long_format {
+                    format!("  -rw-r--r--  1 daniel daniel 4096 Jul 31 17:48  {:<22} [{}] (★ {} | ⑂ {})", r.name, r.formatted_platform(), r.stars, r.forks)
+                } else {
+                    format!("  - [{}] {:<22} ({})  ★ {} | ⑂ {}", r.formatted_platform(), r.name, lang, r.stars, r.forks)
+                };
+                self.output_history.push(ShellOutputLine::new(line, OutputType::Info));
+            }
+        }
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
@@ -251,27 +359,7 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
-    pub fn exec_ls(&mut self, repos: &[crate::data::models::Repository]) {
-        self.output_history.push(ShellOutputLine::new("DIRECTORY LISTING (~/):", OutputType::Banner));
-        self.output_history.push(ShellOutputLine::new("  drwxr-xr-x  projects/   (All portfolio repositories)", OutputType::Success));
-        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  about.txt   (Developer identity & bio)", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  skills.txt  (Technical proficiency table)", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  contact.txt (Social links & contact info)", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("  -rw-r--r--  readme.md   (System architecture spec)", OutputType::Info));
 
-        if !repos.is_empty() {
-            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
-            self.output_history.push(ShellOutputLine::new("REPOSITORIES (projects/):", OutputType::Banner));
-            for r in repos.iter().take(8) {
-                let line = format!("  - [{}] {} ({})", r.formatted_platform(), r.name, r.language.as_deref().unwrap_or("General"));
-                self.output_history.push(ShellOutputLine::new(line, OutputType::Info));
-            }
-            if repos.len() > 8 {
-                self.output_history.push(ShellOutputLine::new(format!("  ... and {} more projects.", repos.len() - 8), OutputType::Warning));
-            }
-        }
-        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
-    }
 
     pub fn exec_cat(&mut self, filename: &str, repos: &[crate::data::models::Repository]) {
         let name_clean = filename.trim().to_lowercase();
@@ -404,7 +492,15 @@ impl TerminalShell {
                 TerminalAction::None
             }
             "ls" | "dir" => {
-                self.exec_ls(repos);
+                self.exec_ls(&args, repos);
+                TerminalAction::None
+            }
+            "cd" => {
+                self.exec_cd(&args);
+                TerminalAction::None
+            }
+            "pwd" => {
+                self.exec_pwd();
                 TerminalAction::None
             }
             "cat" => {

@@ -84,7 +84,7 @@ pub fn draw_cli_terminal_modal(
     if prompt_y >= modal_rect.y + 36.0 && prompt_y <= modal_rect.y + modal_rect.height - 10.0 {
         let prefix = state.terminal_shell.prompt_prefix();
         ctx.set_fill_style_str(palette.primary);
-        ctx.fill_text(prefix, modal_rect.x + 16.0, prompt_y).unwrap_or(());
+        ctx.fill_text(&prefix, modal_rect.x + 16.0, prompt_y).unwrap_or(());
 
         let prefix_w = prefix.len() as f64 * 7.2;
         ctx.set_fill_style_str(palette.text_main);
