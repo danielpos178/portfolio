@@ -121,18 +121,21 @@ impl ThemePalette {
         }
     }
 
-    pub fn matrix_green() -> Self {
+    pub fn dracula_dusk() -> Self {
         Self {
-            name: "MATRIX",
-            primary: "#00FF66",
-            secondary: "#00CC44",
-            background: "#0D0208",
-            panel_bg: "#001100",
-            border: "#003300",
-            text_main: "#00FF66",
-            text_muted: "#008833",
-            primary_rgb: Rgb::new(0, 255, 102),
-            border_rgb: Rgb::new(0, 51, 0),
+            name: "DRACULA DUSK",
+            primary: "#BD93F9",
+            secondary: "#FF79C6",
+            accent: "#8BE9FD",
+            background: "#21222C",
+            panel_bg: "#282A36",
+            border: "#44475A",
+            text_main: "#F8F8F2",
+            text_muted: "#6272A4",
+            scanline: "rgba(189, 147, 249, 0.03)",
+            grid_line: "rgba(255, 121, 198, 0.07)",
+            primary_rgb: Rgb::new(189, 147, 249),
+            border_rgb: Rgb::new(68, 71, 90),
         }
     }
 
