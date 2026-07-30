@@ -10,7 +10,7 @@ pub fn draw_grid(ctx: &CanvasRenderingContext2d, state: &AppState) {
 
     ctx.save();
     let grid_size = 40.0;
-    let grid_color = palette.primary_rgb.to_rgba_string(0.04);
+    let grid_color = palette.primary_rgb.to_rgba_string(0.06);
     ctx.set_stroke_style_str(&grid_color);
     ctx.set_line_width(1.0);
 
@@ -42,7 +42,7 @@ pub fn draw_grid(ctx: &CanvasRenderingContext2d, state: &AppState) {
 pub fn draw_scanlines(ctx: &CanvasRenderingContext2d, state: &AppState) {
     let palette = state.active_palette();
     ctx.save();
-    ctx.set_fill_style_str(&palette.primary_rgb.to_rgba_string(0.015));
+    ctx.set_fill_style_str(palette.scanline);
 
     let scanline_gap = 4.0;
     let mut y = 0.0;

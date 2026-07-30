@@ -1,7 +1,6 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::data::models::{Platform, Repository};
 use crate::engine::state::AppState;
-use crate::renderer::palette::{COLOR_PRIMARY, COLOR_TEXT_MUTED};
 
 pub fn resolve_relative_url(repo: &Repository, raw_url: &str) -> String {
     if raw_url.starts_with("http://") || raw_url.starts_with("https://") || raw_url.starts_with("data:") {
@@ -113,10 +112,10 @@ pub fn draw_terminal_modal(
         ctx.set_fill_style_str("#FF5F56");
         ctx.fill_text(err_msg, body_x, my + 100.0).unwrap_or(());
 
-        ctx.set_fill_style_str(COLOR_TEXT_MUTED);
+        ctx.set_fill_style_str(palette.text_muted);
         ctx.fill_text("Showing repository default description:", body_x, my + 130.0).unwrap_or(());
 
-        ctx.set_fill_style_str("#E0E0E0");
+        ctx.set_fill_style_str(palette.text_main);
         let desc = repo.description.as_deref().unwrap_or("No description available.");
         ctx.fill_text(desc, body_x, my + 155.0).unwrap_or(());
 
@@ -160,7 +159,7 @@ pub fn draw_terminal_modal(
                 let resolved = resolve_relative_url(repo, img_url);
 
                 ctx.set_font("12px 'Fira Code', monospace");
-                ctx.set_fill_style_str(COLOR_PRIMARY);
+                ctx.set_fill_style_str(palette.primary);
                 ctx.fill_text(&format!("► [IMAGE ASSET: {}]", resolved), body_x, current_y)
                     .unwrap_or(());
                 current_y += 24.0;
@@ -193,11 +192,11 @@ pub fn draw_terminal_modal(
             }
 
             if in_code_block {
-                ctx.set_fill_style_str("#04070D");
+                ctx.set_fill_style_str(palette.background);
                 ctx.fill_rect(body_x, current_y - 14.0, body_max_w, 20.0);
 
                 ctx.set_font("12px 'Fira Code', monospace");
-                ctx.set_fill_style_str("#89E051");
+                ctx.set_fill_style_str(palette.secondary);
                 ctx.fill_text(line, body_x + 8.0, current_y).unwrap_or(());
                 current_y += 20.0;
                 continue;
@@ -205,28 +204,28 @@ pub fn draw_terminal_modal(
 
             if trimmed.starts_with("# ") {
                 ctx.set_font("15px 'Silkscreen', monospace");
-                ctx.set_fill_style_str(COLOR_PRIMARY);
+                ctx.set_fill_style_str(palette.primary);
                 ctx.fill_text(&line[2..], body_x, current_y).unwrap_or(());
                 current_y += 28.0;
             } else if trimmed.starts_with("## ") {
                 ctx.set_font("14px 'Fira Code', monospace");
-                ctx.set_fill_style_str(COLOR_PRIMARY);
+                ctx.set_fill_style_str(palette.primary);
                 ctx.fill_text(&line[3..], body_x, current_y).unwrap_or(());
                 current_y += 24.0;
             } else if trimmed.starts_with("### ") {
                 ctx.set_font("13px 'Fira Code', monospace");
-                ctx.set_fill_style_str("#3A90FF");
+                ctx.set_fill_style_str(palette.secondary);
                 ctx.fill_text(&line[4..], body_x, current_y).unwrap_or(());
                 current_y += 22.0;
             } else if trimmed.starts_with("- ") || trimmed.starts_with("* ") {
                 ctx.set_font("12px 'Fira Code', monospace");
-                ctx.set_fill_style_str("#E0E0E0");
+                ctx.set_fill_style_str(palette.text_main);
                 let bullet_text = format!("► {}", &line[2..]);
                 ctx.fill_text(&bullet_text, body_x + 12.0, current_y).unwrap_or(());
                 current_y += 20.0;
             } else if !trimmed.is_empty() {
                 ctx.set_font("12px 'Fira Code', monospace");
-                ctx.set_fill_style_str("#E0E0E0");
+                ctx.set_fill_style_str(palette.text_main);
 
                 let max_chars = (body_max_w / 7.5) as usize;
                 if line.len() > max_chars {

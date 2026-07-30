@@ -33,7 +33,7 @@ pub fn draw_filter_tabs(
     for (tab_rect, filter_type, label, accent_color) in tabs {
         let is_active = active_filter == filter_type;
 
-        ctx.set_fill_style_str(if is_active { "#1E1B2E" } else { palette.panel_bg });
+        ctx.set_fill_style_str(if is_active { palette.border } else { palette.panel_bg });
         ctx.fill_rect(tab_rect.x, tab_rect.y, tab_rect.width, tab_rect.height);
 
         if is_active {

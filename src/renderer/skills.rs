@@ -59,9 +59,9 @@ pub fn draw_skill_matrix(
 
         // Fill skill card panel
         let bg_color = if is_selected {
-            "#1E1B2E"
+            palette.border
         } else if is_hovered {
-            "#151622"
+            palette.panel_bg
         } else {
             palette.panel_bg
         };

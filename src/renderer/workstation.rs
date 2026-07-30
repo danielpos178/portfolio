@@ -91,16 +91,18 @@ pub fn draw_pixel_workstation(
     let layout = crate::renderer::layout::LayoutConfig::calculate(_state.viewport_width, _state.viewport_height);
     let mon_rect = crate::renderer::layout::Rect::new(layout.monitor_rect.x, layout.monitor_rect.y - _state.scroll_y, layout.monitor_rect.width, layout.monitor_rect.height);
     if mon_rect.contains(_state.mouse_x, _state.mouse_y) {
-        ctx.set_stroke_style_str("#00F0FF");
+        let palette = _state.active_palette();
+        ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(2.0);
-        ctx.set_shadow_color("rgba(0, 240, 255, 0.6)");
+        let shadow_str = palette.primary_rgb.to_rgba_string(0.6);
+        ctx.set_shadow_color(&shadow_str);
         ctx.set_shadow_blur(16.0);
         ctx.stroke_rect(mon_rect.x, mon_rect.y, mon_rect.width, mon_rect.height);
         ctx.set_shadow_blur(0.0);
 
         // Retro Tooltip Prompt Banner
         ctx.set_font("10px 'Silkscreen', monospace");
-        ctx.set_fill_style_str("#00F0FF");
+        ctx.set_fill_style_str(palette.primary);
         ctx.fill_text("[CLICK MONITOR FOR CLI TERMINAL]", mon_rect.x + 10.0, mon_rect.y - 8.0).unwrap_or(());
     }
 

@@ -23,20 +23,22 @@ pub fn draw_project_card(
         .map(|s| state.repo_matches_skill(repo, s))
         .unwrap_or(false);
 
-    // Card background panel (Deep Charcoal)
-    ctx.set_fill_style_str(if is_skill_matched { "#181B28" } else { palette.panel_bg });
+    // Card background panel
+    ctx.set_fill_style_str(if is_skill_matched { palette.border } else { palette.panel_bg });
     ctx.fill_rect(rect.x, rect.y, rect.width, rect.height);
 
-    // Border line & safety orange / cyan glow highlight
+    // Border line & primary / secondary glow highlight
     if is_hovered {
         ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(2.0);
-        ctx.set_shadow_color("rgba(255, 102, 0, 0.4)");
+        let shadow_str = palette.primary_rgb.to_rgba_string(0.4);
+        ctx.set_shadow_color(&shadow_str);
         ctx.set_shadow_blur(14.0);
     } else if is_skill_matched {
         ctx.set_stroke_style_str(palette.secondary);
         ctx.set_line_width(1.5);
-        ctx.set_shadow_color("rgba(0, 240, 255, 0.4)");
+        let shadow_str = palette.primary_rgb.to_rgba_string(0.3);
+        ctx.set_shadow_color(&shadow_str);
         ctx.set_shadow_blur(10.0);
     } else {
         ctx.set_stroke_style_str(palette.border);
@@ -146,7 +148,8 @@ pub fn draw_project_card(
     let btn_y = rect.y + rect.height - btn_h - 10.0;
 
     if is_hovered {
-        ctx.set_fill_style_str("rgba(255, 102, 0, 0.15)");
+        let hover_bg = palette.primary_rgb.to_rgba_string(0.15);
+        ctx.set_fill_style_str(&hover_bg);
         ctx.fill_rect(btn_x, btn_y, btn_w, btn_h);
         ctx.set_stroke_style_str(palette.primary);
         ctx.set_line_width(1.5);

@@ -2,7 +2,6 @@ use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
 
 use crate::renderer::layout::Rect;
-use crate::renderer::palette::{COLOR_BORDER, COLOR_PRIMARY};
 
 pub fn draw_cli_terminal_modal(
     ctx: &CanvasRenderingContext2d,
@@ -25,9 +24,11 @@ pub fn draw_cli_terminal_modal(
     let my = (state.viewport_height - mh) / 2.0;
     let modal_rect = Rect::new(mx, my, mw, mh);
 
+    let palette = state.active_palette();
+
     // 3. Render Terminal Header Title Bar
     // Fill main terminal modal background panel
-    ctx.set_fill_style_str("#0A0B10");
+    ctx.set_fill_style_str(palette.background);
     ctx.fill_rect(modal_rect.x, modal_rect.y, modal_rect.width, modal_rect.height);
 
     // Matrix Digital Rain Stream Overlay Effect when 'matrix' command is triggered
@@ -43,15 +44,15 @@ pub fn draw_cli_terminal_modal(
         }
     }
     let header_h = 32.0;
-    ctx.set_fill_style_str("#141620");
+    ctx.set_fill_style_str(palette.panel_bg);
     ctx.fill_rect(modal_rect.x, modal_rect.y, modal_rect.width, header_h);
-    ctx.set_stroke_style_str(COLOR_BORDER);
+    ctx.set_stroke_style_str(palette.border);
     ctx.set_line_width(1.0);
     ctx.stroke_rect(modal_rect.x, modal_rect.y, modal_rect.width, header_h);
 
     // Title Bar Icon & Text
     ctx.set_font("11px 'Silkscreen', monospace");
-    ctx.set_fill_style_str("#00F0FF");
+    ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("🐚 DANIEL@PORTFOLIO:~ (BASH)", modal_rect.x + 12.0, modal_rect.y + 21.0).unwrap_or(());
 
     // 4. Render Scrollable CLI Terminal Output Area
@@ -64,13 +65,13 @@ pub fn draw_cli_terminal_modal(
     for line in &state.terminal_shell.output_history {
         if curr_y + line_height >= modal_rect.y + 36.0 && curr_y <= modal_rect.y + modal_rect.height - 30.0 {
             let color = match line.line_type {
-                crate::engine::terminal::OutputType::Banner => COLOR_PRIMARY,
-                crate::engine::terminal::OutputType::Command => "#00F0FF",
-                crate::engine::terminal::OutputType::Info => "#D1D5DB",
+                crate::engine::terminal::OutputType::Banner => palette.primary,
+                crate::engine::terminal::OutputType::Command => palette.secondary,
+                crate::engine::terminal::OutputType::Info => palette.text_main,
                 crate::engine::terminal::OutputType::Success => "#00FF66",
                 crate::engine::terminal::OutputType::Warning => "#FFB000",
                 crate::engine::terminal::OutputType::Error => "#FF3366",
-                crate::engine::terminal::OutputType::Prompt => "#A78BFA",
+                crate::engine::terminal::OutputType::Prompt => palette.primary,
             };
             ctx.set_fill_style_str(color);
             ctx.fill_text(&line.text, modal_rect.x + 16.0, curr_y).unwrap_or(());
@@ -82,25 +83,26 @@ pub fn draw_cli_terminal_modal(
     let prompt_y = (curr_y).min(modal_rect.y + modal_rect.height - 12.0);
     if prompt_y >= modal_rect.y + 36.0 && prompt_y <= modal_rect.y + modal_rect.height - 10.0 {
         let prefix = state.terminal_shell.prompt_prefix();
-        ctx.set_fill_style_str("#00F0FF");
+        ctx.set_fill_style_str(palette.primary);
         ctx.fill_text(prefix, modal_rect.x + 16.0, prompt_y).unwrap_or(());
 
         let prefix_w = prefix.len() as f64 * 7.2;
-        ctx.set_fill_style_str("#FFFFFF");
+        ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(&state.terminal_shell.input_buffer, modal_rect.x + 16.0 + prefix_w, prompt_y).unwrap_or(());
 
         // Blinking Text Cursor Block
         if (state.frame_count / 30) % 2 == 0 {
             let cursor_x = modal_rect.x + 16.0 + prefix_w + state.terminal_shell.input_buffer.len() as f64 * 7.2;
-            ctx.set_fill_style_str("#00F0FF");
+            ctx.set_fill_style_str(palette.primary);
             ctx.fill_rect(cursor_x + 1.0, prompt_y - 12.0, 7.0, 14.0);
         }
     }
 
-    // Cyberpunk border stroke & neon cyan shadow blur
-    ctx.set_stroke_style_str("#00F0FF");
+    // Cyberpunk border stroke & neon shadow blur
+    ctx.set_stroke_style_str(palette.primary);
     ctx.set_line_width(1.5);
-    ctx.set_shadow_color("rgba(0, 240, 255, 0.4)");
+    let shadow_str = palette.primary_rgb.to_rgba_string(0.4);
+    ctx.set_shadow_color(&shadow_str);
     ctx.set_shadow_blur(20.0);
     ctx.stroke_rect(modal_rect.x, modal_rect.y, modal_rect.width, modal_rect.height);
     ctx.set_shadow_blur(0.0);

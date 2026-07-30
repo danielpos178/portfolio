@@ -88,14 +88,14 @@ pub fn draw_search_and_filter_bar(
         let is_hovered = pill_rect.contains(state.mouse_x, state.mouse_y);
 
         if is_selected {
-            ctx.set_fill_style_str("#1E1B2E");
+            ctx.set_fill_style_str(palette.border);
             ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
             ctx.set_stroke_style_str(palette.primary);
             ctx.set_line_width(1.2);
             ctx.stroke_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
             ctx.set_fill_style_str(palette.primary);
         } else if is_hovered {
-            ctx.set_fill_style_str("#151622");
+            ctx.set_fill_style_str(palette.panel_bg);
             ctx.fill_rect(pill_rect.x, pill_rect.y, pill_rect.width, pill_rect.height);
             ctx.set_stroke_style_str(palette.text_muted);
             ctx.set_line_width(1.0);
@@ -169,11 +169,11 @@ pub fn draw_search_and_filter_bar(
             let is_item_active = state.sort_mode == *mode;
 
             if is_item_active {
-                ctx.set_fill_style_str("#1E1B2E");
+                ctx.set_fill_style_str(palette.border);
                 ctx.fill_rect(item_rect.x, item_rect.y, item_rect.width, item_rect.height);
                 ctx.set_fill_style_str(palette.primary);
             } else if is_item_hovered {
-                ctx.set_fill_style_str("#151622");
+                ctx.set_fill_style_str(palette.panel_bg);
                 ctx.fill_rect(item_rect.x, item_rect.y, item_rect.width, item_rect.height);
                 ctx.set_fill_style_str(palette.text_main);
             } else {
