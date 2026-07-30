@@ -99,11 +99,21 @@ impl LayoutConfig {
             )
         };
 
+        let img_w = 400.0;
+        let img_h = 320.0;
+        let scale = (hero_right_rect.width / img_w)
+            .min(hero_right_rect.height / img_h)
+            .min(1.15);
+        let draw_w = img_w * scale;
+        let draw_h = img_h * scale;
+        let draw_x = hero_right_rect.x + (hero_right_rect.width - draw_w) / 2.0;
+        let draw_y = hero_right_rect.y + (hero_right_rect.height - draw_h) / 2.0;
+
         let monitor_rect = Rect::new(
-            hero_right_rect.x + 30.0,
-            hero_right_rect.y + 20.0,
-            hero_right_rect.width - 60.0,
-            190.0,
+            draw_x + 64.0 * scale,
+            draw_y + 24.0 * scale,
+            272.0 * scale,
+            228.0 * scale,
         );
 
         let scroll_indicator_rect = Rect::new(

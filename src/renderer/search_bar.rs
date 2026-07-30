@@ -36,7 +36,7 @@ pub fn draw_search_and_filter_bar(
     ctx.fill_text("SEARCH >", rect.x + 12.0, rect.y + 22.0).unwrap_or(());
 
     // 3. Render Query Text or Muted Placeholder
-    ctx.set_font("13px 'Fira Code', monospace");
+    ctx.set_font("13px 'Share Tech Mono', 'Fira Code', monospace");
     if state.search_query.is_empty() {
         ctx.set_fill_style_str(palette.text_muted);
         let placeholder = if state.is_search_focused {
@@ -63,7 +63,7 @@ pub fn draw_search_and_filter_bar(
         let clear_x = rect.x + rect.width - 32.0;
         let clear_rect = Rect::new(clear_x, rect.y + 6.0, 24.0, 24.0);
         let is_clear_hovered = clear_rect.contains(state.mouse_x, state.mouse_y);
-        ctx.set_font("12px 'Silkscreen', monospace");
+        ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
         let clear_color = if is_clear_hovered { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(clear_color);
         ctx.fill_text("[X]", clear_x + 2.0, rect.y + 22.0).unwrap_or(());
@@ -73,7 +73,7 @@ pub fn draw_search_and_filter_bar(
     let lang_y = layout.language_tags_rect.y - state.scroll_y;
     let available_langs = state.get_available_languages();
 
-    ctx.set_font("11px 'Fira Code', monospace");
+    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.text_muted);
     ctx.fill_text("LANGS:", layout.container_x, lang_y + 18.0).unwrap_or(());
 
@@ -136,7 +136,7 @@ pub fn draw_search_and_filter_bar(
     ctx.set_line_width(1.2);
     ctx.stroke_rect(sort_rect.x, sort_rect.y, sort_rect.width, sort_rect.height);
 
-    ctx.set_font("11px 'Silkscreen', monospace");
+    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
     let sort_color = if is_sort_hovered || state.is_sort_menu_open { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(sort_color);
     let sort_label = format!("SORT: {} v", state.sort_mode_label());
@@ -180,7 +180,7 @@ pub fn draw_search_and_filter_bar(
                 ctx.set_fill_style_str(palette.text_muted);
             }
 
-            ctx.set_font("11px 'Fira Code', monospace");
+            ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
             ctx.fill_text(opt_label, item_rect.x + 10.0, item_y + 18.0).unwrap_or(());
         }
     }
@@ -210,7 +210,7 @@ pub fn draw_empty_search_state(
     ctx.set_fill_style_str(COLOR_PRIMARY);
     ctx.fill_text("[!] NO MATCHING PROJECTS FOUND", container.x + 24.0, container.y + 42.0).unwrap_or(());
 
-    ctx.set_font("12px 'Fira Code', monospace");
+    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str("#9CA3AF");
     let msg = format!("No repositories match query '{}'. Press Esc to clear filter.", query);
     ctx.fill_text(&msg, container.x + 24.0, container.y + 68.0).unwrap_or(());

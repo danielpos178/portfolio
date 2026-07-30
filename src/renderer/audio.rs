@@ -4,6 +4,7 @@ use web_sys::{AudioContext, OscillatorType};
 pub struct SoundEngine {
     ctx: Option<AudioContext>,
     muted: bool,
+    is_hovering: bool,
 }
 
 impl SoundEngine {
@@ -11,6 +12,7 @@ impl SoundEngine {
         Self {
             ctx: None,
             muted: false,
+            is_hovering: false,
         }
     }
 
@@ -27,6 +29,14 @@ impl SoundEngine {
         self.muted
     }
 
+    pub fn is_hovering(&self) -> bool {
+        self.is_hovering
+    }
+
+    pub fn set_hovering(&mut self, hovering: bool) {
+        self.is_hovering = hovering;
+    }
+
     /// Lazily initializes AudioContext upon first user interaction to comply with browser audio autostart policies.
     fn get_or_init_ctx(&mut self) -> Option<&AudioContext> {
         if self.ctx.is_none() {
@@ -39,7 +49,7 @@ impl SoundEngine {
 
     /// Helper routine to synthesize a frequency tone with an exponential decay volume envelope.
     fn play_tone(&mut self, freq: f32, duration_secs: f64, wave_type: OscillatorType, volume: f32) {
-        if self.muted {
+        if self.muted || !self.is_hovering {
             return;
         }
 
@@ -97,7 +107,7 @@ impl SoundEngine {
 
     /// Plays a soft periodic synthwave ambient arpeggio note (E minor pentatonic).
     pub fn tick_ambient_arpeggio(&mut self, frame_count: u64) {
-        if self.muted {
+        if self.muted || !self.is_hovering {
             return;
         }
 

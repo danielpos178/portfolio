@@ -21,6 +21,205 @@ extern "C" {
     fn js_close_readme_modal();
 }
 
+pub fn update_hover_state(st: &mut AppState) {
+    let mx = st.mouse_x;
+    let my = st.mouse_y;
+    let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
+    let mut is_hovering = false;
+
+    if st.is_cli_modal_open {
+        let mw = (st.viewport_width * 0.85).min(780.0).max(320.0);
+        let mh = (st.viewport_height * 0.80).min(580.0).max(360.0);
+        let mx_pos = (st.viewport_width - mw) / 2.0;
+        let my_pos = (st.viewport_height - mh) / 2.0;
+        if mx >= mx_pos && mx <= mx_pos + mw && my >= my_pos && my <= my_pos + mh {
+            is_hovering = true;
+        }
+    } else if st.active_modal_repo.is_some() {
+        let mw = (st.viewport_width * 0.85).min(760.0);
+        let mh = (st.viewport_height * 0.80).min(560.0);
+        let mx_pos = (st.viewport_width - mw) / 2.0;
+        let my_pos = (st.viewport_height - mh) / 2.0;
+        if mx >= mx_pos && mx <= mx_pos + mw && my >= my_pos && my <= my_pos + mh {
+            is_hovering = true;
+        }
+    } else {
+        // Check Top Nav Bar Links
+        let y_nav = layout.nav_rect.y - st.scroll_y;
+        if my >= y_nav && my <= y_nav + 30.0 {
+            if layout.nav_audio_rect.contains(mx, my) {
+                is_hovering = true;
+            } else if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
+                is_hovering = true;
+            } else if mx >= layout.nav_codeberg_rect.x && mx <= layout.nav_codeberg_rect.x + 75.0 {
+                is_hovering = true;
+            } else if mx >= layout.nav_email_rect.x && mx <= layout.nav_email_rect.x + 60.0 {
+                is_hovering = true;
+            }
+        }
+
+        // Check Theme Selector Badge
+        let theme_badge_rect = crate::renderer::layout::Rect::new(
+            layout.nav_theme_rect.x,
+            y_nav,
+            layout.nav_theme_rect.width,
+            layout.nav_theme_rect.height,
+        );
+        if theme_badge_rect.contains(mx, my) {
+            is_hovering = true;
+        }
+
+        // Check Theme Dropdown Menu Items
+        if st.is_theme_menu_open {
+            let menu_y = y_nav + layout.nav_theme_rect.height + 4.0;
+            let menu_rect = crate::renderer::layout::Rect::new(
+                layout.nav_theme_rect.x,
+                menu_y,
+                165.0,
+                5.0 * 28.0 + 8.0,
+            );
+            if menu_rect.contains(mx, my) {
+                is_hovering = true;
+            }
+        }
+
+        // Check Scroll Indicator
+        let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
+        if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
+            && my >= y_scroll && my <= y_scroll + layout.scroll_indicator_rect.height {
+            is_hovering = true;
+        }
+
+        // Check Filter Tabs
+        let y_tabs = layout.filter_tabs_rect.y - st.scroll_y;
+        let tab_width = 110.0;
+        let tab_height = 34.0;
+        let gap = 12.0;
+
+        let tab_all = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x, y_tabs, tab_width, tab_height);
+        let tab_gh = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + tab_width + gap, y_tabs, tab_width + 10.0, tab_height);
+        let tab_cb = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + (tab_width + gap) * 2.0 + 10.0, y_tabs, tab_width + 20.0, tab_height);
+
+        if tab_all.contains(mx, my) || tab_gh.contains(mx, my) || tab_cb.contains(mx, my) {
+            is_hovering = true;
+        }
+
+        // Check Clear Skill Filter Button
+        if st.selected_skill.is_some() {
+            let sy = layout.skills_section_rect.y - st.scroll_y;
+            let clear_skill_rect = crate::renderer::layout::Rect::new(layout.container_x + 320.0, sy, 160.0, 24.0);
+            if clear_skill_rect.contains(mx, my) {
+                is_hovering = true;
+            }
+        }
+
+        // Check Skill Matrix Cards Hover
+        let skills = AppState::get_skills();
+        let mut hovered_skill_name = None;
+        for (idx, skill) in skills.iter().enumerate() {
+            if idx < layout.skill_item_rects.len() {
+                let base_rect = layout.skill_item_rects[idx];
+                let rect = crate::renderer::layout::Rect::new(base_rect.x, base_rect.y - st.scroll_y, base_rect.width, base_rect.height);
+                if rect.contains(mx, my) {
+                    hovered_skill_name = Some(skill.name.to_string());
+                    is_hovering = true;
+                    break;
+                }
+            }
+        }
+        if st.hovered_skill != hovered_skill_name {
+            st.hovered_skill = hovered_skill_name;
+            if st.hovered_skill.is_some() {
+                st.sound_engine.play_card_hover();
+            }
+        }
+
+        // Check Search Input Box & Clear Search Button
+        let search_rect = crate::renderer::layout::Rect::new(
+            layout.search_bar_rect.x,
+            layout.search_bar_rect.y - st.scroll_y,
+            layout.search_bar_rect.width,
+            layout.search_bar_rect.height,
+        );
+        if search_rect.contains(mx, my) {
+            is_hovering = true;
+        }
+
+        // Check Sort Mode Button & Dropdown
+        let sort_rect = crate::renderer::layout::Rect::new(
+            layout.search_bar_rect.x + layout.search_bar_rect.width - 150.0,
+            layout.search_bar_rect.y - st.scroll_y,
+            150.0,
+            38.0,
+        );
+        if sort_rect.contains(mx, my) {
+            is_hovering = true;
+        }
+        if st.is_sort_menu_open {
+            let menu_y = sort_rect.y + sort_rect.height + 4.0;
+            let sort_menu_rect = crate::renderer::layout::Rect::new(sort_rect.x, menu_y, sort_rect.width, 120.0);
+            if sort_menu_rect.contains(mx, my) {
+                is_hovering = true;
+            }
+        }
+
+        // Check Language Tag Pills
+        let lang_y = layout.language_tags_rect.y - st.scroll_y;
+        let available_langs = st.get_available_languages();
+        let mut tag_x = layout.container_x + 55.0;
+        for (lang_name, _count) in available_langs.iter().take(6) {
+            let pill_w = lang_name.len() as f64 * 8.0 + 36.0;
+            let pill_rect = crate::renderer::layout::Rect::new(tag_x, lang_y, pill_w, 24.0);
+            if pill_rect.contains(mx, my) {
+                is_hovering = true;
+                break;
+            }
+            tag_x += pill_w + 8.0;
+        }
+
+        // Check Workstation Monitor Screen
+        let mon_rect = crate::renderer::layout::Rect::new(
+            layout.monitor_rect.x,
+            layout.monitor_rect.y - st.scroll_y,
+            layout.monitor_rect.width,
+            layout.monitor_rect.height,
+        );
+        if mon_rect.contains(mx, my) {
+            is_hovering = true;
+        }
+
+        // Check Card Hit Testing
+        let filtered_repos = st.get_filtered_and_sorted_repos();
+        let mut hovered = None;
+        for (idx, _repo) in filtered_repos.iter().enumerate() {
+            let rect = layout.get_card_rect(idx, st.scroll_y);
+            if rect.contains(mx, my) {
+                hovered = Some(idx);
+                is_hovering = true;
+                break;
+            }
+        }
+        if st.hovered_card_index != hovered {
+            st.hovered_card_index = hovered;
+            if hovered.is_some() {
+                st.sound_engine.play_card_hover();
+            }
+        }
+    }
+
+    st.is_hovering = is_hovering;
+    st.sound_engine.set_hovering(is_hovering);
+
+    if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
+        if let Some(body) = doc.body() {
+            if let Some(html_el) = body.dyn_ref::<web_sys::HtmlElement>() {
+                let cursor = if is_hovering { "pointer" } else { "default" };
+                let _ = html_el.style().set_property("cursor", cursor);
+            }
+        }
+    }
+}
+
 pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue> {
     let window = web_sys::window().ok_or("global window object unavailable")?;
 
@@ -28,122 +227,9 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     let state_move = state.clone();
     let mouse_move_closure = Closure::<dyn FnMut(MouseEvent)>::new(move |event: MouseEvent| {
         let mut st = state_move.borrow_mut();
-        let mx = event.client_x() as f64;
-        let my = event.client_y() as f64;
-        st.mouse_x = mx;
-        st.mouse_y = my;
-
-        let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
-        let mut is_hovering = false;
-
-        if st.active_modal_repo.is_some() {
-            is_hovering = true;
-        } else {
-            // Check Top Nav Bar Links
-            let y_nav = layout.nav_rect.y - st.scroll_y;
-            if my >= y_nav && my <= y_nav + 30.0 {
-                if layout.nav_audio_rect.contains(mx, my) {
-                    is_hovering = true;
-                } else if mx >= layout.nav_github_rect.x && mx <= layout.nav_github_rect.x + 60.0 {
-                    is_hovering = true;
-                } else if mx >= layout.nav_codeberg_rect.x && mx <= layout.nav_codeberg_rect.x + 75.0 {
-                    is_hovering = true;
-                } else if mx >= layout.nav_email_rect.x && mx <= layout.nav_email_rect.x + 60.0 {
-                    is_hovering = true;
-                }
-            }
-
-            // Check Scroll Indicator
-            let y_scroll = layout.scroll_indicator_rect.y - st.scroll_y;
-            if mx >= layout.scroll_indicator_rect.x && mx <= layout.scroll_indicator_rect.x + layout.scroll_indicator_rect.width
-                && my >= y_scroll && my <= y_scroll + layout.scroll_indicator_rect.height {
-                is_hovering = true;
-            }
-
-            // Check Filter Tabs
-            let y_tabs = layout.filter_tabs_rect.y - st.scroll_y;
-            let tab_width = 110.0;
-            let tab_height = 34.0;
-            let gap = 12.0;
-
-            let tab_all = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x, y_tabs, tab_width, tab_height);
-            let tab_gh = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + tab_width + gap, y_tabs, tab_width + 10.0, tab_height);
-            let tab_cb = crate::renderer::layout::Rect::new(layout.filter_tabs_rect.x + (tab_width + gap) * 2.0 + 10.0, y_tabs, tab_width + 20.0, tab_height);
-
-            if tab_all.contains(mx, my) || tab_gh.contains(mx, my) || tab_cb.contains(mx, my) {
-                is_hovering = true;
-            }
-
-            // Check Search Input Box
-            let search_rect = crate::renderer::layout::Rect::new(
-                layout.search_bar_rect.x,
-                layout.search_bar_rect.y - st.scroll_y,
-                layout.search_bar_rect.width,
-                layout.search_bar_rect.height,
-            );
-            if search_rect.contains(mx, my) {
-                is_hovering = true;
-            }
-
-            // Check Skill Matrix Cards Hover
-            let skills = AppState::get_skills();
-            let mut hovered_skill_name = None;
-            for (idx, skill) in skills.iter().enumerate() {
-                if idx < layout.skill_item_rects.len() {
-                    let base_rect = layout.skill_item_rects[idx];
-                    let rect = crate::renderer::layout::Rect::new(base_rect.x, base_rect.y - st.scroll_y, base_rect.width, base_rect.height);
-                    if rect.contains(mx, my) {
-                        hovered_skill_name = Some(skill.name.to_string());
-                        is_hovering = true;
-                        break;
-                    }
-                }
-            }
-            if st.hovered_skill != hovered_skill_name {
-                st.hovered_skill = hovered_skill_name;
-                if st.hovered_skill.is_some() {
-                    st.sound_engine.play_card_hover();
-                }
-            }
-
-            // Check Workstation Monitor Screen
-            let mon_rect = crate::renderer::layout::Rect::new(
-                layout.monitor_rect.x,
-                layout.monitor_rect.y - st.scroll_y,
-                layout.monitor_rect.width,
-                layout.monitor_rect.height,
-            );
-            if mon_rect.contains(mx, my) {
-                is_hovering = true;
-            }
-
-            // Check Card Hit Testing
-            let filtered_repos = st.get_filtered_and_sorted_repos();
-            let mut hovered = None;
-            for (idx, _repo) in filtered_repos.iter().enumerate() {
-                let rect = layout.get_card_rect(idx, st.scroll_y);
-                if rect.contains(mx, my) {
-                    hovered = Some(idx);
-                    is_hovering = true;
-                    break;
-                }
-            }
-            if st.hovered_card_index != hovered {
-                st.hovered_card_index = hovered;
-                if hovered.is_some() {
-                    st.sound_engine.play_card_hover();
-                }
-            }
-        }
-
-        if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
-            if let Some(body) = doc.body() {
-                if let Some(html_el) = body.dyn_ref::<web_sys::HtmlElement>() {
-                    let cursor = if is_hovering { "pointer" } else { "default" };
-                    let _ = html_el.style().set_property("cursor", cursor);
-                }
-            }
-        }
+        st.mouse_x = event.client_x() as f64;
+        st.mouse_y = event.client_y() as f64;
+        update_hover_state(&mut st);
     });
 
     window.add_event_listener_with_callback(
@@ -152,11 +238,33 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
     )?;
     mouse_move_closure.forget();
 
+    // Mouse Leave Listener
+    let state_leave = state.clone();
+    let mouse_leave_closure = Closure::<dyn FnMut(MouseEvent)>::new(move |_event: MouseEvent| {
+        let mut st = state_leave.borrow_mut();
+        st.is_hovering = false;
+        st.sound_engine.set_hovering(false);
+        if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
+            if let Some(body) = doc.body() {
+                if let Some(html_el) = body.dyn_ref::<web_sys::HtmlElement>() {
+                    let _ = html_el.style().set_property("cursor", "default");
+                }
+            }
+        }
+    });
+
+    window.add_event_listener_with_callback(
+        "mouseleave",
+        mouse_leave_closure.as_ref().unchecked_ref(),
+    )?;
+    mouse_leave_closure.forget();
+
     // Wheel Scroll Listener
     let state_wheel = state.clone();
     let wheel_closure = Closure::<dyn FnMut(WheelEvent)>::new(move |event: WheelEvent| {
         let mut st = state_wheel.borrow_mut();
         st.scroll_by(event.delta_y());
+        update_hover_state(&mut st);
     });
 
     window.add_event_listener_with_callback(

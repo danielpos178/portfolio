@@ -35,6 +35,9 @@ pub struct AppState {
     pub cli_modal_scroll_y: f64,
     pub cli_modal_max_scroll_y: f64,
 
+    // Hover & Interaction State
+    pub is_hovering: bool,
+
     // Web Audio Engine State
     pub sound_engine: SoundEngine,
 
@@ -97,6 +100,7 @@ impl AppState {
             is_cli_modal_open: false,
             cli_modal_scroll_y: 0.0,
             cli_modal_max_scroll_y: 0.0,
+            is_hovering: false,
             sound_engine: SoundEngine::new(),
             active_modal_repo: None,
             modal_scroll_y: 0.0,

@@ -51,7 +51,7 @@ pub fn draw_project_card(
     // Platform Badge Tag (Top Right Pixel Tag)
     let (badge_text, badge_color) = match repo.platform {
         Platform::GitHub => ("GH", palette.primary),
-        Platform::Codeberg => ("CB", "#3A90FF"),
+        Platform::Codeberg => ("CB", palette.secondary),
     };
 
     let badge_width = 32.0;
@@ -61,12 +61,12 @@ pub fn draw_project_card(
     ctx.set_fill_style_str(badge_color);
     ctx.fill_rect(badge_x, badge_y, badge_width, 18.0);
 
-    ctx.set_font("10px 'Silkscreen', monospace");
-    ctx.set_fill_style_str("#000000");
+    ctx.set_font("10px 'Share Tech Mono', 'Fira Code', monospace");
+    ctx.set_fill_style_str(palette.background);
     ctx.fill_text(badge_text, badge_x + 6.0, badge_y + 13.0).unwrap_or(());
 
-    // PRIMARY VISUAL ELEMENT 1: Project Name Title in Dynamic Palette Dot-Matrix Font
-    ctx.set_font("11px 'Silkscreen', monospace");
+    // PRIMARY VISUAL ELEMENT 1: Project Name Title in Dynamic Palette Monospace Font
+    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.primary);
     let raw_name = if repo.name.len() > 15 {
         format!("{}...", &repo.name[..13])
@@ -77,7 +77,7 @@ pub fn draw_project_card(
     ctx.fill_text(&title, rect.x + 14.0, rect.y + 28.0).unwrap_or(());
 
     // PRIMARY VISUAL ELEMENT 2: High Contrast Description Copy
-    ctx.set_font("12px 'Fira Code', monospace");
+    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.text_main);
     if let Some(ref desc) = repo.description {
         let max_len = (rect.width / 8.5) as usize;
@@ -110,7 +110,7 @@ pub fn draw_project_card(
         ctx.arc(rect.x + 18.0, rect.y + 112.0, 4.5, 0.0, 6.28).unwrap_or(());
         ctx.fill();
 
-        ctx.set_font("12px 'Fira Code', monospace");
+        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(lang, rect.x + 28.0, rect.y + 116.0).unwrap_or(());
     }
@@ -118,7 +118,7 @@ pub fn draw_project_card(
     // Matching Skill Tag Badge (e.g., #RUST)
     if is_skill_matched {
         if let Some(ref skill_name) = state.hovered_skill {
-            ctx.set_font("10px 'Silkscreen', monospace");
+            ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
             ctx.set_fill_style_str(palette.secondary);
             let tag_str = format!("#{}", skill_name.to_uppercase());
             ctx.fill_text(&tag_str, rect.x + 110.0, rect.y + 116.0).unwrap_or(());
@@ -126,7 +126,7 @@ pub fn draw_project_card(
     }
 
     // SECONDARY METADATA GROUP: Muted Color for License & Date
-    ctx.set_font("10px 'Fira Code', monospace");
+    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.text_muted);
 
     let license_badge = repo.formatted_license();
@@ -161,7 +161,7 @@ pub fn draw_project_card(
     }
     ctx.stroke_rect(btn_x, btn_y, btn_w, btn_h);
 
-    ctx.set_font("10px 'Silkscreen', monospace");
+    ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(if is_hovered { palette.primary } else { palette.text_main });
     ctx.fill_text("[ VIEW README ]", btn_x + 8.0, btn_y + 16.0).unwrap_or(());
 

@@ -49,8 +49,8 @@ pub fn draw_pixel_workstation(
     if is_loaded {
         HERO_SVG_IMAGE.with(|img_slot| {
             if let Some(ref img) = *img_slot.borrow() {
-                let img_w = (img.natural_width() as f64).max(400.0);
-                let img_h = (img.natural_height() as f64).max(320.0);
+                let img_w = 400.0;
+                let img_h = 320.0;
 
                 let scale = (width / img_w).min(height / img_h).min(1.15);
                 let draw_w = img_w * scale;
@@ -71,20 +71,26 @@ pub fn draw_pixel_workstation(
 
     if !drawn {
         // High-contrast retro procedural fallback while SVG initializes
-        let monitor_w = (width * 0.85).min(320.0);
-        let monitor_h = 220.0;
-        let mon_x = x + (width - monitor_w) / 2.0;
-        let mon_y = y + (height - monitor_h) / 2.0;
+        let scale = (width / 400.0).min(height / 320.0).min(1.15);
+        let draw_w = 400.0 * scale;
+        let draw_h = 320.0 * scale;
+        let draw_x = x + (width - draw_w) / 2.0;
+        let draw_y = y + (height - draw_h) / 2.0;
+
+        let mon_x = draw_x + 64.0 * scale;
+        let mon_y = draw_y + 24.0 * scale;
+        let mon_w = 272.0 * scale;
+        let mon_h = 228.0 * scale;
 
         ctx.set_fill_style_str("#161920");
-        ctx.fill_rect(mon_x, mon_y, monitor_w, monitor_h);
+        ctx.fill_rect(mon_x, mon_y, mon_w, mon_h);
         ctx.set_stroke_style_str(COLOR_PRIMARY);
         ctx.set_line_width(2.0);
-        ctx.stroke_rect(mon_x, mon_y, monitor_w, monitor_h);
+        ctx.stroke_rect(mon_x, mon_y, mon_w, mon_h);
 
         ctx.set_font("12px 'Fira Code', monospace");
         ctx.set_fill_style_str(COLOR_PRIMARY);
-        ctx.fill_text("> LOADING HERO.SVG...", mon_x + 20.0, mon_y + monitor_h / 2.0).unwrap_or(());
+        ctx.fill_text("> LOADING HERO.SVG...", mon_x + 20.0, mon_y + mon_h / 2.0).unwrap_or(());
     }
 
     // Monitor Screen Hover Glow Overlay

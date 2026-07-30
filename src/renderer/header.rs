@@ -2,7 +2,6 @@ use web_sys::CanvasRenderingContext2d;
 use crate::data::models::UserStats;
 use crate::engine::state::AppState;
 use crate::renderer::layout::LayoutConfig;
-use crate::renderer::palette::COLOR_CODEBERG;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NavHover {
@@ -116,7 +115,7 @@ pub fn draw_hero_about_section(
     ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 48.0).unwrap_or(());
 
     // 3. Bio Paragraphs: Monospace All-Caps with Wide Line-Height (1.6)
-    ctx.set_font("12px 'Fira Code', monospace");
+    ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
     ctx.set_fill_style_str(palette.text_main);
 
     let about_lines = [
@@ -135,7 +134,7 @@ pub fn draw_hero_about_section(
     // 4. Horizontal Stats Row
     if let Some(st) = stats {
         let stats_y = left_y + 90.0 + about_lines.len() as f64 * line_height + 24.0;
-        ctx.set_font("12px 'Fira Code', monospace");
+        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
 
         let col_gap = 100.0;
         ctx.set_fill_style_str(palette.text_main);
@@ -144,7 +143,7 @@ pub fn draw_hero_about_section(
         ctx.set_fill_style_str(palette.primary);
         ctx.fill_text(&format!("GITHUB: {}", st.github_repos), left_x + col_gap, stats_y).unwrap_or(());
 
-        ctx.set_fill_style_str(COLOR_CODEBERG);
+        ctx.set_fill_style_str(palette.secondary);
         ctx.fill_text(&format!("CODEBERG: {}", st.codeberg_repos), left_x + col_gap * 2.1, stats_y).unwrap_or(());
 
         ctx.set_fill_style_str(palette.primary);

@@ -90,13 +90,13 @@ pub fn draw_skill_matrix(
         }
 
         // Icon Badge Tag (e.g., [RS], [WA])
-        ctx.set_font("10px 'Silkscreen', monospace");
+        ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
         ctx.set_fill_style_str(palette.primary);
         let tag_str = format!("[{}]", skill.icon_tag);
         ctx.fill_text(&tag_str, rect.x + 10.0, rect.y + 20.0).unwrap_or(());
 
         // Skill Name Title
-        ctx.set_font("12px 'Silkscreen', monospace");
+        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         let name_color = if is_selected { palette.primary } else if is_hovered { palette.text_main } else { palette.text_muted };
         ctx.set_fill_style_str(name_color);
         let tag_offset = skill.icon_tag.len() as f64 * 8.0 + 20.0;
@@ -109,7 +109,7 @@ pub fn draw_skill_matrix(
             .map(|d| d.repos.iter().filter(|r| state.repo_matches_skill(r, skill.name)).count())
             .unwrap_or(0);
         if match_count > 0 {
-            ctx.set_font("10px 'Fira Code', monospace");
+            ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
             ctx.set_fill_style_str(palette.text_muted);
             let count_str = format!("({} repos)", match_count);
             ctx.fill_text(&count_str, rect.x + rect.width - 58.0, rect.y + 20.0).unwrap_or(());
@@ -134,7 +134,7 @@ pub fn draw_skill_matrix(
         ctx.fill_rect(bar_x + 1.0, bar_y + 1.0, (fill_w - 2.0).max(0.0), bar_h - 2.0);
 
         // Level Percentage Indicator Text (e.g. 95%)
-        ctx.set_font("10px 'Silkscreen', monospace");
+        ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
         let pct_color = if is_selected { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(pct_color);
         let pct_str = format!("{}%", skill.level_pct);
