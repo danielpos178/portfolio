@@ -111,14 +111,16 @@ pub fn draw_skill_matrix(
         if match_count > 0 {
             ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
             ctx.set_fill_style_str(palette.text_muted);
+            ctx.set_text_align("right");
             let count_str = format!("({} repos)", match_count);
-            ctx.fill_text(&count_str, rect.x + rect.width - 64.0, rect.y + 20.0).unwrap_or(());
+            ctx.fill_text(&count_str, rect.x + rect.width - 10.0, rect.y + 20.0).unwrap_or(());
+            ctx.set_text_align("left");
         }
 
         // Progress Bar Track & Neon Fill
         let bar_x = rect.x + 10.0;
         let bar_y = rect.y + 32.0;
-        let bar_max_w = rect.width - 65.0;
+        let bar_max_w = (rect.width - 60.0).max(40.0);
         let bar_h = 12.0;
 
         ctx.set_fill_style_str(palette.background);
@@ -137,8 +139,10 @@ pub fn draw_skill_matrix(
         ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         let pct_color = if is_selected { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(pct_color);
+        ctx.set_text_align("right");
         let pct_str = format!("{}%", skill.level_pct);
-        ctx.fill_text(&pct_str, rect.x + rect.width - 48.0, bar_y + 10.0).unwrap_or(());
+        ctx.fill_text(&pct_str, rect.x + rect.width - 10.0, bar_y + 10.0).unwrap_or(());
+        ctx.set_text_align("left");
     }
 
     ctx.restore();
