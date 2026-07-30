@@ -403,19 +403,6 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
 
         let layout = LayoutConfig::calculate(st.viewport_width, st.viewport_height);
 
-        // Check Workstation Monitor Click -> Open Interactive CLI Shell Modal!
-        let mon_rect = crate::renderer::layout::Rect::new(
-            layout.monitor_rect.x,
-            layout.monitor_rect.y - st.scroll_y,
-            layout.monitor_rect.width,
-            layout.monitor_rect.height,
-        );
-        if mon_rect.contains(mx, my) {
-            st.sound_engine.play_modal_open_sound();
-            st.open_cli_terminal();
-            return;
-        }
-
         // Check Theme Menu Dropdown Overlay Click
         let y_nav = layout.nav_rect.y - st.scroll_y;
         let theme_badge_rect = crate::renderer::layout::Rect::new(layout.nav_theme_rect.x, y_nav, layout.nav_theme_rect.width, layout.nav_theme_rect.height);
@@ -469,6 +456,19 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             if let Ok(w) = web_sys::window().ok_or("no window") {
                 let _ = w.open_with_url_and_target("mailto:danielpos178@gmail.com", "_blank");
             }
+            return;
+        }
+
+        // Check Workstation Monitor Click -> Open Interactive CLI Shell Modal!
+        let mon_rect = crate::renderer::layout::Rect::new(
+            layout.monitor_rect.x,
+            layout.monitor_rect.y - st.scroll_y,
+            layout.monitor_rect.width,
+            layout.monitor_rect.height,
+        );
+        if mon_rect.contains(mx, my) {
+            st.sound_engine.play_modal_open_sound();
+            st.open_cli_terminal();
             return;
         }
 
