@@ -39,11 +39,11 @@ pub fn load_theme_preference() -> Option<crate::renderer::palette::ThemePreset> 
     let storage = get_storage().ok()?;
     let theme_str = storage.get_item(THEME_CACHE_KEY).ok()??;
     match theme_str.as_str() {
-        "SYNTHWAVE" => Some(crate::renderer::palette::ThemePreset::SynthwaveOrange),
-        "CYBERPUNK" => Some(crate::renderer::palette::ThemePreset::CyberpunkNeon),
-        "MATRIX" => Some(crate::renderer::palette::ThemePreset::MatrixGreen),
-        "SOLARIZED" => Some(crate::renderer::palette::ThemePreset::SolarizedDark),
-        "NORDIC" => Some(crate::renderer::palette::ThemePreset::NordicMidnight),
+        "SYNTHWAVE SUNSET" | "SYNTHWAVE" => Some(crate::renderer::palette::ThemePreset::SynthwaveSunset),
+        "TOKYO NIGHT" => Some(crate::renderer::palette::ThemePreset::TokyoNight),
+        "DRACULA DUSK" => Some(crate::renderer::palette::ThemePreset::DraculaDusk),
+        "AMBER CRT" => Some(crate::renderer::palette::ThemePreset::AmberTerminal),
+        "MATRIX STREAM" | "MATRIX" => Some(crate::renderer::palette::ThemePreset::MatrixStream),
         _ => None,
     }
 }

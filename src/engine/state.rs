@@ -91,7 +91,7 @@ impl AppState {
             is_sort_menu_open: false,
             hovered_skill: None,
             selected_skill: None,
-            current_theme: crate::renderer::palette::ThemePreset::SynthwaveSunset,
+            current_theme: crate::data::cache::load_theme_preference().unwrap_or(crate::renderer::palette::ThemePreset::SynthwaveSunset),
             is_theme_menu_open: false,
             terminal_shell: crate::engine::terminal::TerminalShell::new(),
             is_cli_modal_open: false,
@@ -169,11 +169,13 @@ impl AppState {
 
     pub fn cycle_theme(&mut self) {
         self.current_theme = self.current_theme.next();
+        crate::data::cache::save_theme_preference(self.current_theme);
     }
 
     pub fn set_theme(&mut self, theme: crate::renderer::palette::ThemePreset) {
         self.current_theme = theme;
         self.is_theme_menu_open = false;
+        crate::data::cache::save_theme_preference(self.current_theme);
     }
 
     pub fn toggle_theme_menu(&mut self) {
