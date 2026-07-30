@@ -369,34 +369,52 @@ impl TerminalShell {
             return;
         }
 
+        if name_clean == "projects" || name_clean == "projects/" || name_clean == "./projects" {
+            self.output_history.push(ShellOutputLine::new("cat: projects: Is a directory", OutputType::Error));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            return;
+        }
+
         match name_clean.as_str() {
             "about.txt" | "about" => {
-                self.output_history.push(ShellOutputLine::new("=== ABOUT.TXT ===", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("High-performance software engineer building low-level systems & WASM web tools.", OutputType::Info));
-                self.output_history.push(ShellOutputLine::new("Dedicated to clean architecture, zero-cost abstractions, and 60 FPS rendering.", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("│  FILE: ABOUT.TXT                                            │", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("High-performance software engineer focused on low-level systems,", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("WASM rendering engines, and high-speed canvas interactive UIs.", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("Building clean, zero-cost abstractions with Rust & WebAssembly.", OutputType::Info));
             }
             "contact.txt" | "contact" => {
-                self.output_history.push(ShellOutputLine::new("=== CONTACT.TXT ===", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("GitHub:   https://github.com/danielpos178", OutputType::Info));
-                self.output_history.push(ShellOutputLine::new("Codeberg: https://codeberg.org/danielpos178", OutputType::Info));
-                self.output_history.push(ShellOutputLine::new("Email:    danielpos178@gmail.com", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("│  FILE: CONTACT.TXT                                          │", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("  GitHub:   https://github.com/danielpos178", OutputType::Success));
+                self.output_history.push(ShellOutputLine::new("  Codeberg: https://codeberg.org/danielpos178", OutputType::Success));
+                self.output_history.push(ShellOutputLine::new("  Email:    danielpos178@gmail.com", OutputType::Info));
             }
             "skills.txt" | "skills" => {
                 self.exec_skills();
                 return;
             }
             "readme.md" | "readme" => {
-                self.output_history.push(ShellOutputLine::new("=== README.MD ===", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("WASM 2D Canvas Portfolio built in Rust. Compiled with wasm-bindgen.", OutputType::Info));
-                self.output_history.push(ShellOutputLine::new("Features procedural Web Audio API chiptunes, live search, and interactive terminal.", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("│  FILE: README.MD                                            │", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("# Portfolio WASM Interactive Engine", OutputType::Success));
+                self.output_history.push(ShellOutputLine::new("High-performance 2D Canvas web client compiled from Rust to WASM.", OutputType::Info));
+                self.output_history.push(ShellOutputLine::new("Features custom GUI component layouts, live search, and interactive bash CLI.", OutputType::Info));
             }
             other => {
-                if let Some(r) = repos.iter().find(|r| r.name.to_lowercase() == other || format!("projects/{}", r.name.to_lowercase()) == other) {
-                    self.output_history.push(ShellOutputLine::new(format!("=== PROJECT: {} ===", r.name), OutputType::Banner));
-                    self.output_history.push(ShellOutputLine::new(format!("Platform: {}", r.formatted_platform()), OutputType::Info));
-                    self.output_history.push(ShellOutputLine::new(format!("Stars: {} | Forks: {}", r.stars, r.forks), OutputType::Info));
+                let repo_target = other.strip_prefix("projects/").unwrap_or(other);
+                if let Some(r) = repos.iter().find(|r| r.name.to_lowercase() == repo_target) {
+                    self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
+                    self.output_history.push(ShellOutputLine::new(format!("│  PROJECT: {:<50} │", r.name), OutputType::Banner));
+                    self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                    self.output_history.push(ShellOutputLine::new(format!("  Platform: {} | Language: {}", r.formatted_platform(), r.language.as_deref().unwrap_or("General")), OutputType::Success));
+                    self.output_history.push(ShellOutputLine::new(format!("  Metrics:  ★ {} Stars | ⑂ {} Forks", r.stars, r.forks), OutputType::Info));
+                    self.output_history.push(ShellOutputLine::new(format!("  URL:      {}", r.html_url), OutputType::Info));
                     if let Some(ref d) = r.description {
-                        self.output_history.push(ShellOutputLine::new(format!("Description: {}", d), OutputType::Info));
+                        self.output_history.push(ShellOutputLine::new(format!("  Summary:  {}", d), OutputType::Info));
                     }
                 } else {
                     self.output_history.push(ShellOutputLine::new(format!("cat: {}: No such file or directory", filename), OutputType::Error));
@@ -422,15 +440,52 @@ impl TerminalShell {
         self.is_matrix_active = false;
     }
 
-    pub fn exec_date(&mut self, frame_count: u64) {
-        let uptime_sec = frame_count / 60;
-        let line = format!("UTC Timestamp: 2026-07-31T16:35:00Z | Uptime: {}s ({} frames)", uptime_sec, frame_count);
+    pub fn exec_date(&mut self, _frame_count: u64) {
+        #[cfg(target_arch = "wasm32")]
+        let date_str = String::from(js_sys::Date::new_0().to_utc_string());
+        #[cfg(not(target_arch = "wasm32"))]
+        let date_str = "Fri Jul 31 17:48:23 UTC 2026".to_string();
+
+        self.output_history.push(ShellOutputLine::new(date_str, OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
+
+    pub fn exec_uptime(&mut self, frame_count: u64) {
+        let total_sec = frame_count / 60;
+        let hours = total_sec / 3600;
+        let mins = (total_sec % 3600) / 60;
+        let secs = total_sec % 60;
+
+        #[cfg(target_arch = "wasm32")]
+        let time_str = String::from(js_sys::Date::new_0().to_locale_time_string("en-US"));
+        #[cfg(not(target_arch = "wasm32"))]
+        let time_str = "17:48:23".to_string();
+
+        let line = format!(" {} up {:02}:{:02}:{:02},  1 user,  load average: 0.04, 0.01, 0.00", time_str, hours, mins, secs);
         self.output_history.push(ShellOutputLine::new(line, OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
     pub fn exec_echo(&mut self, text: &str) {
-        self.output_history.push(ShellOutputLine::new(text, OutputType::Info));
+        let mut raw = text.trim();
+        if (raw.starts_with('"') && raw.ends_with('"')) || (raw.starts_with('\'') && raw.ends_with('\'')) {
+            if raw.len() >= 2 {
+                raw = &raw[1..raw.len() - 1];
+            }
+        }
+
+        let abs_pwd = if self.current_dir == "~" { "/home/daniel" } else { "/home/daniel/projects" };
+
+        let expanded = raw
+            .replace("$USER", "daniel")
+            .replace("$SHELL", "/bin/wasm-bash")
+            .replace("$OS", "Portfolio Synthwave OS (v2.4)")
+            .replace("$TERM", "xterm-256color")
+            .replace("$HOME", "/home/daniel")
+            .replace("$PWD", abs_pwd)
+            .replace("$LOCATION", "Cyberspace / Terminal Shell");
+
+        self.output_history.push(ShellOutputLine::new(expanded, OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
@@ -525,8 +580,12 @@ impl TerminalShell {
                 self.exec_clear();
                 TerminalAction::None
             }
-            "date" | "uptime" => {
+            "date" => {
                 self.exec_date(frame_count);
+                TerminalAction::None
+            }
+            "uptime" => {
+                self.exec_uptime(frame_count);
                 TerminalAction::None
             }
             "echo" => {
