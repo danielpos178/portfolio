@@ -452,22 +452,63 @@ impl TerminalShell {
         let utc = args.contains("-u") || args.contains("--utc");
 
         #[cfg(target_arch = "wasm32")]
-        let raw = if utc {
-            String::from(js_sys::Date::new_0().to_utc_string())
-        } else {
-            String::from(js_sys::Date::new_0().to_string())
+        let date_str = {
+            let now_ms = js_sys::Date::now();
+            let date_obj = js_sys::Date::new(&wasm_bindgen::JsValue::from_f64(now_ms));
+            if utc {
+                String::from(date_obj.to_utc_string()).replace(',', "").replace("GMT", "UTC")
+            } else {
+                String::from(date_obj.to_string())
+            }
         };
 
         #[cfg(not(target_arch = "wasm32"))]
-        let raw = if utc {
-            "Fri, 31 Jul 2026 18:04:43 GMT".to_string()
-        } else {
-            "Fri Jul 31 2026 18:04:43 GMT+0300 (Eastern European Summer Time)".to_string()
+        let date_str = {
+            use std::time::{SystemTime, UNIX_EPOCH};
+            let secs = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+
+            let days_since_epoch = secs / 86400;
+            let sec_in_day = secs % 86400;
+            let hours = sec_in_day / 3600;
+            let mins = (sec_in_day % 3600) / 60;
+            let seconds = sec_in_day % 60;
+
+            let days = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+            let day_name = days[(days_since_epoch % 7) as usize];
+
+            let mut year = 1970;
+            let mut d = days_since_epoch;
+            loop {
+                let leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+                let days_in_year = if leap { 366 } else { 365 };
+                if d < days_in_year {
+                    break;
+                }
+                d -= days_in_year;
+                year += 1;
+            }
+
+            let leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+            let month_days = [31, if leap { 29 } else { 28 }, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            let month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            let mut month = 0;
+            let mut day_of_month = d + 1;
+            for (m, &md) in month_days.iter().enumerate() {
+                if day_of_month <= md {
+                    month = m;
+                    break;
+                }
+                day_of_month -= md;
+            }
+
+            let tz_str = if utc { "UTC" } else { "UTC" };
+            format!("{} {} {:02} {:02}:{:02}:{:02} {} {}", day_name, month_names[month], day_of_month, hours, mins, seconds, tz_str, year)
         };
 
-        let formatted = raw.replace(',', "").replace("GMT", "UTC");
-
-        self.output_history.push(ShellOutputLine::new(formatted, OutputType::Info));
+        self.output_history.push(ShellOutputLine::new(date_str, OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
