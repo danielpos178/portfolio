@@ -6,7 +6,7 @@ pub enum Platform {
     Codeberg,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Repository {
     pub name: String,
     pub description: Option<String>,

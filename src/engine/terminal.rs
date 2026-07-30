@@ -9,6 +9,14 @@ pub enum OutputType {
     Banner,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TerminalAction {
+    None,
+    Exit,
+    SetTheme(crate::renderer::palette::ThemePreset),
+    OpenRepo(crate::data::models::Repository),
+}
+
 #[derive(Debug, Clone)]
 pub struct ShellOutputLine {
     pub text: String,
@@ -110,7 +118,7 @@ impl TerminalShell {
     pub fn auto_complete(&mut self) {
         let trimmed = self.input_buffer.trim_start();
         let commands = [
-            "help", "ls", "cat", "whoami", "neofetch", "skills", "theme",
+            "help", "ls", "cat", "open", "view", "whoami", "neofetch", "skills", "theme",
             "matrix", "clear", "date", "echo", "ping", "sudo", "history", "exit",
         ];
         let files = ["skills.txt", "about.txt", "contact.txt", "readme.md", "projects/"];
@@ -120,6 +128,15 @@ impl TerminalShell {
             for f in files {
                 if f.starts_with(arg) {
                     self.input_buffer = format!("cat {}", f);
+                    return;
+                }
+            }
+        } else if trimmed.starts_with("open ") || trimmed.starts_with("view ") {
+            let prefix = if trimmed.starts_with("open ") { "open" } else { "view" };
+            let arg = &trimmed[prefix.len() + 1..];
+            for f in ["about.txt", "skills.txt", "contact.txt", "readme.md"] {
+                if f.starts_with(arg) {
+                    self.input_buffer = format!("{} {}", prefix, f);
                     return;
                 }
             }
@@ -138,10 +155,11 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("  help         - Display this command reference table", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  ls / dir     - List virtual filesystem contents & projects", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  cat <file>   - Read file content or project README in shell", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  open <repo>  - Open project modal preview in workspace UI", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  whoami       - Display developer bio & role identity", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  neofetch     - Display retro ASCII system hardware stats", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  skills       - Display technical proficiency breakdown table", OutputType::Info));
-        self.output_history.push(ShellOutputLine::new("  theme [name] - Switch visual color theme preset", OutputType::Info));
+        self.output_history.push(ShellOutputLine::new("  theme [name] - Switch visual theme (sunset, tokyo, dracula, amber, matrix)", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  matrix       - Trigger falling digital rain code effect", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  clear        - Clear terminal screen buffer", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  date         - Print current system date and uptime", OutputType::Info));
@@ -151,6 +169,63 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("  history      - View recent command history list", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("  exit / quit  - Close CLI terminal modal", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+    }
+
+    pub fn exec_theme(&mut self, arg: &str, current_theme: crate::renderer::palette::ThemePreset) -> TerminalAction {
+        use crate::renderer::palette::ThemePreset;
+        let trimmed = arg.trim().to_lowercase();
+        if trimmed.is_empty() {
+            self.output_history.push(ShellOutputLine::new("THEME SELECTION:", OutputType::Banner));
+            self.output_history.push(ShellOutputLine::new(format!("  Current Theme: {}", current_theme.label()), OutputType::Success));
+            self.output_history.push(ShellOutputLine::new("  Available Presets:", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("    - sunset  : SYNTHWAVE SUNSET", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("    - tokyo   : TOKYO NIGHT", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("    - dracula : DRACULA DUSK", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("    - amber   : AMBER CRT", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("    - matrix  : MATRIX STREAM", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("  Usage: theme <preset_name> or 'theme cycle'", OutputType::Info));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            return TerminalAction::None;
+        }
+
+        let new_preset = match trimmed.as_str() {
+            "sunset" | "synthwave" | "synthwave sunset" => Some(ThemePreset::SynthwaveSunset),
+            "tokyo" | "tokyo night" => Some(ThemePreset::TokyoNight),
+            "dracula" | "dracula dusk" => Some(ThemePreset::DraculaDusk),
+            "amber" | "amber crt" | "crt" => Some(ThemePreset::AmberTerminal),
+            "matrix" | "matrix stream" => Some(ThemePreset::MatrixStream),
+            "cycle" | "next" => Some(current_theme.next()),
+            _ => None,
+        };
+
+        if let Some(preset) = new_preset {
+            self.output_history.push(ShellOutputLine::new(format!("Switched theme to {}", preset.label()), OutputType::Success));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            TerminalAction::SetTheme(preset)
+        } else {
+            self.output_history.push(ShellOutputLine::new(format!("Unknown theme preset '{}'. Type 'theme' to list options.", arg.trim()), OutputType::Error));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            TerminalAction::None
+        }
+    }
+
+    pub fn exec_open(&mut self, arg: &str, repos: &[crate::data::models::Repository]) -> TerminalAction {
+        let trimmed = arg.trim().to_lowercase();
+        if trimmed.is_empty() {
+            self.output_history.push(ShellOutputLine::new("open: missing project operand. Usage: open <repo_name>", OutputType::Error));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            return TerminalAction::None;
+        }
+
+        if let Some(r) = repos.iter().find(|r| r.name.to_lowercase() == trimmed || format!("projects/{}", r.name.to_lowercase()) == trimmed) {
+            self.output_history.push(ShellOutputLine::new(format!("Opening project modal for '{}'...", r.name), OutputType::Success));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            TerminalAction::OpenRepo(r.clone())
+        } else {
+            self.output_history.push(ShellOutputLine::new(format!("open: project '{}' not found. Use 'ls' to see repository names.", arg.trim()), OutputType::Error));
+            self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+            TerminalAction::None
+        }
     }
 
     pub fn exec_whoami(&mut self) {
@@ -297,12 +372,17 @@ impl TerminalShell {
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
 
-    pub fn exec_exit(&mut self) -> bool {
+    pub fn exec_exit(&mut self) -> TerminalAction {
         self.output_history.push(ShellOutputLine::new("Logout - closing terminal session...", OutputType::Warning));
-        true
+        TerminalAction::Exit
     }
 
-    pub fn execute_current_command(&mut self, frame_count: u64, repos: &[crate::data::models::Repository]) -> bool {
+    pub fn execute_current_command(
+        &mut self,
+        frame_count: u64,
+        repos: &[crate::data::models::Repository],
+        current_theme: crate::renderer::palette::ThemePreset,
+    ) -> TerminalAction {
         let input = self.input_buffer.trim().to_string();
         let prompt_line = format!("{}{}", self.prompt_prefix(), input);
         self.output_history.push(ShellOutputLine::new(prompt_line, OutputType::Command));
@@ -311,7 +391,7 @@ impl TerminalShell {
         self.input_buffer.clear();
 
         if input.is_empty() {
-            return false;
+            return TerminalAction::None;
         }
 
         let parts: Vec<&str> = input.split_whitespace().collect();
@@ -319,29 +399,68 @@ impl TerminalShell {
         let args = if parts.len() > 1 { parts[1..].join(" ") } else { String::new() };
 
         match cmd.as_str() {
-            "help" | "?" => self.exec_help(),
-            "ls" | "dir" => self.exec_ls(repos),
-            "cat" => self.exec_cat(&args, repos),
-            "whoami" => self.exec_whoami(),
-            "neofetch" | "fetch" => self.exec_neofetch(),
-            "skills" => self.exec_skills(),
-            "clear" | "cls" => self.exec_clear(),
-            "date" | "uptime" => self.exec_date(frame_count),
-            "echo" => self.exec_echo(&args),
-            "ping" => self.exec_ping(&args),
-            "sudo" => self.exec_sudo(&args),
-            "history" => self.exec_history(),
+            "help" | "?" => {
+                self.exec_help();
+                TerminalAction::None
+            }
+            "ls" | "dir" => {
+                self.exec_ls(repos);
+                TerminalAction::None
+            }
+            "cat" => {
+                self.exec_cat(&args, repos);
+                TerminalAction::None
+            }
+            "theme" => self.exec_theme(&args, current_theme),
+            "open" | "view" => self.exec_open(&args, repos),
+            "whoami" => {
+                self.exec_whoami();
+                TerminalAction::None
+            }
+            "neofetch" | "fetch" => {
+                self.exec_neofetch();
+                TerminalAction::None
+            }
+            "skills" => {
+                self.exec_skills();
+                TerminalAction::None
+            }
+            "clear" | "cls" => {
+                self.exec_clear();
+                TerminalAction::None
+            }
+            "date" | "uptime" => {
+                self.exec_date(frame_count);
+                TerminalAction::None
+            }
+            "echo" => {
+                self.exec_echo(&args);
+                TerminalAction::None
+            }
+            "ping" => {
+                self.exec_ping(&args);
+                TerminalAction::None
+            }
+            "sudo" => {
+                self.exec_sudo(&args);
+                TerminalAction::None
+            }
+            "history" => {
+                self.exec_history();
+                TerminalAction::None
+            }
             "matrix" => {
                 self.is_matrix_active = true;
                 self.output_history.push(ShellOutputLine::new("Starting Matrix digital rain stream...", OutputType::Success));
+                TerminalAction::None
             }
-            "exit" | "quit" => return self.exec_exit(),
+            "exit" | "quit" => self.exec_exit(),
             _ => {
                 let err_msg = format!("bash: {}: command not found. Type 'help' for available commands.", cmd);
                 self.output_history.push(ShellOutputLine::new(err_msg, OutputType::Error));
                 self.output_history.push(ShellOutputLine::new("", OutputType::Info));
+                TerminalAction::None
             }
         }
-        false
     }
 }

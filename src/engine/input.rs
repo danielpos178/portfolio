@@ -295,11 +295,23 @@ pub fn setup_input_listeners(state: Rc<RefCell<AppState>>) -> Result<(), JsValue
             } else if key == "Enter" {
                 let frame_count = st.frame_count;
                 let repos: Vec<_> = st.data.as_ref().map(|d| d.repos.clone()).unwrap_or_default();
+                let current_theme = st.current_theme;
                 st.sound_engine.play_click_sound();
-                let should_exit = st.terminal_shell.execute_current_command(frame_count, &repos);
-                if should_exit {
-                    st.sound_engine.play_modal_close_sound();
-                    st.close_cli_terminal();
+                let action = st.terminal_shell.execute_current_command(frame_count, &repos, current_theme);
+                match action {
+                    crate::engine::terminal::TerminalAction::Exit => {
+                        st.sound_engine.play_modal_close_sound();
+                        st.close_cli_terminal();
+                    }
+                    crate::engine::terminal::TerminalAction::SetTheme(preset) => {
+                        st.set_theme(preset);
+                        st.sound_engine.play_tab_switch();
+                    }
+                    crate::engine::terminal::TerminalAction::OpenRepo(repo) => {
+                        st.open_modal(repo);
+                        st.sound_engine.play_click_sound();
+                    }
+                    crate::engine::terminal::TerminalAction::None => {}
                 }
             } else if key.len() == 1 {
                 if let Some(ch) = key.chars().next() {
