@@ -78,7 +78,7 @@ impl LayoutConfig {
         let gap = 24.0;
         let available_width = container_width - (columns as f64 - 1.0) * gap;
         let card_width = available_width / columns as f64;
-        let card_height = 185.0;
+        let card_height = if is_small_mobile { 195.0 } else { 185.0 };
 
         // Top Navigation Bar
         let nav_rect = Rect::new(container_x, 24.0, container_width, 36.0);
