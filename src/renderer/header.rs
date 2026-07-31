@@ -214,12 +214,15 @@ pub fn draw_projects_header(ctx: &CanvasRenderingContext2d, layout: &LayoutConfi
     let palette = state.active_palette();
     ctx.save();
 
-    ctx.set_font("16px 'Silkscreen', monospace");
+    let is_small = layout.container_width < 600.0;
+    let font_size = if is_small { "13px 'Silkscreen', monospace" } else { "16px 'Silkscreen', monospace" };
+    ctx.set_font(font_size);
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[PROJECTS SHOWCASE]", layout.container_x, y + 20.0).unwrap_or(());
 
     ctx.set_fill_style_str(palette.border);
-    let mut dot_x = layout.container_x + 260.0;
+    let dot_start_offset = if is_small { 200.0 } else { 260.0 };
+    let mut dot_x = layout.container_x + dot_start_offset;
     while dot_x < layout.container_x + layout.container_width {
         ctx.fill_rect(dot_x, y + 14.0, 2.0, 2.0);
         dot_x += 8.0;

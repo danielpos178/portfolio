@@ -18,16 +18,21 @@ pub fn draw_skill_matrix(
     ctx.save();
 
     // 1. Render Section Header Title [TECH MATRIX & CORE PROFICIENCY]
-    ctx.set_font("15px 'Silkscreen', monospace");
+    let is_small = layout.container_width < 600.0;
+    let title_font = if is_small { "12px 'Silkscreen', monospace" } else { "15px 'Silkscreen', monospace" };
+    ctx.set_font(title_font);
     ctx.set_fill_style_str(palette.primary);
-    ctx.fill_text("[TECH MATRIX & CORE PROFICIENCY]", layout.container_x, y + 16.0).unwrap_or(());
+    let title_text = if is_small { "[TECH MATRIX]" } else { "[TECH MATRIX & CORE PROFICIENCY]" };
+    ctx.fill_text(title_text, layout.container_x, y + 16.0).unwrap_or(());
+
+    let divider_start = if is_small { layout.container_x + 130.0 } else { layout.container_x + 330.0 };
 
     if let Some(ref active_skill) = state.selected_skill {
-        let btn_x = layout.container_x + 340.0;
-        let btn_rect = crate::renderer::layout::Rect::new(btn_x, y + 2.0, 160.0, 20.0);
+        let btn_x = divider_start + 10.0;
+        let btn_rect = crate::renderer::layout::Rect::new(btn_x, y + 2.0, 140.0, 20.0);
         let is_hovered = btn_rect.contains(state.mouse_x, state.mouse_y);
 
-        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
+        ctx.set_font("11px 'Share Tech Mono', 'Fira Code', monospace");
         let btn_color = if is_hovered { palette.primary } else { palette.text_muted };
         ctx.set_fill_style_str(btn_color);
         let btn_label = format!("[CLEAR: {} X]", active_skill.to_uppercase());
@@ -39,7 +44,7 @@ pub fn draw_skill_matrix(
     ctx.set_line_width(1.0);
     ctx.begin_path();
     ctx.set_line_dash(&js_sys::Array::of2(&4.into(), &4.into())).unwrap_or(());
-    ctx.move_to(layout.container_x + 330.0, y + 12.0);
+    ctx.move_to(divider_start, y + 12.0);
     ctx.line_to(layout.container_x + layout.container_width, y + 12.0);
     ctx.stroke();
     ctx.set_line_dash(&js_sys::Array::new()).unwrap_or(());
