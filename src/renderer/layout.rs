@@ -100,13 +100,13 @@ impl LayoutConfig {
 
         // Section 1: Hero & About Me Container
         let hero_y = nav_rect.y + nav_rect.height + 30.0;
-        let hero_height = if is_small_mobile { 490.0 } else if is_mobile { 620.0 } else { 340.0 };
+        let hero_height = if is_small_mobile { 540.0 } else if is_mobile { 620.0 } else { 340.0 };
         let hero_rect = Rect::new(container_x, hero_y, container_width, hero_height);
 
         let (hero_left_rect, hero_right_rect) = if is_small_mobile {
             (
-                Rect::new(container_x, hero_y, container_width, 215.0),
-                Rect::new(container_x, hero_y + 225.0, container_width, 230.0),
+                Rect::new(container_x, hero_y, container_width, 220.0),
+                Rect::new(container_x, hero_y + 255.0, container_width, 240.0),
             )
         } else if is_mobile {
             (
@@ -146,7 +146,7 @@ impl LayoutConfig {
         );
 
         // Section 2: Technical Skills Matrix Layout
-        let skills_y = hero_y + hero_height + 40.0;
+        let skills_y = hero_y + hero_height + 55.0;
         let skill_cols = if container_width < 640.0 {
             1
         } else if container_width < 960.0 {
@@ -172,7 +172,7 @@ impl LayoutConfig {
         let skills_section_rect = Rect::new(container_x, skills_y, container_width, skills_height);
 
         // Section 3: Projects Showcase (Positioned cleanly below Skills Matrix)
-        let projects_section_y = skills_y + skills_height + 50.0;
+        let projects_section_y = skills_y + skills_height + 70.0;
         let filter_tabs_rect = Rect::new(container_x, projects_section_y + 44.0, container_width, 40.0);
 
         let search_y = filter_tabs_rect.y + filter_tabs_rect.height + 16.0;
