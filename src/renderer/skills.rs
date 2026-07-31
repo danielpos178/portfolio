@@ -46,18 +46,6 @@ pub fn draw_skill_matrix(
 
     // 3. Render Skill Cards Matrix
     let skills = AppState::get_skills();
-    let max_repo_count = state
-        .data
-        .as_ref()
-        .map(|d| {
-            skills
-                .iter()
-                .map(|s| d.repos.iter().filter(|r| state.repo_matches_skill(r, s.name)).count())
-                .max()
-                .unwrap_or(1)
-        })
-        .unwrap_or(1)
-        .max(1);
 
     for (idx, skill) in skills.iter().enumerate() {
         if idx >= layout.skill_item_rects.len() {
@@ -102,18 +90,20 @@ pub fn draw_skill_matrix(
             ctx.stroke();
         }
 
+        let text_y = rect.y + (rect.height / 2.0) + 4.5;
+
         // Icon Badge Tag (e.g., [RS], [WA])
         ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
         ctx.set_fill_style_str(palette.primary);
         let tag_str = format!("[{}]", skill.icon_tag);
-        ctx.fill_text(&tag_str, rect.x + 10.0, rect.y + 20.0).unwrap_or(());
+        ctx.fill_text(&tag_str, rect.x + 12.0, text_y).unwrap_or(());
 
         // Skill Name Title
         ctx.set_font("14px 'Share Tech Mono', 'Fira Code', monospace");
         let name_color = if is_selected { palette.primary } else if is_hovered { palette.text_main } else { palette.text_muted };
         ctx.set_fill_style_str(name_color);
-        let tag_offset = skill.icon_tag.len() as f64 * 8.5 + 22.0;
-        ctx.fill_text(skill.name, rect.x + tag_offset + 4.0, rect.y + 20.0).unwrap_or(());
+        let tag_offset = skill.icon_tag.len() as f64 * 8.5 + 24.0;
+        ctx.fill_text(skill.name, rect.x + tag_offset + 4.0, text_y).unwrap_or(());
 
         // Matching Project Repos Count Badge
         let match_count = state
@@ -126,42 +116,9 @@ pub fn draw_skill_matrix(
             ctx.set_fill_style_str(palette.text_muted);
             ctx.set_text_align("right");
             let count_str = format!("({} repos)", match_count);
-            ctx.fill_text(&count_str, rect.x + rect.width - 10.0, rect.y + 20.0).unwrap_or(());
+            ctx.fill_text(&count_str, rect.x + rect.width - 12.0, text_y).unwrap_or(());
             ctx.set_text_align("left");
         }
-
-        let level_pct = if match_count > 0 {
-            (45.0 + (match_count as f64 / max_repo_count as f64) * 50.0).round() as u32
-        } else {
-            skill.level_pct
-        };
-
-        // Progress Bar Track & Neon Fill
-        let bar_x = rect.x + 10.0;
-        let bar_y = rect.y + 32.0;
-        let bar_max_w = (rect.width - 60.0).max(40.0);
-        let bar_h = 12.0;
-
-        ctx.set_fill_style_str(palette.background);
-        ctx.fill_rect(bar_x, bar_y, bar_max_w, bar_h);
-        ctx.set_stroke_style_str(palette.border);
-        ctx.set_line_width(1.0);
-        ctx.stroke_rect(bar_x, bar_y, bar_max_w, bar_h);
-
-        let anim_factor = ((state.frame_count as f64 * 0.05).sin() * 0.05 + 0.95).clamp(0.0, 1.0);
-        let fill_w = bar_max_w * (level_pct as f64 / 100.0) * anim_factor;
-        let bar_fill_color = if is_selected || is_hovered { palette.primary } else { palette.secondary };
-        ctx.set_fill_style_str(bar_fill_color);
-        ctx.fill_rect(bar_x + 1.0, bar_y + 1.0, (fill_w - 2.0).max(0.0), bar_h - 2.0);
-
-        // Level Percentage Indicator Text (e.g. 95%)
-        ctx.set_font("12px 'Share Tech Mono', 'Fira Code', monospace");
-        let pct_color = if is_selected { palette.primary } else { palette.text_muted };
-        ctx.set_fill_style_str(pct_color);
-        ctx.set_text_align("right");
-        let pct_str = format!("{}%", level_pct);
-        ctx.fill_text(&pct_str, rect.x + rect.width - 10.0, bar_y + 10.0).unwrap_or(());
-        ctx.set_text_align("left");
     }
 
     ctx.restore();

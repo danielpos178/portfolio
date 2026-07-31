@@ -132,9 +132,9 @@ impl LayoutConfig {
         } else {
             3
         };
-        let skill_gap = 16.0;
+        let skill_gap = 12.0;
         let skill_w = (container_width - (skill_cols as f64 - 1.0) * skill_gap) / skill_cols as f64;
-        let skill_h = 58.0;
+        let skill_h = 38.0;
 
         let mut skill_item_rects = Vec::with_capacity(6);
         for idx in 0..6 {
