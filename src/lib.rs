@@ -180,7 +180,13 @@ pub fn main() -> Result<(), JsValue> {
         // Render Interactive CLI Terminal Shell Modal Pop-Up Overlay if active
         if st.is_cli_modal_open {
             let content_height = draw_cli_terminal_modal(&ctx_ref.ctx, &st);
-            let modal_body_height = (st.viewport_height * 0.80).min(580.0).max(360.0) - 50.0;
+            let is_small = st.viewport_width < 600.0;
+            let mh = if is_small {
+                (st.viewport_height - 40.0).min(560.0).max(320.0)
+            } else {
+                (st.viewport_height * 0.80).min(580.0).max(360.0)
+            };
+            let modal_body_height = mh - 50.0;
             st.cli_modal_max_scroll_y = (content_height - modal_body_height).max(0.0);
             if st.cli_modal_should_scroll_to_bottom {
                 st.cli_modal_scroll_y = st.cli_modal_max_scroll_y;

@@ -18,8 +18,17 @@ pub fn draw_cli_terminal_modal(
     ctx.fill_rect(0.0, 0.0, state.viewport_width, state.viewport_height);
 
     // 2. Calculate Modal Window Bounds
-    let mw = (state.viewport_width * 0.85).min(780.0).max(320.0);
-    let mh = (state.viewport_height * 0.80).min(580.0).max(360.0);
+    let is_small = state.viewport_width < 600.0;
+    let mw = if is_small {
+        (state.viewport_width - 16.0).max(280.0)
+    } else {
+        (state.viewport_width * 0.85).min(780.0).max(320.0)
+    };
+    let mh = if is_small {
+        (state.viewport_height - 40.0).min(560.0).max(320.0)
+    } else {
+        (state.viewport_height * 0.80).min(580.0).max(360.0)
+    };
     let mx = (state.viewport_width - mw) / 2.0;
     let my = (state.viewport_height - mh) / 2.0;
     let modal_rect = Rect::new(mx, my, mw, mh);
@@ -51,16 +60,34 @@ pub fn draw_cli_terminal_modal(
     ctx.stroke_rect(modal_rect.x, modal_rect.y, modal_rect.width, header_h);
 
     // Title Bar Icon & Text
+    let title_text = if is_small { "🐚 BASH TERMINAL" } else { "🐚 DANIEL@PORTFOLIO:~ (BASH)" };
     ctx.set_font("11px 'Silkscreen', monospace");
     ctx.set_fill_style_str(palette.primary);
-    ctx.fill_text("🐚 DANIEL@PORTFOLIO:~ (BASH)", modal_rect.x + 12.0, modal_rect.y + 21.0).unwrap_or(());
+    ctx.fill_text(title_text, modal_rect.x + 12.0, modal_rect.y + 21.0).unwrap_or(());
+
+    // Close [X] Button on Top-Right of Title Bar
+    let close_w = 32.0;
+    let close_h = 24.0;
+    let close_rect = Rect::new(modal_rect.x + modal_rect.width - close_w - 4.0, modal_rect.y + 4.0, close_w, close_h);
+    let is_close_hovered = close_rect.contains(state.mouse_x, state.mouse_y);
+
+    let close_bg = if is_close_hovered { palette.border } else { "transparent" };
+    ctx.set_fill_style_str(close_bg);
+    ctx.fill_rect(close_rect.x, close_rect.y, close_rect.width, close_rect.height);
+
+    ctx.set_font("12px 'Silkscreen', monospace");
+    let close_color = if is_close_hovered { palette.primary } else { palette.text_muted };
+    ctx.set_fill_style_str(close_color);
+    ctx.fill_text("[X]", close_rect.x + 6.0, close_rect.y + 16.0).unwrap_or(());
 
     // 4. Render Scrollable CLI Terminal Output Area
     let content_y = modal_rect.y + 44.0;
     let line_height = 18.0;
     let mut curr_y = content_y - state.cli_modal_scroll_y;
 
-    ctx.set_font("12px 'Fira Code', monospace");
+    let font_size = if is_small { "11px" } else { "12px" };
+    let char_w = if is_small { 6.6 } else { 7.2 };
+    ctx.set_font(&format!("{} 'Fira Code', monospace", font_size));
 
     // Clip output rendering to the terminal content region below the title bar
     ctx.save();
@@ -92,13 +119,13 @@ pub fn draw_cli_terminal_modal(
         ctx.set_fill_style_str(palette.primary);
         ctx.fill_text(&prefix, modal_rect.x + 16.0, prompt_y).unwrap_or(());
 
-        let prefix_w = prefix.len() as f64 * 7.2;
+        let prefix_w = prefix.len() as f64 * char_w;
         ctx.set_fill_style_str(palette.text_main);
         ctx.fill_text(&state.terminal_shell.input_buffer, modal_rect.x + 16.0 + prefix_w, prompt_y).unwrap_or(());
 
         // Blinking Text Cursor Block
         if (state.frame_count / 30) % 2 == 0 {
-            let cursor_x = modal_rect.x + 16.0 + prefix_w + state.terminal_shell.input_buffer.len() as f64 * 7.2;
+            let cursor_x = modal_rect.x + 16.0 + prefix_w + state.terminal_shell.input_buffer.len() as f64 * char_w;
             ctx.set_fill_style_str(palette.primary);
             ctx.fill_rect(cursor_x + 1.0, prompt_y - 12.0, 7.0, 14.0);
         }
