@@ -98,15 +98,20 @@ impl LayoutConfig {
             (theme_r, audio_r, github_r, codeberg_r, email_r)
         };
 
-        // Section 1: Hero & About Me Container (Increased Vertical Padding)
-        let hero_y = nav_rect.y + nav_rect.height + 40.0;
-        let hero_height = if is_mobile { 640.0 } else { 340.0 };
+        // Section 1: Hero & About Me Container
+        let hero_y = nav_rect.y + nav_rect.height + 30.0;
+        let hero_height = if is_small_mobile { 490.0 } else if is_mobile { 620.0 } else { 340.0 };
         let hero_rect = Rect::new(container_x, hero_y, container_width, hero_height);
 
-        let (hero_left_rect, hero_right_rect) = if is_mobile {
+        let (hero_left_rect, hero_right_rect) = if is_small_mobile {
+            (
+                Rect::new(container_x, hero_y, container_width, 215.0),
+                Rect::new(container_x, hero_y + 225.0, container_width, 230.0),
+            )
+        } else if is_mobile {
             (
                 Rect::new(container_x, hero_y, container_width, 310.0),
-                Rect::new(container_x, hero_y + 320.0, container_width, 280.0),
+                Rect::new(container_x, hero_y + 320.0, container_width, 270.0),
             )
         } else {
             let col_w = (container_width - 40.0) / 2.0;

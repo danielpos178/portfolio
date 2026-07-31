@@ -123,10 +123,18 @@ pub fn draw_hero_about_section(
     ctx.fill_text("[DANIEL POSTELNICU]", left_x, left_y + 26.0).unwrap_or(());
 
     // 2. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
-    let sub_font = if is_small { "10.5px 'Silkscreen', monospace" } else { "13px 'Silkscreen', monospace" };
-    ctx.set_font(sub_font);
-    ctx.set_fill_style_str(palette.primary);
-    ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 50.0).unwrap_or(());
+    let is_narrow_phone = layout.container_width < 450.0;
+    if is_narrow_phone {
+        ctx.set_font("10px 'Silkscreen', monospace");
+        ctx.set_fill_style_str(palette.primary);
+        ctx.fill_text("SOFTWARE ENGINEER &", left_x, left_y + 44.0).unwrap_or(());
+        ctx.fill_text("OPEN SOURCE CONTRIBUTOR", left_x, left_y + 58.0).unwrap_or(());
+    } else {
+        let sub_font = if is_small { "10.5px 'Silkscreen', monospace" } else { "13px 'Silkscreen', monospace" };
+        ctx.set_font(sub_font);
+        ctx.set_fill_style_str(palette.primary);
+        ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 50.0).unwrap_or(());
+    }
 
     // 3. Bio Paragraphs: Monospace All-Caps
     let bio_font = if is_small { "12px 'Share Tech Mono', 'Fira Code', monospace" } else { "14px 'Share Tech Mono', 'Fira Code', monospace" };
@@ -150,7 +158,7 @@ pub fn draw_hero_about_section(
 
     let about_lines: &[&str] = if is_small { &mobile_about_lines } else { &desktop_about_lines };
     let line_height = if is_small { 20.0 } else { 24.0 };
-    let bio_start_y = left_y + 82.0;
+    let bio_start_y = if is_narrow_phone { left_y + 88.0 } else { left_y + 82.0 };
 
     for (idx, line) in about_lines.iter().enumerate() {
         ctx.fill_text(line, left_x, bio_start_y + idx as f64 * line_height).unwrap_or(());
