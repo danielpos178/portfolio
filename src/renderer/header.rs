@@ -27,61 +27,71 @@ pub fn draw_top_nav(
     let palette = state.active_palette();
     ctx.save();
 
-    // Far Top-Left ~/ CLI Prompt Tag
-    ctx.set_font("14px 'Fira Code', monospace");
-    ctx.set_fill_style_str(palette.primary);
-    ctx.fill_text("~/", layout.nav_rect.x, y + 20.0).unwrap_or(());
+    let is_small = layout.container_width < 600.0;
+    let font_size = if is_small { "11px" } else { "13px" };
+    ctx.set_font(&format!("{} 'Fira Code', monospace", font_size));
 
-    // Far Top-Right Navigation Links (AUDIO / GITHUB / CODEBERG / EMAIL)
-    ctx.set_font("14px 'Fira Code', monospace");
+    // Only render ~/ prompt tag when not on small mobile (theme badge takes top-left on small mobile)
+    if !is_small {
+        ctx.set_fill_style_str(palette.primary);
+        ctx.fill_text("~/", layout.nav_rect.x, y + 18.0).unwrap_or(());
+    }
 
     // AUDIO Equalizer / Mute Toggle Button
     let audio_color = if hover == NavHover::Audio { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(audio_color);
     if audio_muted {
-        ctx.fill_text("[MUTED]", layout.nav_audio_rect.x, y + 20.0).unwrap_or(());
+        let mute_text = if is_small { "[MUTE]" } else { "[MUTED]" };
+        ctx.fill_text(mute_text, layout.nav_audio_rect.x, y + 18.0).unwrap_or(());
     } else {
         let bar_x = layout.nav_audio_rect.x;
-        let base_y = y + 18.0;
+        let base_y = y + 16.0;
         let t = state.frame_count as f64 * 0.15;
         let heights = [
-            ((t * 1.2).sin() * 4.0 + 6.0).clamp(2.0, 10.0),
-            ((t * 0.8 + 1.0).sin() * 5.0 + 7.0).clamp(2.0, 11.0),
-            ((t * 1.5 + 2.0).sin() * 4.0 + 5.0).clamp(2.0, 9.0),
-            ((t * 1.0 + 3.0).sin() * 4.0 + 6.0).clamp(2.0, 10.0),
+            ((t * 1.2).sin() * 3.0 + 4.0).clamp(2.0, 7.0),
+            ((t * 0.8 + 1.0).sin() * 4.0 + 5.0).clamp(2.0, 8.0),
+            ((t * 1.5 + 2.0).sin() * 3.0 + 4.0).clamp(2.0, 7.0),
         ];
         for (i, &h) in heights.iter().enumerate() {
-            ctx.fill_rect(bar_x + i as f64 * 4.0, base_y - h, 2.5, h);
+            ctx.fill_rect(bar_x + i as f64 * 3.0, base_y - h, 2.0, h);
         }
-        ctx.fill_text("AUDIO", bar_x + 18.0, y + 20.0).unwrap_or(());
+        let text_offset = if is_small { 11.0 } else { 16.0 };
+        let audio_label = if is_small { "AUD" } else { "AUDIO" };
+        ctx.fill_text(audio_label, bar_x + text_offset, y + 18.0).unwrap_or(());
     }
 
     // Slash Separator 0
+    let sep0_offset = if is_small { 36.0 } else { 62.0 };
     ctx.set_fill_style_str(palette.text_muted);
-    ctx.fill_text("/", layout.nav_audio_rect.x + 62.0, y + 20.0).unwrap_or(());
+    ctx.fill_text("/", layout.nav_audio_rect.x + sep0_offset, y + 18.0).unwrap_or(());
 
     // GITHUB Link
     let gh_color = if hover == NavHover::Github { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(gh_color);
-    ctx.fill_text("GITHUB", layout.nav_github_rect.x, y + 20.0).unwrap_or(());
+    let gh_label = if is_small { "GH" } else { "GITHUB" };
+    ctx.fill_text(gh_label, layout.nav_github_rect.x, y + 18.0).unwrap_or(());
 
     // Slash Separator 1
+    let sep1_offset = if is_small { 20.0 } else { 56.0 };
     ctx.set_fill_style_str(palette.text_muted);
-    ctx.fill_text("/", layout.nav_github_rect.x + 56.0, y + 20.0).unwrap_or(());
+    ctx.fill_text("/", layout.nav_github_rect.x + sep1_offset, y + 18.0).unwrap_or(());
 
     // CODEBERG Link
     let cb_color = if hover == NavHover::Codeberg { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(cb_color);
-    ctx.fill_text("CODEBERG", layout.nav_codeberg_rect.x, y + 20.0).unwrap_or(());
+    let cb_label = if is_small { "CB" } else { "CODEBERG" };
+    ctx.fill_text(cb_label, layout.nav_codeberg_rect.x, y + 18.0).unwrap_or(());
 
     // Slash Separator 2
+    let sep2_offset = if is_small { 20.0 } else { 72.0 };
     ctx.set_fill_style_str(palette.text_muted);
-    ctx.fill_text("/", layout.nav_codeberg_rect.x + 72.0, y + 20.0).unwrap_or(());
+    ctx.fill_text("/", layout.nav_codeberg_rect.x + sep2_offset, y + 18.0).unwrap_or(());
 
     // EMAIL Link
     let email_color = if hover == NavHover::Email { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(email_color);
-    ctx.fill_text("EMAIL", layout.nav_email_rect.x, y + 20.0).unwrap_or(());
+    let email_label = if is_small { "MAIL" } else { "EMAIL" };
+    ctx.fill_text(email_label, layout.nav_email_rect.x, y + 18.0).unwrap_or(());
 
     ctx.restore();
 }

@@ -54,11 +54,18 @@ pub struct LayoutConfig {
 impl LayoutConfig {
     pub fn calculate(viewport_width: f64, _viewport_height: f64) -> Self {
         let max_width = 1100.0;
-        let padding = 32.0;
-        let container_width = (viewport_width - padding * 2.0).min(max_width).max(300.0);
+        let padding = if viewport_width < 480.0 {
+            12.0
+        } else if viewport_width < 768.0 {
+            18.0
+        } else {
+            32.0
+        };
+        let container_width = (viewport_width - padding * 2.0).min(max_width).max(280.0);
         let container_x = (viewport_width - container_width) / 2.0;
 
         let is_mobile = container_width < 960.0;
+        let is_small_mobile = container_width < 600.0;
 
         let columns = if container_width < 640.0 {
             1
@@ -73,13 +80,23 @@ impl LayoutConfig {
         let card_width = available_width / columns as f64;
         let card_height = 185.0;
 
-        // Top Navigation Bar (Right Links)
-        let nav_rect = Rect::new(container_x, 28.0, container_width, 36.0);
-        let nav_email_rect = Rect::new(container_x + container_width - 60.0, 28.0, 60.0, 24.0);
-        let nav_codeberg_rect = Rect::new(nav_email_rect.x - 90.0, 28.0, 80.0, 24.0);
-        let nav_github_rect = Rect::new(nav_codeberg_rect.x - 70.0, 28.0, 60.0, 24.0);
-        let nav_audio_rect = Rect::new(nav_github_rect.x - 80.0, 28.0, 70.0, 24.0);
-        let nav_theme_rect = Rect::new(nav_audio_rect.x - 170.0, 28.0, 160.0, 24.0);
+        // Top Navigation Bar
+        let nav_rect = Rect::new(container_x, 24.0, container_width, 36.0);
+        let (nav_theme_rect, nav_audio_rect, nav_github_rect, nav_codeberg_rect, nav_email_rect) = if is_small_mobile {
+            let theme_r = Rect::new(container_x, 24.0, 130.0, 24.0);
+            let email_r = Rect::new(container_x + container_width - 42.0, 24.0, 42.0, 24.0);
+            let codeberg_r = Rect::new(email_r.x - 42.0, 24.0, 36.0, 24.0);
+            let github_r = Rect::new(codeberg_r.x - 38.0, 24.0, 32.0, 24.0);
+            let audio_r = Rect::new(github_r.x - 52.0, 24.0, 48.0, 24.0);
+            (theme_r, audio_r, github_r, codeberg_r, email_r)
+        } else {
+            let email_r = Rect::new(container_x + container_width - 60.0, 24.0, 60.0, 24.0);
+            let codeberg_r = Rect::new(email_r.x - 90.0, 24.0, 80.0, 24.0);
+            let github_r = Rect::new(codeberg_r.x - 70.0, 24.0, 60.0, 24.0);
+            let audio_r = Rect::new(github_r.x - 80.0, 24.0, 70.0, 24.0);
+            let theme_r = Rect::new(audio_r.x - 170.0, 24.0, 160.0, 24.0);
+            (theme_r, audio_r, github_r, codeberg_r, email_r)
+        };
 
         // Section 1: Hero & About Me Container (Increased Vertical Padding)
         let hero_y = nav_rect.y + nav_rect.height + 40.0;
