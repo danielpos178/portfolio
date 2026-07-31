@@ -40,7 +40,7 @@ pub fn draw_theme_selector_badge(
     let text_color = if is_hovered || state.is_theme_menu_open { palette.primary } else { palette.text_main };
     ctx.set_fill_style_str(text_color);
     let label = state.current_theme.label();
-    ctx.fill_text(label, rect.x + 30.0, y + 16.0).unwrap_or(());
+    ctx.fill_text(label, rect.x + 30.0, y + 17.0).unwrap_or(());
 
     ctx.restore();
 }
