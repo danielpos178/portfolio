@@ -164,7 +164,7 @@ pub fn draw_hero_about_section(
         ctx.fill_text(line, left_x, bio_start_y + idx as f64 * line_height).unwrap_or(());
     }
 
-    // 4. Horizontal / 2x2 Stats Row
+    // 4. Horizontal Stats Row
     if let Some(st) = stats {
         let stats_start_y = bio_start_y + about_lines.len() as f64 * line_height + 18.0;
         let stat_font = if is_small { "11px 'Share Tech Mono', 'Fira Code', monospace" } else { "13px 'Share Tech Mono', 'Fira Code', monospace" };
@@ -179,13 +179,10 @@ pub fn draw_hero_about_section(
             ctx.set_fill_style_str(palette.primary);
             ctx.fill_text(&format!("GITHUB: {}", st.github_repos), left_x + col_gap, stats_start_y).unwrap_or(());
 
-            // Row 2: CODEBERG & STARS
+            // Row 2: CODEBERG
             let row2_y = stats_start_y + 20.0;
             ctx.set_fill_style_str(palette.secondary);
             ctx.fill_text(&format!("CODEBERG: {}", st.codeberg_repos), left_x, row2_y).unwrap_or(());
-
-            ctx.set_fill_style_str(palette.primary);
-            ctx.fill_text(&format!("STARS: {}", st.total_stars), left_x + col_gap, row2_y).unwrap_or(());
         } else {
             let col_gap = 105.0;
             ctx.set_fill_style_str(palette.text_main);
@@ -196,9 +193,6 @@ pub fn draw_hero_about_section(
 
             ctx.set_fill_style_str(palette.secondary);
             ctx.fill_text(&format!("CODEBERG: {}", st.codeberg_repos), left_x + col_gap * 2.1, stats_start_y).unwrap_or(());
-
-            ctx.set_fill_style_str(palette.primary);
-            ctx.fill_text(&format!("STARS: {}", st.total_stars), left_x + col_gap * 3.4, stats_start_y).unwrap_or(());
         }
     }
 
