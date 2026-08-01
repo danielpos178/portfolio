@@ -69,7 +69,7 @@ pub fn draw_terminal_modal(
 
     // Top Right [X] CLOSE Button
     let close_btn_x = mx + mw - 70.0;
-    ctx.set_font("11px 'Silkscreen', monospace");
+    ctx.set_font("11px 'Share Tech Mono', 'VT323', monospace");
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[X] CLOSE", close_btn_x, my + 22.0).unwrap_or(());
 
@@ -203,7 +203,7 @@ pub fn draw_terminal_modal(
             }
 
             if trimmed.starts_with("# ") {
-                ctx.set_font("15px 'Silkscreen', monospace");
+                ctx.set_font("16px 'VT323', 'Share Tech Mono', monospace");
                 ctx.set_fill_style_str(palette.primary);
                 ctx.fill_text(&line[2..], body_x, current_y).unwrap_or(());
                 current_y += 28.0;

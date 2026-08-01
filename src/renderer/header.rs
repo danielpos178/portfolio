@@ -117,7 +117,7 @@ pub fn draw_hero_about_section(
     let is_small = layout.container_width < 600.0;
 
     // 1. Main Header [DANIEL POSTELNICU]
-    let title_font = if is_small { "18px 'DotGothic16', 'Silkscreen', monospace" } else { "24px 'DotGothic16', 'Silkscreen', monospace" };
+    let title_font = if is_small { "22px 'VT323', 'Share Tech Mono', monospace" } else { "28px 'VT323', 'Share Tech Mono', monospace" };
     ctx.set_font(title_font);
     ctx.set_fill_style_str(palette.text_main);
     ctx.fill_text("[DANIEL POSTELNICU]", left_x, left_y + 26.0).unwrap_or(());
@@ -125,12 +125,12 @@ pub fn draw_hero_about_section(
     // 2. Subtitle: SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR
     let is_narrow_phone = layout.container_width < 450.0;
     if is_narrow_phone {
-        ctx.set_font("10px 'Silkscreen', monospace");
+        ctx.set_font("11px 'Share Tech Mono', 'VT323', monospace");
         ctx.set_fill_style_str(palette.primary);
         ctx.fill_text("SOFTWARE ENGINEER &", left_x, left_y + 44.0).unwrap_or(());
         ctx.fill_text("OPEN SOURCE CONTRIBUTOR", left_x, left_y + 58.0).unwrap_or(());
     } else {
-        let sub_font = if is_small { "10.5px 'Silkscreen', monospace" } else { "13px 'Silkscreen', monospace" };
+        let sub_font = if is_small { "11px 'Share Tech Mono', 'VT323', monospace" } else { "13px 'Share Tech Mono', 'VT323', monospace" };
         ctx.set_font(sub_font);
         ctx.set_fill_style_str(palette.primary);
         ctx.fill_text("SOFTWARE ENGINEER & OPEN SOURCE CONTRIBUTOR", left_x, left_y + 50.0).unwrap_or(());
@@ -200,7 +200,7 @@ pub fn draw_hero_about_section(
     let scroll_y_pos = layout.scroll_indicator_rect.y - scroll_y;
     let bounce = ((state.frame_count as f64 * 0.08).sin() * 4.0).abs();
 
-    ctx.set_font("12px 'Silkscreen', monospace");
+    ctx.set_font("13px 'Share Tech Mono', 'VT323', monospace");
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("SCROLL v", layout.scroll_indicator_rect.x + 20.0, scroll_y_pos + bounce).unwrap_or(());
 
@@ -217,7 +217,7 @@ pub fn draw_projects_header(ctx: &CanvasRenderingContext2d, layout: &LayoutConfi
     ctx.save();
 
     let is_small = layout.container_width < 600.0;
-    let font_size = if is_small { "13px 'Silkscreen', monospace" } else { "16px 'Silkscreen', monospace" };
+    let font_size = if is_small { "15px 'VT323', 'Share Tech Mono', monospace" } else { "18px 'VT323', 'Share Tech Mono', monospace" };
     ctx.set_font(font_size);
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("[PROJECTS SHOWCASE]", layout.container_x, y + 20.0).unwrap_or(());

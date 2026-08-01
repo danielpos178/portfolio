@@ -31,7 +31,7 @@ pub fn draw_search_and_filter_bar(
     ctx.stroke_rect(rect.x, rect.y, rect.width, rect.height);
 
     // 2. Render Search Prompt Prefix Icon [Q]
-    ctx.set_font("14px 'Silkscreen', monospace");
+    ctx.set_font("13px 'Share Tech Mono', 'VT323', monospace");
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text("SEARCH >", rect.x + 12.0, rect.y + 23.0).unwrap_or(());
 
@@ -206,7 +206,7 @@ pub fn draw_empty_search_state(
     ctx.set_line_width(1.0);
     ctx.stroke_rect(container.x, container.y, container.width, container.height);
 
-    ctx.set_font("15px 'Silkscreen', monospace");
+    ctx.set_font("16px 'VT323', 'Share Tech Mono', monospace");
     ctx.set_fill_style_str(COLOR_PRIMARY);
     ctx.fill_text("[!] NO MATCHING PROJECTS FOUND", container.x + 24.0, container.y + 42.0).unwrap_or(());
 

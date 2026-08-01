@@ -19,7 +19,7 @@ pub fn draw_skill_matrix(
 
     // 1. Render Section Header Title [TECH MATRIX & CORE PROFICIENCY]
     let is_small = layout.container_width < 600.0;
-    let title_font = if is_small { "12px 'Silkscreen', monospace" } else { "15px 'Silkscreen', monospace" };
+    let title_font = if is_small { "15px 'VT323', 'Share Tech Mono', monospace" } else { "18px 'VT323', 'Share Tech Mono', monospace" };
     ctx.set_font(title_font);
     ctx.set_fill_style_str(palette.primary);
     let title_text = if is_small { "[TECH MATRIX]" } else { "[TECH MATRIX & CORE PROFICIENCY]" };

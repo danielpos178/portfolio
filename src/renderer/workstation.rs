@@ -112,7 +112,7 @@ pub fn draw_pixel_workstation(
         ctx.set_shadow_blur(0.0);
 
         // Retro Tooltip Prompt Banner
-        ctx.set_font("10px 'Silkscreen', monospace");
+        ctx.set_font("11px 'Share Tech Mono', 'VT323', monospace");
         ctx.set_fill_style_str(palette.primary);
         ctx.fill_text("[CLICK MONITOR FOR CLI TERMINAL]", mon_rect.x + 10.0, mon_rect.y - 8.0).unwrap_or(());
     }

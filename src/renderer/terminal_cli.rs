@@ -166,7 +166,7 @@ pub fn draw_cli_terminal_modal(
 
     // Title Bar Icon & Text
     let title_text = if is_small { "🐚 BASH TERMINAL" } else { "🐚 DANIEL@PORTFOLIO:~ (BASH)" };
-    ctx.set_font("11px 'Silkscreen', monospace");
+    ctx.set_font("11px 'Share Tech Mono', 'VT323', monospace");
     ctx.set_fill_style_str(palette.primary);
     ctx.fill_text(title_text, modal_rect.x + 12.0, modal_rect.y + 21.0).unwrap_or(());
 
@@ -180,7 +180,7 @@ pub fn draw_cli_terminal_modal(
     ctx.set_fill_style_str(close_bg);
     ctx.fill_rect(close_rect.x, close_rect.y, close_rect.width, close_rect.height);
 
-    ctx.set_font("12px 'Silkscreen', monospace");
+    ctx.set_font("12px 'Share Tech Mono', 'VT323', monospace");
     let close_color = if is_close_hovered { palette.primary } else { palette.text_muted };
     ctx.set_fill_style_str(close_color);
     ctx.fill_text("[X]", close_rect.x + 6.0, close_rect.y + 16.0).unwrap_or(());
