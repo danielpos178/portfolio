@@ -1,7 +1,112 @@
 use web_sys::CanvasRenderingContext2d;
 use crate::engine::state::AppState;
-
 use crate::renderer::layout::Rect;
+
+fn wrap_text(text: &str, max_chars: usize) -> Vec<String> {
+    if text.is_empty() {
+        return vec![String::new()];
+    }
+    if max_chars == 0 {
+        return vec![text.to_string()];
+    }
+
+    let total_chars = text.chars().count();
+    if total_chars <= max_chars {
+        return vec![text.to_string()];
+    }
+
+    // Preserve ASCII box drawing and frame borders from word-splitting
+    let is_box_line = text.contains('╔') || text.contains('║') || text.contains('╚')
+        || text.contains('┌') || text.contains('│') || text.contains('└')
+        || text.contains('═') || text.contains('─');
+
+    if is_box_line {
+        let chars: Vec<char> = text.chars().collect();
+        let mut lines = Vec::new();
+        let mut i = 0;
+        while i < chars.len() {
+            let end = (i + max_chars).min(chars.len());
+            let chunk: String = chars[i..end].iter().collect();
+            lines.push(chunk);
+            i = end;
+        }
+        return lines;
+    }
+
+    let mut lines = Vec::new();
+    let mut current_line = String::new();
+    let mut current_len = 0;
+
+    for word in text.split(' ') {
+        let word_len = word.chars().count();
+        if word_len == 0 {
+            if current_len + 1 <= max_chars {
+                current_line.push(' ');
+                current_len += 1;
+            } else {
+                lines.push(current_line);
+                current_line = String::new();
+                current_len = 0;
+            }
+            continue;
+        }
+
+        if current_len == 0 {
+            if word_len <= max_chars {
+                current_line.push_str(word);
+                current_len = word_len;
+            } else {
+                let chars: Vec<char> = word.chars().collect();
+                let mut i = 0;
+                while i < chars.len() {
+                    let end = (i + max_chars).min(chars.len());
+                    let chunk: String = chars[i..end].iter().collect();
+                    if end < chars.len() {
+                        lines.push(chunk);
+                    } else {
+                        current_line = chunk;
+                        current_len = current_line.chars().count();
+                    }
+                    i = end;
+                }
+            }
+        } else {
+            if current_len + 1 + word_len <= max_chars {
+                current_line.push(' ');
+                current_line.push_str(word);
+                current_len += 1 + word_len;
+            } else {
+                lines.push(current_line);
+                if word_len <= max_chars {
+                    current_line = word.to_string();
+                    current_len = word_len;
+                } else {
+                    current_line = String::new();
+                    current_len = 0;
+                    let chars: Vec<char> = word.chars().collect();
+                    let mut i = 0;
+                    while i < chars.len() {
+                        let end = (i + max_chars).min(chars.len());
+                        let chunk: String = chars[i..end].iter().collect();
+                        if end < chars.len() {
+                            lines.push(chunk);
+                        } else {
+                            current_line = chunk;
+                            current_len = current_line.chars().count();
+                        }
+                        i = end;
+                    }
+                }
+            }
+        }
+    }
+
+    if !current_line.is_empty() || lines.is_empty() {
+        lines.push(current_line);
+    }
+
+    lines
+}
 
 pub fn draw_cli_terminal_modal(
     ctx: &CanvasRenderingContext2d,
@@ -86,8 +191,19 @@ pub fn draw_cli_terminal_modal(
     let mut curr_y = content_y - state.cli_modal_scroll_y;
 
     let font_size = if is_small { "11px" } else { "12px" };
-    let char_w = if is_small { 6.6 } else { 7.2 };
-    ctx.set_font(&format!("{} 'Fira Code', monospace", font_size));
+    let font_spec = format!("{} 'Fira Code', monospace", font_size);
+    ctx.set_font(&font_spec);
+
+    let text_margin = 16.0;
+    let available_w = (modal_rect.width - text_margin * 2.0).max(100.0);
+    let measured_char_w = ctx.measure_text("M").map(|m| m.width()).unwrap_or(if is_small { 6.6 } else { 7.2 });
+    let char_w = if measured_char_w > 0.0 { measured_char_w } else { if is_small { 6.6 } else { 7.2 } };
+    let max_chars = ((available_w / char_w).floor() as usize).max(10);
+
+    let clip_top = modal_rect.y + 30.0;
+    let clip_bottom = modal_rect.y + modal_rect.height - 10.0;
+    let text_x = modal_rect.x + text_margin;
+    let mut total_rendered_lines = 0;
 
     // Clip output rendering to the terminal content region below the title bar
     ctx.save();
@@ -96,39 +212,71 @@ pub fn draw_cli_terminal_modal(
     ctx.clip();
 
     for line in &state.terminal_shell.output_history {
-        if curr_y + line_height >= modal_rect.y + 30.0 && curr_y <= modal_rect.y + modal_rect.height - 10.0 {
-            let color = match line.line_type {
-                crate::engine::terminal::OutputType::Banner => palette.primary,
-                crate::engine::terminal::OutputType::Command => palette.secondary,
-                crate::engine::terminal::OutputType::Info => palette.text_main,
-                crate::engine::terminal::OutputType::Success => "#00FF66",
-                crate::engine::terminal::OutputType::Warning => "#FFB000",
-                crate::engine::terminal::OutputType::Error => "#FF3366",
-                crate::engine::terminal::OutputType::Prompt => palette.primary,
-            };
-            ctx.set_fill_style_str(color);
-            ctx.fill_text(&line.text, modal_rect.x + 16.0, curr_y).unwrap_or(());
+        let color = match line.line_type {
+            crate::engine::terminal::OutputType::Banner => palette.primary,
+            crate::engine::terminal::OutputType::Command => palette.secondary,
+            crate::engine::terminal::OutputType::Info => palette.text_main,
+            crate::engine::terminal::OutputType::Success => "#00FF66",
+            crate::engine::terminal::OutputType::Warning => "#FFB000",
+            crate::engine::terminal::OutputType::Error => "#FF3366",
+            crate::engine::terminal::OutputType::Prompt => palette.primary,
+        };
+        ctx.set_fill_style_str(color);
+
+        let wrapped = wrap_text(&line.text, max_chars);
+        for sub_line in wrapped {
+            total_rendered_lines += 1;
+            if curr_y + line_height >= clip_top && curr_y <= clip_bottom {
+                ctx.fill_text(&sub_line, text_x, curr_y).unwrap_or(());
+            }
+            curr_y += line_height;
         }
-        curr_y += line_height;
     }
 
     // 5. Render Active Input Prompt Line
-    let prompt_y = curr_y;
-    if prompt_y >= modal_rect.y + 30.0 && prompt_y <= modal_rect.y + modal_rect.height - 10.0 {
-        let prefix = state.terminal_shell.prompt_prefix();
-        ctx.set_fill_style_str(palette.primary);
-        ctx.fill_text(&prefix, modal_rect.x + 16.0, prompt_y).unwrap_or(());
+    let prefix = state.terminal_shell.prompt_prefix();
+    let prefix_chars_count = prefix.chars().count();
+    let full_prompt = format!("{}{}", prefix, state.terminal_shell.input_buffer);
+    let wrapped_prompt = wrap_text(&full_prompt, max_chars);
 
-        let prefix_w = prefix.len() as f64 * char_w;
-        ctx.set_fill_style_str(palette.text_main);
-        ctx.fill_text(&state.terminal_shell.input_buffer, modal_rect.x + 16.0 + prefix_w, prompt_y).unwrap_or(());
+    let mut prompt_char_offset = 0;
 
-        // Blinking Text Cursor Block
-        if (state.frame_count / 30) % 2 == 0 {
-            let cursor_x = modal_rect.x + 16.0 + prefix_w + state.terminal_shell.input_buffer.len() as f64 * char_w;
-            ctx.set_fill_style_str(palette.primary);
-            ctx.fill_rect(cursor_x + 1.0, prompt_y - 12.0, 7.0, 14.0);
+    for (line_idx, sub_line) in wrapped_prompt.iter().enumerate() {
+        total_rendered_lines += 1;
+        let sub_len = sub_line.chars().count();
+        let line_start = prompt_char_offset;
+        let line_end = line_start + sub_len;
+        prompt_char_offset = line_end;
+
+        if curr_y + line_height >= clip_top && curr_y <= clip_bottom {
+            if line_end <= prefix_chars_count {
+                ctx.set_fill_style_str(palette.primary);
+                ctx.fill_text(sub_line, text_x, curr_y).unwrap_or(());
+            } else if line_start >= prefix_chars_count {
+                ctx.set_fill_style_str(palette.text_main);
+                ctx.fill_text(sub_line, text_x, curr_y).unwrap_or(());
+            } else {
+                let split_idx = prefix_chars_count - line_start;
+                let sub_chars: Vec<char> = sub_line.chars().collect();
+                let prefix_part: String = sub_chars[..split_idx].iter().collect();
+                let input_part: String = sub_chars[split_idx..].iter().collect();
+
+                ctx.set_fill_style_str(palette.primary);
+                ctx.fill_text(&prefix_part, text_x, curr_y).unwrap_or(());
+
+                let prefix_part_w = prefix_part.chars().count() as f64 * char_w;
+                ctx.set_fill_style_str(palette.text_main);
+                ctx.fill_text(&input_part, text_x + prefix_part_w, curr_y).unwrap_or(());
+            }
+
+            // Blinking Text Cursor Block
+            if line_idx == wrapped_prompt.len() - 1 && (state.frame_count / 30) % 2 == 0 {
+                let cursor_x = text_x + sub_len as f64 * char_w;
+                ctx.set_fill_style_str(palette.primary);
+                ctx.fill_rect(cursor_x + 1.0, curr_y - 12.0, 7.0, 14.0);
+            }
         }
+        curr_y += line_height;
     }
 
     ctx.restore();
@@ -142,7 +290,7 @@ pub fn draw_cli_terminal_modal(
     ctx.stroke_rect(modal_rect.x, modal_rect.y, modal_rect.width, modal_rect.height);
     ctx.set_shadow_blur(0.0);
 
-    let total_content_height = (state.terminal_shell.output_history.len() + 1) as f64 * 18.0 + 24.0;
+    let total_content_height = total_rendered_lines as f64 * line_height + 24.0;
 
     ctx.restore();
     total_content_height

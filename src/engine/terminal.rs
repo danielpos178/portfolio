@@ -58,9 +58,9 @@ impl TerminalShell {
     }
 
     pub fn add_welcome_banner(&mut self) {
-        self.output_history.push(ShellOutputLine::new("╔══════════════════════════════════════════════════════════════╗", OutputType::Banner));
-        self.output_history.push(ShellOutputLine::new("║  PORTFOLIO SYSTEM OS (v2.4-WASM) - LINUX INTERACTIVE SHELL   ║", OutputType::Banner));
-        self.output_history.push(ShellOutputLine::new("╚══════════════════════════════════════════════════════════════╝", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("╔══════════════════════════════════════════════╗", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("║ PORTFOLIO OS (v2.4-WASM) - INTERACTIVE SHELL ║", OutputType::Banner));
+        self.output_history.push(ShellOutputLine::new("╚══════════════════════════════════════════════╝", OutputType::Banner));
         self.output_history.push(ShellOutputLine::new("Type 'help' to list commands or 'ls' to view virtual files.", OutputType::Info));
         self.output_history.push(ShellOutputLine::new("", OutputType::Info));
     }
@@ -385,17 +385,17 @@ impl TerminalShell {
 
         match name_clean.as_str() {
             "about.txt" | "about" => {
-                self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("│  FILE: ABOUT.TXT                                            │", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("┌──────────────────────────────────────────────┐", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("│ FILE: ABOUT.TXT                              │", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("└──────────────────────────────────────────────┘", OutputType::Banner));
                 self.output_history.push(ShellOutputLine::new("High-performance software engineer focused on low-level systems,", OutputType::Info));
                 self.output_history.push(ShellOutputLine::new("WASM rendering engines, and high-speed canvas interactive UIs.", OutputType::Info));
                 self.output_history.push(ShellOutputLine::new("Building clean, zero-cost abstractions with Rust & WebAssembly.", OutputType::Info));
             }
             "contact.txt" | "contact" => {
-                self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("│  FILE: CONTACT.TXT                                          │", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("┌──────────────────────────────────────────────┐", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("│ FILE: CONTACT.TXT                            │", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("└──────────────────────────────────────────────┘", OutputType::Banner));
                 self.output_history.push(ShellOutputLine::new("  GitHub:   https://github.com/danielpos178", OutputType::Success));
                 self.output_history.push(ShellOutputLine::new("  Codeberg: https://codeberg.org/danielpos178", OutputType::Success));
                 self.output_history.push(ShellOutputLine::new("  Email:    danielpos178@gmail.com", OutputType::Info));
@@ -405,9 +405,9 @@ impl TerminalShell {
                 return;
             }
             "readme.md" | "readme" => {
-                self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("│  FILE: README.MD                                            │", OutputType::Banner));
-                self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("┌──────────────────────────────────────────────┐", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("│ FILE: README.MD                              │", OutputType::Banner));
+                self.output_history.push(ShellOutputLine::new("└──────────────────────────────────────────────┘", OutputType::Banner));
                 self.output_history.push(ShellOutputLine::new("# Portfolio WASM Interactive Engine", OutputType::Success));
                 self.output_history.push(ShellOutputLine::new("High-performance 2D Canvas web client compiled from Rust to WASM.", OutputType::Info));
                 self.output_history.push(ShellOutputLine::new("Features custom GUI component layouts, live search, and interactive bash CLI.", OutputType::Info));
@@ -415,9 +415,9 @@ impl TerminalShell {
             other => {
                 let repo_target = other.strip_prefix("projects/").unwrap_or(other);
                 if let Some(r) = repos.iter().find(|r| r.name.to_lowercase() == repo_target) {
-                    self.output_history.push(ShellOutputLine::new("┌─────────────────────────────────────────────────────────────┐", OutputType::Banner));
-                    self.output_history.push(ShellOutputLine::new(format!("│  PROJECT: {:<50} │", r.name), OutputType::Banner));
-                    self.output_history.push(ShellOutputLine::new("└─────────────────────────────────────────────────────────────┘", OutputType::Banner));
+                    self.output_history.push(ShellOutputLine::new("┌──────────────────────────────────────────────┐", OutputType::Banner));
+                    self.output_history.push(ShellOutputLine::new(format!("│ PROJECT: {:<35} │", r.name), OutputType::Banner));
+                    self.output_history.push(ShellOutputLine::new("└──────────────────────────────────────────────┘", OutputType::Banner));
                     self.output_history.push(ShellOutputLine::new(format!("  Platform: {} | Language: {}", r.formatted_platform(), r.language.as_deref().unwrap_or("General")), OutputType::Success));
                     self.output_history.push(ShellOutputLine::new(format!("  Metrics:  ★ {} Stars | ⑂ {} Forks", r.stars, r.forks), OutputType::Info));
                     self.output_history.push(ShellOutputLine::new(format!("  URL:      {}", r.html_url), OutputType::Info));
